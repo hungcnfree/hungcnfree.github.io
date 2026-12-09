@@ -1,6 +1,9 @@
 const SPREADSHEET_ID = '1-wMsFTXo8yBPkjuQQFuytSv5GXQW_v3IZxbujzsX18U';
-const CACHE_KEY = 'ATTENDANCE_8A5_V2';
-const CACHE_TTL_SECONDS = 90;
+const FIREBASE_URL = 'https://a52627-default-rtdb.asia-southeast1.firebasedatabase.app';
+const FIREBASE_SECRET = 'YOUR_FIREBASE_DATABASE_SECRET_HERE';
+const TEACHER_EMAIL = 'nonghungcn@gmail.com';
+const ADMIN_PIN = '8526';
+const TZ = 'Asia/Ho_Chi_Minh';
 
 const ROSTER_8A5 = [
   "Nguyễn Thị Quỳnh Anh", "Chu Gia Bảo", "Điểu Thị Bích", "Nguyễn Thanh Bo",
@@ -17,19 +20,77 @@ const ROSTER_8A5 = [
   "Vi Quốc Việt", "Đào Triệu Vy"
 ];
 
+/* ======================== ENTRY POINTS ======================== */
+
 function doGet(e) {
   if (e && e.parameter && e.parameter.api === '1') {
-    const forceRefresh = e.parameter.nocache === '1';
-    const data = getAttendanceData(forceRefresh);
-    return ContentService
-      .createTextOutput(JSON.stringify(data))
-      .setMimeType(ContentService.MimeType.JSON);
+    const force = e.parameter.nocache === '1';
+    const data = force ? syncIncremental() : (fbGet_('public') || syncIncremental());
+    return jsonResponse_(data);
   }
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('8A5 - Điểm danh')
+    .setTitle('8A5 - Điểm danh & Xin phép')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    const action = body.action || '';
+
+    if (action === 'submit_leave') return jsonResponse_(handleSubmitLeave_(body));
+    if (action === 'submit_report') return jsonResponse_(handleSubmitReport_(body));
+    if (action === 'admin_dashboard') return jsonResponse_(handleAdminDashboard_(body));
+    if (action === 'admin_get_media') return jsonResponse_(handleAdminGetMedia_(body));
+    if (action === 'admin_decide_report') return jsonResponse_(handleAdminDecideReport_(body));
+    if (action === 'admin_revoke_leave') return jsonResponse_(handleAdminRevokeLeave_(body));
+    if (action === 'admin_sync') return jsonResponse_(handleAdminSync_(body));
+
+    return jsonResponse_({ ok: false, error: 'Hành động không hợp lệ.' });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: 'Lỗi xử lý: ' + (err && err.message ? err.message : String(err)) });
+  }
+}
+
+function getAttendanceData(forceRefresh) {
+  return forceRefresh ? syncIncremental() : (fbGet_('public') || syncIncremental());
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ======================== FIREBASE HELPERS ======================== */
+
+function fbRequest_(path, method, payload) {
+  const cleanPath = String(path || '').replace(/^\/+/, '');
+  const url = FIREBASE_URL + '/' + cleanPath + '.json?auth=' + encodeURIComponent(FIREBASE_SECRET);
+  const options = {
+    method: method || 'get',
+    contentType: 'application/json',
+    muteHttpExceptions: true
+  };
+  if (payload !== undefined) {
+    options.payload = JSON.stringify(payload);
+  }
+  const resp = UrlFetchApp.fetch(url, options);
+  const code = resp.getResponseCode();
+  const text = resp.getContentText();
+  if (code < 200 || code >= 300) {
+    throw new Error('Firebase HTTP ' + code + ': ' + text);
+  }
+  return text ? JSON.parse(text) : null;
+}
+
+function fbGet_(path) { return fbRequest_(path, 'get'); }
+function fbPut_(path, data) { return fbRequest_(path, 'put', data); }
+function fbPatch_(path, data) { return fbRequest_(path, 'patch', data); }
+
+/* ======================== PARSING HELPERS ======================== */
 
 function removeDiacritics_(str) {
   return String(str || '')
@@ -91,35 +152,53 @@ function parseRawEntries_(rawText) {
   return results;
 }
 
-function pad2_(n) {
-  return n < 10 ? '0' + n : String(n);
+function pad2_(n) { return n < 10 ? '0' + n : String(n); }
+function toKeyId_(dateKey) { return String(dateKey || '').replace('/', '-'); }
+
+function getWeekdayLabel_(dateObj) {
+  const names = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const idx = parseInt(Utilities.formatDate(dateObj, TZ, 'u'), 10) % 7;
+  return names[idx];
 }
 
-function getAttendanceData(forceRefresh) {
-  const cache = CacheService.getScriptCache();
-  if (!forceRefresh) {
-    const cachedJson = cache.get(CACHE_KEY);
-    if (cachedJson) {
-      try {
-        return JSON.parse(cachedJson);
-      } catch (err) {
-        // Bỏ qua cache lỗi và đọc lại từ Sheet
-      }
-    }
-  }
+function schoolYearMonthOrder_(m) {
+  return m >= 9 ? (m - 9) : (m + 3);
+}
 
+/* ======================== SYNC SHEET -> FIREBASE ======================== */
+
+function setupAutoSyncTrigger() {
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach(t => {
+    if (t.getHandlerFunction() === 'syncIncremental') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('syncIncremental')
+    .timeBased()
+    .everyMinutes(10)
+    .create();
+  return syncAllFromSheet();
+}
+
+function syncAllFromSheet() {
+  return runSync_(true);
+}
+
+function syncIncremental() {
+  return runSync_(false);
+}
+
+function runSync_(fullRescan) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheets = ss.getSheets();
-  const tz = 'Asia/Ho_Chi_Minh';
   const now = new Date();
   const yesterdayDate = new Date(now.getTime() - 86400000);
+  const todayKey = Utilities.formatDate(now, TZ, 'dd/MM');
+  const yestKey = Utilities.formatDate(yesterdayDate, TZ, 'dd/MM');
 
-  const curMonth = parseInt(Utilities.formatDate(now, tz, 'MM'), 10);
-  const todayKey = Utilities.formatDate(now, tz, 'dd/MM');
-  const yestKey = Utilities.formatDate(yesterdayDate, tz, 'dd/MM');
-
-  const dayMap = {};
-  const monthRecords = [];
+  let historyDays = fullRescan ? {} : (fbGet_('private/historyDays') || {});
+  const updatedDays = {};
 
   for (let i = 0; i < sheets.length; i++) {
     const sheet = sheets[i];
@@ -130,14 +209,14 @@ function getAttendanceData(forceRefresh) {
     const d = parseInt(m[1], 10);
     const mo = parseInt(m[2], 10);
     const dateKey = pad2_(d) + '/' + pad2_(mo);
+    const keyId = toKeyId_(dateKey);
 
-    // Tối ưu: chỉ đọc những tab thuộc tháng hiện tại, hôm nay hoặc hôm qua
-    if (mo !== curMonth && dateKey !== todayKey && dateKey !== yestKey) continue;
+    const mustRead = fullRescan || dateKey === todayKey || dateKey === yestKey || !historyDays[keyId];
+    if (!mustRead) continue;
 
     const lastRow = sheet.getLastRow();
     if (lastRow < 1) continue;
 
-    // Chỉ đọc đúng 6 cột B:G thay vì toàn bộ sheet
     const values = sheet.getRange(1, 2, lastRow, 6).getValues();
     const row = values.find(r => String(r[0] || '').trim().toUpperCase() === '8A5');
     if (!row) continue;
@@ -154,33 +233,455 @@ function getAttendanceData(forceRefresh) {
       ? null
       : parseRawEntries_(aText);
 
-    dayMap[dateKey] = { date: dateKey, morning, afternoon };
+    const record = { date: dateKey, day: d, month: mo, morning: morning, afternoon: afternoon };
+    historyDays[keyId] = record;
+    updatedDays[keyId] = record;
+  }
 
-    if (mo === curMonth) {
-      if (morning && morning.length > 0) {
-        monthRecords.push({ day: d, sessionOrder: 1, date: dateKey, session: 'Sáng', items: morning });
+  if (fullRescan) {
+    fbPut_('private/historyDays', historyDays);
+  } else if (Object.keys(updatedDays).length > 0) {
+    fbPatch_('private/historyDays', updatedDays);
+  }
+
+  return rebuildPublicSnapshot_(historyDays);
+}
+
+/* ======================== RECONCILIATION ENGINE ======================== */
+
+function cloneItems_(arr) {
+  if (arr === null || arr === undefined) return null;
+  return arr.map(it => ({ name: it.name, type: it.type, note: it.note || '' }));
+}
+
+function rebuildPublicSnapshot_(preloadedHistory) {
+  const now = new Date();
+  const yesterdayDate = new Date(now.getTime() - 86400000);
+  const curMonth = parseInt(Utilities.formatDate(now, TZ, 'MM'), 10);
+  const curYear = parseInt(Utilities.formatDate(now, TZ, 'yyyy'), 10);
+  const todayKey = Utilities.formatDate(now, TZ, 'dd/MM');
+  const yestKey = Utilities.formatDate(yesterdayDate, TZ, 'dd/MM');
+
+  const historyDays = preloadedHistory || fbGet_('private/historyDays') || {};
+  const reportsObj = fbGet_('private/reports') || {};
+  const leavesObj = fbGet_('private/leaves') || {};
+
+  const reports = Object.keys(reportsObj).map(k => reportsObj[k]).filter(Boolean);
+  const leaves = Object.keys(leavesObj).map(k => leavesObj[k]).filter(Boolean);
+
+  // Tạo bản sao dữ liệu gốc để hợp nhất (tuyệt đối không sửa Sheet gốc)
+  const dayMap = {};
+  Object.keys(historyDays).forEach(k => {
+    const rec = historyDays[k];
+    if (!rec || !rec.date) return;
+    dayMap[rec.date] = {
+      date: rec.date,
+      day: rec.day,
+      month: rec.month,
+      morning: cloneItems_(rec.morning),
+      afternoon: cloneItems_(rec.afternoon),
+      correctedPresent: []
+    };
+  });
+
+  function ensureDay_(dateKey) {
+    if (!dayMap[dateKey]) {
+      const p = dateKey.split('/');
+      dayMap[dateKey] = {
+        date: dateKey,
+        day: parseInt(p[0], 10),
+        month: parseInt(p[1], 10),
+        morning: null,
+        afternoon: null,
+        correctedPresent: []
+      };
+    }
+    return dayMap[dateKey];
+  }
+
+  // 1. Liên thông ĐƠN XIN PHÉP NGHỈ (tự động thông qua P khi có ảnh + chữ ký)
+  const leavesSummary = [];
+  leaves.forEach(lv => {
+    if (lv.status !== 'approved') return;
+    leavesSummary.push({
+      id: lv.id,
+      dateKey: lv.dateKey,
+      weekday: lv.weekday || '',
+      sessions: lv.sessions || [],
+      studentName: lv.studentName,
+      parentName: lv.parentName || '',
+      reason: lv.reason || '',
+      createdAt: lv.createdAt || ''
+    });
+
+    const dayRec = ensureDay_(lv.dateKey);
+    (lv.sessions || []).forEach(sess => {
+      const field = sess === 'Sáng' ? 'morning' : 'afternoon';
+      if (dayRec[field] === null) dayRec[field] = [];
+      const existing = dayRec[field].find(it => it.name === lv.studentName);
+      if (existing) {
+        existing.type = 'P';
+        existing.note = 'Có đơn xin phép';
+      } else {
+        dayRec[field].push({ name: lv.studentName, type: 'P', note: 'Có đơn xin phép' });
       }
-      if (afternoon && afternoon.length > 0) {
-        monthRecords.push({ day: d, sessionOrder: 2, date: dateKey, session: 'Chiều', items: afternoon });
+    });
+  });
+
+  // 2. Hợp nhất BÁO CÁO SAI SÓT ĐÃ ĐƯỢC GVCN DUYỆT (quyền tối cao)
+  const pendingReports = [];
+  reports.forEach(rp => {
+    if (rp.status === 'pending') {
+      pendingReports.push({
+        dateKey: rp.dateKey,
+        session: rp.session,
+        studentName: rp.studentName,
+        actionType: rp.actionType
+      });
+      return;
+    }
+    if (rp.status !== 'approved') return;
+
+    const dayRec = ensureDay_(rp.dateKey);
+    const field = rp.session === 'Sáng' ? 'morning' : 'afternoon';
+    if (dayRec[field] === null) dayRec[field] = [];
+
+    const idx = dayRec[field].findIndex(it => it.name === rp.studentName);
+    if (rp.actionType === 'present') {
+      if (idx !== -1) dayRec[field].splice(idx, 1);
+      dayRec.correctedPresent.push({ session: rp.session, name: rp.studentName });
+    } else if (rp.actionType === 'to_P') {
+      if (idx !== -1) {
+        dayRec[field][idx].type = 'P';
+        dayRec[field][idx].note = 'Đã đính chính (K→P)';
+      } else {
+        dayRec[field].push({ name: rp.studentName, type: 'P', note: 'Đã đính chính' });
       }
+    } else if (rp.actionType === 'to_K') {
+      if (idx !== -1) {
+        dayRec[field][idx].type = 'K';
+        dayRec[field][idx].note = 'Đã đính chính (P→K)';
+      } else {
+        dayRec[field].push({ name: rp.studentName, type: 'K', note: 'Đã đính chính' });
+      }
+    } else if (rp.actionType === 'add_P' || rp.actionType === 'add_K') {
+      const t = rp.actionType === 'add_K' ? 'K' : 'P';
+      if (idx !== -1) {
+        dayRec[field][idx].type = t;
+        dayRec[field][idx].note = 'Đã đính chính';
+      } else {
+        dayRec[field].push({ name: rp.studentName, type: t, note: 'Đã đính chính' });
+      }
+    }
+  });
+
+  // 3. Tính Tuần này (Thứ Hai -> Chủ Nhật)
+  const isoDay = parseInt(Utilities.formatDate(now, TZ, 'u'), 10); // 1=Mon .. 7=Sun
+  const mondayMs = now.getTime() - (isoDay - 1) * 86400000;
+  const weekRecords = [];
+  for (let offset = 0; offset < 7; offset++) {
+    const dt = new Date(mondayMs + offset * 86400000);
+    const dk = Utilities.formatDate(dt, TZ, 'dd/MM');
+    const rec = dayMap[dk] || { date: dk, morning: null, afternoon: null, correctedPresent: [] };
+    weekRecords.push({
+      date: dk,
+      weekday: getWeekdayLabel_(dt),
+      isToday: dk === todayKey,
+      morning: rec.morning,
+      afternoon: rec.afternoon,
+      correctedPresent: rec.correctedPresent || []
+    });
+  }
+
+  // 4. Tính Tháng này & Tổng kết từ đầu năm học
+  const monthRecords = [];
+  const yearMonthMap = {};
+  const yearStudentMap = {};
+  let yearTotal = 0, yearTotalP = 0, yearTotalK = 0;
+
+  const allDaysSorted = Object.values(dayMap).sort((a, b) => {
+    const moDiff = schoolYearMonthOrder_(a.month) - schoolYearMonthOrder_(b.month);
+    return moDiff !== 0 ? moDiff : (a.day - b.day);
+  });
+
+  allDaysSorted.forEach(rec => {
+    const sessions = [
+      { label: 'Sáng', list: rec.morning },
+      { label: 'Chiều', list: rec.afternoon }
+    ];
+    sessions.forEach(s => {
+      if (!s.list || s.list.length === 0) return;
+
+      if (rec.month === curMonth) {
+        monthRecords.push({ date: rec.date, session: s.label, items: s.list });
+      }
+
+      if (!yearMonthMap[rec.month]) {
+        yearMonthMap[rec.month] = { month: rec.month, label: 'Tháng ' + rec.month, P: 0, K: 0, total: 0 };
+      }
+
+      s.list.forEach(it => {
+        yearTotal++;
+        if (it.type === 'K') yearTotalK++; else yearTotalP++;
+        yearMonthMap[rec.month].total++;
+        yearMonthMap[rec.month][it.type]++;
+
+        if (!yearStudentMap[it.name]) {
+          yearStudentMap[it.name] = { name: it.name, P: 0, K: 0, total: 0 };
+        }
+        yearStudentMap[it.name].total++;
+        yearStudentMap[it.name][it.type]++;
+      });
+    });
+  });
+
+  const yearMonthlyStats = Object.values(yearMonthMap).sort(
+    (a, b) => schoolYearMonthOrder_(a.month) - schoolYearMonthOrder_(b.month)
+  );
+  const yearStudentStats = Object.values(yearStudentMap).sort(
+    (a, b) => (b.total - a.total) || (b.K - a.K) || a.name.localeCompare(b.name, 'vi')
+  );
+
+  const publicPayload = {
+    version: 2,
+    updatedAt: Utilities.formatDate(now, TZ, 'HH:mm - dd/MM/yyyy'),
+    curMonth: curMonth,
+    curYear: curYear,
+    today: dayMap[todayKey] || { date: todayKey, morning: null, afternoon: null, correctedPresent: [] },
+    yesterday: dayMap[yestKey] || { date: yestKey, morning: null, afternoon: null, correctedPresent: [] },
+    weekRecords: weekRecords,
+    monthRecords: monthRecords,
+    yearSummary: {
+      total: yearTotal,
+      totalP: yearTotalP,
+      totalK: yearTotalK,
+      monthly: yearMonthlyStats,
+      students: yearStudentStats
+    },
+    pendingReports: pendingReports,
+    leavesSummary: leavesSummary.slice(-50).reverse()
+  };
+
+  fbPut_('public', publicPayload);
+  return publicPayload;
+}
+
+/* ======================== HANDLERS: XIN PHÉP NGHỈ ======================== */
+
+function dataUrlToBlob_(dataUrl, baseName) {
+  const m = String(dataUrl || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!m) return null;
+  const mime = m[1];
+  const ext = mime.indexOf('png') !== -1 ? 'png' : 'jpg';
+  const bytes = Utilities.base64Decode(m[2]);
+  return Utilities.newBlob(bytes, mime, baseName + '.' + ext);
+}
+
+function handleSubmitLeave_(body) {
+  const studentName = String(body.studentName || '').trim();
+  const dateKey = String(body.dateKey || '').trim();
+  const weekday = String(body.weekday || '').trim();
+  const sessions = Array.isArray(body.sessions) ? body.sessions.filter(s => s === 'Sáng' || s === 'Chiều') : [];
+  const reason = String(body.reason || '').trim();
+  const parentName = String(body.parentName || '').trim();
+  const photoDataUrl = String(body.photoDataUrl || '');
+  const signatureDataUrl = String(body.signatureDataUrl || '');
+
+  if (ROSTER_8A5.indexOf(studentName) === -1) return { ok: false, error: 'Vui lòng chọn đúng họ tên học sinh lớp 8A5.' };
+  if (!/^\d{2}\/\d{2}$/.test(dateKey)) return { ok: false, error: 'Ngày xin nghỉ không hợp lệ.' };
+  if (sessions.length === 0) return { ok: false, error: 'Vui lòng tích chọn ít nhất 1 buổi nghỉ (Sáng hoặc Chiều).' };
+  if (!reason) return { ok: false, error: 'Vui lòng nhập lý do xin nghỉ.' };
+  if (!photoDataUrl.startsWith('data:image/')) return { ok: false, error: 'Ảnh chụp minh chứng là bắt buộc.' };
+  if (!signatureDataUrl.startsWith('data:image/')) return { ok: false, error: 'Chữ ký phụ huynh là bắt buộc.' };
+
+  const now = new Date();
+  const id = 'LV_' + now.getTime() + '_' + Math.floor(Math.random() * 1000);
+  const createdAt = Utilities.formatDate(now, TZ, 'HH:mm - dd/MM/yyyy');
+
+  const leaveMeta = {
+    id: id,
+    createdAt: createdAt,
+    dateKey: dateKey,
+    weekday: weekday,
+    sessions: sessions,
+    studentName: studentName,
+    className: '8A5',
+    reason: reason,
+    parentName: parentName || 'Phụ huynh học sinh',
+    status: 'approved', // Tự động thông qua P khi đã có đủ ảnh minh chứng + chữ ký
+    hasPhoto: true,
+    hasSignature: true
+  };
+
+  fbPut_('private/leaves/' + id, leaveMeta);
+  fbPut_('private/leaveMedia/' + id, {
+    photoDataUrl: photoDataUrl,
+    signatureDataUrl: signatureDataUrl
+  });
+
+  // Cập nhật ngay nhánh /public để liên thông tức thì với bảng điểm danh
+  const publicData = rebuildPublicSnapshot_();
+
+  // Gửi Email tự động về cho GVCN kèm Ảnh minh chứng & Chữ ký
+  let emailSent = false;
+  try {
+    const attachments = [];
+    const photoBlob = dataUrlToBlob_(photoDataUrl, 'MinhChung_' + removeDiacritics_(studentName).replace(/\s+/g, '_'));
+    const sigBlob = dataUrlToBlob_(signatureDataUrl, 'ChuKy_' + removeDiacritics_(studentName).replace(/\s+/g, '_'));
+    if (photoBlob) attachments.push(photoBlob);
+    if (sigBlob) attachments.push(sigBlob);
+
+    const subject = '[8A5 - Xin phép nghỉ] ' + studentName + ' — ' + (weekday ? weekday + ', ' : '') + dateKey + ' (' + sessions.join(' & ') + ')';
+    const htmlBody =
+      '<div style="font-family:Arial,sans-serif;max-width:560px;line-height:1.6;color:#1e293b;">' +
+      '<h2 style="color:#e11d48;margin-bottom:8px;">📋 ĐƠN XIN PHÉP NGHỈ HỌC — LỚP 8A5</h2>' +
+      '<p style="margin:4px 0;">Hệ thống vừa tiếp nhận đơn xin phép nghỉ (đã tự động cập nhật trạng thái <b>Nghỉ có phép - P</b> trên bảng điểm danh lớp):</p>' +
+      '<table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;">' +
+      '<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;background:#f8fafc;width:36%;"><b>Học sinh</b></td><td style="padding:6px 8px;border:1px solid #e2e8f0;"><b>' + studentName + '</b> (Lớp 8A5)</td></tr>' +
+      '<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;background:#f8fafc;"><b>Ngày nghỉ</b></td><td style="padding:6px 8px;border:1px solid #e2e8f0;">' + (weekday ? weekday + ', ' : '') + dateKey + '</td></tr>' +
+      '<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;background:#f8fafc;"><b>Buổi nghỉ</b></td><td style="padding:6px 8px;border:1px solid #e2e8f0;">' + sessions.join(', ') + '</td></tr>' +
+      '<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;background:#f8fafc;"><b>Lý do</b></td><td style="padding:6px 8px;border:1px solid #e2e8f0;">' + reason + '</td></tr>' +
+      '<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;background:#f8fafc;"><b>Phụ huynh ký</b></td><td style="padding:6px 8px;border:1px solid #e2e8f0;">' + leaveMeta.parentName + '</td></tr>' +
+      '<tr><td style="padding:6px 8px;border:1px solid #e2e8f0;background:#f8fafc;"><b>Thời gian gửi</b></td><td style="padding:6px 8px;border:1px solid #e2e8f0;">' + createdAt + '</td></tr>' +
+      '</table>' +
+      '<p style="font-size:13px;color:#475569;">📎 Ảnh chụp minh chứng và chữ ký phụ huynh được đính kèm trực tiếp trong email này. Thầy có thể xem lại hoặc thu hồi đơn bất kỳ lúc nào trong mục <b>🔒 GVCN</b> trên web.</p>' +
+      '</div>';
+
+    MailApp.sendEmail({
+      to: TEACHER_EMAIL,
+      subject: subject,
+      htmlBody: htmlBody,
+      attachments: attachments
+    });
+    emailSent = true;
+  } catch (mailErr) {
+    // Không làm hỏng đơn nếu lỗi gửi mail
+  }
+
+  return { ok: true, id: id, emailSent: emailSent, data: publicData };
+}
+
+/* ======================== HANDLERS: BÁO CÁO SAI SÓT (CHỐNG SPAM) ======================== */
+
+function sanitizeKey_(str) {
+  return String(str || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64);
+}
+
+function handleSubmitReport_(body) {
+  const studentName = String(body.studentName || '').trim();
+  const dateKey = String(body.dateKey || '').trim();
+  const session = String(body.session || '').trim();
+  const actionType = String(body.actionType || '').trim();
+  const reason = String(body.reason || '').trim();
+  const reporterName = String(body.reporterName || '').trim();
+  const deviceId = sanitizeKey_(body.deviceId || '');
+  const ipHash = sanitizeKey_(body.ipHash || '');
+
+  if (ROSTER_8A5.indexOf(studentName) === -1) return { ok: false, error: 'Vui lòng chọn đúng học sinh lớp 8A5.' };
+  if (!/^\d{2}\/\d{2}$/.test(dateKey)) return { ok: false, error: 'Ngày báo sai sót không hợp lệ.' };
+  if (session !== 'Sáng' && session !== 'Chiều') return { ok: false, error: 'Buổi không hợp lệ.' };
+  if (['present', 'to_P', 'to_K', 'add_P', 'add_K'].indexOf(actionType) === -1) return { ok: false, error: 'Loại điều chỉnh không hợp lệ.' };
+  if (!reason) return { ok: false, error: 'Vui lòng mô tả ngắn gọn nội dung sai sót.' };
+
+  const now = new Date();
+  const todayYMD = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
+
+  // Chống spam lớp 1: 1 lần / ngày / thiết bị
+  if (deviceId) {
+    const devUsed = fbGet_('private/rateLimits/' + todayYMD + '/dev_' + deviceId);
+    if (devUsed) {
+      return { ok: false, error: 'Thiết bị này hôm nay đã gửi 1 báo cáo sai sót (giới hạn 1 lần/ngày để tránh spam).' };
     }
   }
 
-  // Sắp xếp chuẩn theo thứ tự ngày tăng dần trong tháng
-  monthRecords.sort((a, b) => (a.day - b.day) || (a.sessionOrder - b.sessionOrder));
-
-  const payload = {
-    updatedAt: Utilities.formatDate(now, tz, 'HH:mm - dd/MM/yyyy'),
-    today: dayMap[todayKey] || { date: todayKey, morning: null, afternoon: null },
-    yesterday: dayMap[yestKey] || { date: yestKey, morning: null, afternoon: null },
-    monthRecords: monthRecords.map(r => ({ date: r.date, session: r.session, items: r.items }))
-  };
-
-  try {
-    cache.put(CACHE_KEY, JSON.stringify(payload), CACHE_TTL_SECONDS);
-  } catch (err) {
-    // Bỏ qua nếu vượt giới hạn kích thước cache
+  // Chống spam lớp 2: 1 lần / ngày / IP
+  if (ipHash) {
+    const ipUsed = fbGet_('private/rateLimits/' + todayYMD + '/ip_' + ipHash);
+    if (ipUsed) {
+      return { ok: false, error: 'Địa chỉ IP này hôm nay đã gửi 1 báo cáo sai sót (giới hạn 1 lần/ngày).' };
+    }
   }
 
-  return payload;
+  // Chống spam lớp 3: Không trùng phiếu đang chờ duyệt cho cùng (HS + Ngày + Buổi)
+  const existingReports = fbGet_('private/reports') || {};
+  const duplicate = Object.values(existingReports).some(
+    r => r && r.status === 'pending' && r.dateKey === dateKey && r.session === session && r.studentName === studentName
+  );
+  if (duplicate) {
+    return { ok: false, error: 'Đã có phiếu báo sai sót cho em ' + studentName + ' (' + session + ' ' + dateKey + ') đang chờ GVCN xử lý.' };
+  }
+
+  const id = 'RP_' + now.getTime() + '_' + Math.floor(Math.random() * 1000);
+  const createdAt = Utilities.formatDate(now, TZ, 'HH:mm - dd/MM/yyyy');
+
+  const report = {
+    id: id,
+    createdAt: createdAt,
+    dateKey: dateKey,
+    session: session,
+    studentName: studentName,
+    actionType: actionType,
+    reason: reason,
+    reporterName: reporterName || 'Phụ huynh / Học sinh',
+    deviceId: deviceId,
+    ipHash: ipHash,
+    status: 'pending'
+  };
+
+  fbPut_('private/reports/' + id, report);
+  if (deviceId) fbPut_('private/rateLimits/' + todayYMD + '/dev_' + deviceId, createdAt);
+  if (ipHash) fbPut_('private/rateLimits/' + todayYMD + '/ip_' + ipHash, createdAt);
+
+  const publicData = rebuildPublicSnapshot_();
+  return { ok: true, id: id, data: publicData };
+}
+
+/* ======================== HANDLERS: CỔNG QUẢN TRỊ GVCN ======================== */
+
+function verifyPin_(pin) {
+  return String(pin || '').trim() === ADMIN_PIN;
+}
+
+function handleAdminDashboard_(body) {
+  if (!verifyPin_(body.pin)) return { ok: false, error: 'Sai mã PIN GVCN.' };
+  const reportsObj = fbGet_('private/reports') || {};
+  const leavesObj = fbGet_('private/leaves') || {};
+  const reports = Object.values(reportsObj).filter(Boolean).reverse();
+  const leaves = Object.values(leavesObj).filter(Boolean).reverse();
+  return { ok: true, reports: reports, leaves: leaves };
+}
+
+function handleAdminGetMedia_(body) {
+  if (!verifyPin_(body.pin)) return { ok: false, error: 'Sai mã PIN GVCN.' };
+  const id = sanitizeKey_(body.id || '');
+  const media = fbGet_('private/leaveMedia/' + id);
+  return { ok: true, media: media || null };
+}
+
+function handleAdminDecideReport_(body) {
+  if (!verifyPin_(body.pin)) return { ok: false, error: 'Sai mã PIN GVCN.' };
+  const id = sanitizeKey_(body.id || '');
+  const decision = body.decision === 'approved' ? 'approved' : 'rejected';
+  fbPatch_('private/reports/' + id, {
+    status: decision,
+    decidedAt: Utilities.formatDate(new Date(), TZ, 'HH:mm - dd/MM/yyyy')
+  });
+  const publicData = rebuildPublicSnapshot_();
+  return { ok: true, data: publicData };
+}
+
+function handleAdminRevokeLeave_(body) {
+  if (!verifyPin_(body.pin)) return { ok: false, error: 'Sai mã PIN GVCN.' };
+  const id = sanitizeKey_(body.id || '');
+  const newStatus = body.status === 'approved' ? 'approved' : 'revoked';
+  fbPatch_('private/leaves/' + id, { status: newStatus });
+  const publicData = rebuildPublicSnapshot_();
+  return { ok: true, data: publicData };
+}
+
+function handleAdminSync_(body) {
+  if (!verifyPin_(body.pin)) return { ok: false, error: 'Sai mã PIN GVCN.' };
+  const full = Boolean(body.full);
+  const publicData = full ? syncAllFromSheet() : syncIncremental();
+  return { ok: true, data: publicData };
 }
