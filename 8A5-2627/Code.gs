@@ -7,17 +7,17 @@ const TZ = 'Asia/Ho_Chi_Minh';
 
 const ROSTER_8A5 = [
   "Nguyễn Thị Quỳnh Anh", "Chu Gia Bảo", "Điểu Thị Bích", "Nguyễn Thanh Bo",
-  "Thạch Thị Hoàng Châu", "Trương Trần Ngọc Diễm", "Nguyễn Mậu Thùy Dương", "Điểu Thị Đào",
-  "Điểu Đạt", "Trần Văn Thành Đạt", "Trần Thị Ngọc Hà", "Điểu Thị Hiền",
-  "Nguyễn Lâm Hùng", "Đinh Đại Đức Huy", "Điểu Thị Hương", "Nguyễn Thái Khang",
+  "Thạch Thị Hoàng Châu", "Trương Trần Ngọc Diễm", "Lê Văn Dương", "Nguyễn Mậu Thùy Dương",
+  "Điểu Thị Đào", "Điểu Đạt", "Trần Văn Thành Đạt", "Trần Thị Ngọc Hà",
+  "Điểu Thị Hiền", "Nguyễn Lâm Hùng", "Đinh Đại Đức Huy", "Điểu Thị Hương",
   "Điểu Khôi", "Lương Tuấn Kiệt", "Mông Thị Kim Lành", "Đỗ Triệu Tuyền Linh",
   "Điểu Thị Mai", "Thạch Thị Xuân Mai", "Nguyễn Thế Minh", "Điểu Thị Na",
   "Lê Thị Bảo Ngân", "Nguyễn Thị Nhi", "Vũ Ngọc Bảo Như", "Phan Trần Tấn Phát",
   "Điểu Phong", "Nghiêm Duy Phúc", "Nguyễn Văn Phúc", "Điểu Thị Quỳnh",
   "Nguyễn Thị Diễm Quỳnh", "Nguyễn Tấn Tài", "Điểu Đình Tâm", "Nguyễn Vũ Khắc Thành",
-  "Lê Trịnh Thanh Thảo", "Nguyễn Mạnh Trường Thăng", "Nguyễn Thị Mĩ Tiên", "Điểu Tiến",
-  "Lê Như Toàn", "Điểu Thị Trúc", "Điểu Trư", "Điểu Viễn",
-  "Vi Quốc Việt", "Đào Triệu Vy"
+  "Lê Trịnh Thanh Thảo", "Nguyễn Mạnh Trường Thăng", "Điểu Tiến", "Lê Như Toàn",
+  "Điểu Thị Trúc", "Điểu Trư", "Điểu Viễn", "Vi Quốc Việt",
+  "Đào Triệu Vy", "Nguyễn Thành An"
 ];
 
 /* ======================== ENTRY POINTS ======================== */
@@ -104,29 +104,82 @@ function removeDiacritics_(str) {
 
 function matchStudentName_(rawToken) {
   let cleaned = String(rawToken || '')
-    .replace(/(không phép|khong phep|có phép|co phep|\bkp\b|\bcp\b|\bop\b|\bp\b|\bk\b)/gi, ' ')
+    .replace(/[\(\)\[\]\{\}\.\-:]/g, ' ')
+    .replace(/\b(không phép|khong phep|có phép|co phep|nghỉ|nghi|vắng|vang|bạn|ban|em|hs|kp|cp|op|p|k)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const norm = removeDiacritics_(cleaned);
   if (!norm) return String(rawToken || '').trim();
 
-  if (norm === 'an' || norm === 'anh') return 'Nguyễn Thị Quỳnh Anh';
-  if (norm === 'v duong' || norm === 'duong') return 'Nguyễn Mậu Thùy Dương';
+  // Ánh xạ nhanh các cách viết tắt phổ biến theo danh sách chuẩn 46 HS 8A5
+  const ALIASES = {
+    'an': 'Nguyễn Thành An',
+    'thanh an': 'Nguyễn Thành An',
+    't an': 'Nguyễn Thành An',
+    'anh': 'Nguyễn Thị Quỳnh Anh',
+    'quynh anh': 'Nguyễn Thị Quỳnh Anh',
+    'q anh': 'Nguyễn Thị Quỳnh Anh',
+    'v duong': 'Lê Văn Dương',
+    'van duong': 'Lê Văn Dương',
+    'lv duong': 'Lê Văn Dương',
+    't duong': 'Nguyễn Mậu Thùy Dương',
+    'thuy duong': 'Nguyễn Mậu Thùy Dương',
+    'd dat': 'Điểu Đạt',
+    'dieu dat': 'Điểu Đạt',
+    't dat': 'Trần Văn Thành Đạt',
+    'thanh dat': 'Trần Văn Thành Đạt',
+    'd mai': 'Điểu Thị Mai',
+    'thi mai': 'Điểu Thị Mai',
+    'x mai': 'Thạch Thị Xuân Mai',
+    'xuan mai': 'Thạch Thị Xuân Mai',
+    'd phuc': 'Nghiêm Duy Phúc',
+    'duy phuc': 'Nghiêm Duy Phúc',
+    'v phuc': 'Nguyễn Văn Phúc',
+    'van phuc': 'Nguyễn Văn Phúc',
+    'd quynh': 'Điểu Thị Quỳnh',
+    'thi quynh': 'Điểu Thị Quỳnh',
+    'diem quynh': 'Nguyễn Thị Diễm Quỳnh'
+  };
+  if (ALIASES[norm]) return ALIASES[norm];
 
+  // 1. Khớp chính xác toàn bộ họ tên (không dấu)
   for (const full of ROSTER_8A5) {
     if (removeDiacritics_(full) === norm) return full;
   }
-  const lastWord = norm.split(' ').pop();
+
+  const tokens = norm.split(' ').filter(Boolean);
+  const lastWord = tokens[tokens.length - 1];
+
+  // 2. Lọc theo tên chính (từ cuối cùng)
   const matches = ROSTER_8A5.filter(full => {
     const parts = removeDiacritics_(full).split(' ');
     return parts[parts.length - 1] === lastWord;
   });
+
   if (matches.length === 1) return matches[0];
   if (matches.length > 1) {
-    const twoWords = norm.split(' ').slice(-2).join(' ');
-    return matches.find(f => removeDiacritics_(f).endsWith(twoWords)) || matches[0];
+    // Khớp 2 hoặc 3 từ cuối
+    if (tokens.length >= 2) {
+      const suffix2 = tokens.slice(-2).join(' ');
+      const bySuffix = matches.find(f => removeDiacritics_(f).endsWith(suffix2));
+      if (bySuffix) return bySuffix;
+
+      // Khớp theo chữ cái đầu của họ/đệm (VD: "n v phuc", "t v t dat", "d t mai")
+      const prefixTokens = tokens.slice(0, -1);
+      const byInitial = matches.find(f => {
+        const fParts = removeDiacritics_(f).split(' ').slice(0, -1);
+        return prefixTokens.every(pt =>
+          fParts.some(fp => fp === pt || (pt.length === 1 && fp.startsWith(pt)))
+        );
+      });
+      if (byInitial) return byInitial;
+    }
+    return matches[0];
   }
-  return ROSTER_8A5.find(f => removeDiacritics_(f).includes(norm)) || cleaned;
+
+  // 3. Khớp chứa chuỗi con
+  const partial = ROSTER_8A5.find(f => removeDiacritics_(f).includes(norm));
+  return partial || cleaned;
 }
 
 function parseAbsenceType_(rawToken) {
