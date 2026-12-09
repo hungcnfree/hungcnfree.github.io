@@ -1,10 +1,10 @@
 {
-  "name": "Điểm Danh Nhanh",
+  "name": "Điểm Danh Nhanh - THCS Đắk Ơ",
   "short_name": "Điểm Danh",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#0f62fe",
+  "background_color": "#FFFCF5",
+  "theme_color": "#FFFCF5",
   "icons": [
     {
       "src": "icon.svg",
