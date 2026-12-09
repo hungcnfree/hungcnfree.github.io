@@ -186,7 +186,13 @@ function syncAllFromSheet() {
 }
 
 function syncIncremental() {
-  return runSync_(false);
+  const data = runSync_(false);
+  try {
+    checkAndSendScheduledEmails_(data);
+  } catch (err) {
+    // Không làm gián đoạn luồng đồng bộ chính
+  }
+  return data;
 }
 
 function runSync_(fullRescan) {
@@ -684,4 +690,101 @@ function handleAdminSync_(body) {
   const full = Boolean(body.full);
   const publicData = full ? syncAllFromSheet() : syncIncremental();
   return { ok: true, data: publicData };
+}
+
+/* ======================== EMAIL BÁO DANH ĐỊNH KỲ ======================== */
+// Buổi Sáng: 07:45 (Thứ Hai - Thứ Sáu)
+// Buổi Chiều: 14:30 (Thứ Hai - Thứ Tư)
+
+function checkAndSendScheduledEmails_(publicData) {
+  if (!publicData || !publicData.today) return;
+  const now = new Date();
+  const isoDay = parseInt(Utilities.formatDate(now, TZ, 'u'), 10); // 1=T2 .. 7=CN
+  const hh = parseInt(Utilities.formatDate(now, TZ, 'HH'), 10);
+  const mm = parseInt(Utilities.formatDate(now, TZ, 'mm'), 10);
+  const mins = hh * 60 + mm;
+  const todayYMD = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
+
+  // 1. Buổi Sáng: 07:45 (T2 - T6). Nếu 07:45 sổ chưa nhập, tự đợi tới tối đa 08:15
+  if (isoDay >= 1 && isoDay <= 5 && mins >= 465 && mins <= 570) {
+    const hasData = publicData.today.morning !== null && publicData.today.morning !== undefined;
+    if (hasData || mins >= 495) {
+      const sent = fbGet_('private/emailLog/' + todayYMD + '/morning');
+      if (!sent) {
+        sendSessionEmail_('Sáng', publicData.today.date, publicData.today.morning);
+        fbPut_('private/emailLog/' + todayYMD + '/morning', Utilities.formatDate(now, TZ, 'HH:mm:ss'));
+      }
+    }
+  }
+
+  // 2. Buổi Chiều: 14:30 (T2 - T4). Nếu 14:30 sổ chưa nhập, tự đợi tới tối đa 15:00
+  if (isoDay >= 1 && isoDay <= 3 && mins >= 870 && mins <= 990) {
+    const hasData = publicData.today.afternoon !== null && publicData.today.afternoon !== undefined;
+    if (hasData || mins >= 900) {
+      const sent = fbGet_('private/emailLog/' + todayYMD + '/afternoon');
+      if (!sent) {
+        sendSessionEmail_('Chiều', publicData.today.date, publicData.today.afternoon);
+        fbPut_('private/emailLog/' + todayYMD + '/afternoon', Utilities.formatDate(now, TZ, 'HH:mm:ss'));
+      }
+    }
+  }
+}
+
+function sendSessionEmail_(sessionLabel, dateKey, list) {
+  const totalClass = ROSTER_8A5.length;
+  const now = new Date();
+  const weekday = getWeekdayLabel_(now);
+  let subject = '';
+  let bodyHtml = '';
+
+  if (list === null || list === undefined) {
+    subject = '[8A5 - ' + sessionLabel + ' ' + dateKey + '] Chưa cập nhật sổ điểm danh';
+    bodyHtml =
+      '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1e293b;line-height:1.6;">' +
+      '<p><b>Điểm danh lớp 8A5 — Buổi ' + sessionLabel + ' (' + weekday + ', ' + dateKey + ')</b></p>' +
+      '<p style="color:#64748b;">Hiện sổ điểm danh chưa có dữ liệu buổi ' + sessionLabel.toLowerCase() + '.</p>' +
+      '<p style="font-size:12px;"><a href="https://hungcnfree.github.io/8A5-2627/">Xem trang điểm danh 8A5</a></p>' +
+      '</div>';
+  } else {
+    const pList = list.filter(x => x.type !== 'K');
+    const kList = list.filter(x => x.type === 'K');
+    const present = totalClass - list.length;
+
+    if (list.length === 0) {
+      subject = '[8A5 - ' + sessionLabel + ' ' + dateKey + '] Sĩ số ' + totalClass + '/' + totalClass + ' (Đi học đủ)';
+      bodyHtml =
+        '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1e293b;line-height:1.6;">' +
+        '<p><b>Điểm danh lớp 8A5 — Buổi ' + sessionLabel + ' (' + weekday + ', ' + dateKey + ')</b></p>' +
+        '<p style="color:#059669;font-weight:bold;">✅ Sĩ số: ' + totalClass + '/' + totalClass + ' — Đi học đầy đủ (0 vắng).</p>' +
+        '<p style="font-size:12px;"><a href="https://hungcnfree.github.io/8A5-2627/">Xem chi tiết trên web 8A5</a></p>' +
+        '</div>';
+    } else {
+      subject = '[8A5 - ' + sessionLabel + ' ' + dateKey + '] ' + present + '/' + totalClass + ' — Vắng ' + list.length + ' (' + pList.length + ' P, ' + kList.length + ' K)';
+      const fmtList = arr => arr.map(x => '• <b>' + x.name + '</b>' + (x.note ? ' <i>(' + x.note + ')</i>' : '')).join('<br/>');
+      bodyHtml =
+        '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1e293b;line-height:1.6;">' +
+        '<p><b>Điểm danh lớp 8A5 — Buổi ' + sessionLabel + ' (' + weekday + ', ' + dateKey + ')</b></p>' +
+        '<p><b>Sĩ số:</b> ' + present + '/' + totalClass + ' &nbsp;|&nbsp; <b>Vắng:</b> ' + list.length + ' (' + pList.length + ' P, ' + kList.length + ' K)</p>' +
+        (kList.length > 0 ? '<p style="color:#dc2626;margin:6px 0;"><b>❌ Không phép (' + kList.length + '):</b><br/>' + fmtList(kList) + '</p>' : '') +
+        (pList.length > 0 ? '<p style="color:#0f766e;margin:6px 0;"><b>📝 Có phép (' + pList.length + '):</b><br/>' + fmtList(pList) + '</p>' : '') +
+        '<p style="font-size:12px;margin-top:10px;"><a href="https://hungcnfree.github.io/8A5-2627/">Mở cổng 8A5-2627</a></p>' +
+        '</div>';
+    }
+  }
+
+  MailApp.sendEmail({
+    to: TEACHER_EMAIL,
+    subject: subject,
+    htmlBody: bodyHtml
+  });
+}
+
+function testSendMorningEmail() {
+  const data = fbGet_('public') || syncIncremental();
+  sendSessionEmail_('Sáng', data.today.date, data.today.morning);
+}
+
+function testSendAfternoonEmail() {
+  const data = fbGet_('public') || syncIncremental();
+  sendSessionEmail_('Chiều', data.today.date, data.today.afternoon);
 }
