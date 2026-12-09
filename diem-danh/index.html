@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f62fe">
+<title>Điểm Danh Nhanh</title>
+<style>
+  :root{
+    --bg:#f4f6f9;--card:#ffffff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;
+    --primary:#0f62fe;--primary-dark:#0043ce;--green:#16a34a;--green-bg:#dcfce7;
+    --red:#dc2626;--red-bg:#fee2e2;--amber:#b45309;--amber-bg:#fef3c7;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;padding:12px 12px 28px}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--primary);color:#fff;padding:12px 14px;border-radius:var(--radius);box-shadow:0 4px 12px rgba(15,98,254,.2);position:relative}
+  .top-info{min-width:0}
+  .top-title{font-size:18px;font-weight:700;letter-spacing:-.2px;margin:0}
+  .top-sub{font-size:13px;opacity:.92;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .session-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .session-pill:active{background:rgba(255,255,255,.35)}
+  .old-badge{background:#fde047;color:#713f12;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700}
+
+  .menu-btn{width:40px;height:40px;border:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .menu-btn:active{background:rgba(255,255,255,.3)}
+
+  /* Dropdown Menu 3 chấm */
+  .menu-backdrop{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.18)}
+  .menu-backdrop.open{display:block}
+  .menu-pop{display:none;position:absolute;top:58px;right:0;width:270px;background:#fff;color:var(--text);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.22);border:1px solid var(--line);z-index:50;overflow:hidden}
+  .menu-pop.open{display:block}
+  .menu-sec-title{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted);padding:10px 14px 6px;background:#f9fafb;border-bottom:1px solid var(--line)}
+  .menu-item{width:100%;text-align:left;background:#fff;border:none;border-bottom:1px solid #f3f4f6;padding:11px 14px;font-size:14.5px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+  .menu-item:active{background:#eff6ff}
+  .menu-item.active{background:#eff6ff;color:var(--primary);font-weight:700}
+  .menu-item small{color:var(--muted);font-size:12px}
+  .menu-item.active small{color:var(--primary)}
+
+  /* Card */
+  .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-top:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(--line)}
+
+  /* Row 1: Lớp + Voice */
+  .class-bar{display:flex;gap:10px;align-items:stretch}
+  .class-wrap{flex:1}
+  .label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px;letter-spacing:.3px}
+  select.class-select{width:100%;height:48px;border:1.5px solid #cbd5e1;border-radius:12px;padding:0 12px;font-size:18px;font-weight:700;color:var(--text);background:#fff;outline:none}
+  select.class-select:focus{border-color:var(--primary)}
+
+  .voice-btn{height:48px;margin-top:22px;padding:0 14px;border:none;border-radius:12px;background:#eff6ff;color:var(--primary);border:1.5px solid #bfdbfe;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .voice-btn:active{transform:scale(.97)}
+  .voice-btn.listening{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 10px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+
+  .voice-live{display:none;margin-top:10px;padding:9px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px}
+  .voice-live.show{display:block}
+  .voice-hint{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* Student rows */
+  .list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .status-mini{font-size:12px;color:var(--muted)}
+  .student-row{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+  .row-num{width:22px;font-size:13px;font-weight:700;color:var(--muted);text-align:center;flex-shrink:0}
+  .name-input{flex:1;min-width:0;height:44px;border:1.5px solid #d1d5db;border-radius:10px;padding:0 10px;font-size:15.5px;color:var(--text);outline:none;background:#fff}
+  .name-input:focus{border-color:var(--primary);background:#f8fbff}
+
+  .pk-group{display:flex;border-radius:10px;overflow:hidden;border:1.5px solid #d1d5db;flex-shrink:0;height:44px}
+  .pk-btn{border:none;background:#f9fafb;color:var(--muted);font-size:13.5px;font-weight:700;padding:0 11px;cursor:pointer;min-width:44px}
+  .pk-btn+.pk-btn{border-left:1px solid #d1d5db}
+  .pk-btn.active-p{background:var(--green-bg);color:var(--green)}
+  .pk-btn.active-k{background:var(--red-bg);color:var(--red)}
+
+  .del-btn{width:32px;height:44px;border:none;background:transparent;color:#9ca3af;font-size:20px;cursor:pointer;flex-shrink:0;padding:0}
+  .del-btn:active{color:var(--red)}
+
+  .add-row-btn{width:100%;height:42px;border:1.5px dashed #93c5fd;background:#f8fbff;color:var(--primary);border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .add-row-btn:active{background:#dbeafe}
+
+  /* Actions */
+  .actions{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .save-btn{width:100%;height:52px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(15,98,254,.25)}
+  .save-btn:active{background:var(--primary-dark);transform:scale(.99)}
+  .save-btn:disabled{opacity:.65;cursor:not-allowed}
+
+  .sub-actions{display:flex;gap:8px}
+  .ghost-btn{flex:1;height:40px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .ghost-btn:active{background:#f3f4f6}
+
+  /* Toast */
+  .toast{display:none;margin-top:12px;padding:11px 13px;border-radius:11px;font-size:14px;font-weight:600;line-height:1.4}
+  .toast.ok{display:block;background:var(--green-bg);color:#14532d;border:1px solid #86efac}
+  .toast.err{display:block;background:var(--red-bg);color:#7f1d1d;border:1px solid #fca5a5}
+  .toast.info{display:block;background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+
+  /* Modal Cài đặt */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;align-items:center;justify-content:center;padding:14px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 10px;font-size:17px}
+  .field{margin-bottom:12px}
+  .field input{width:100%;height:42px;border:1.5px solid #d1d5db;border-radius:10px;padding:0 10px;font-size:14px;outline:none}
+  .field input:focus{border-color:var(--primary)}
+  .field small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+  .modal-btns{display:flex;gap:8px;margin-top:14px}
+  .modal-btns button{flex:1;height:42px;border-radius:10px;font-weight:700;font-size:14.5px;cursor:pointer;border:none}
+  .btn-cancel{background:#f3f4f6;color:var(--text)}
+  .btn-ok{background:var(--primary);color:#fff}
+
+  .footer{text-align:center;font-size:11.5px;color:#9ca3af;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <div class="topbar">
+    <div class="top-info">
+      <h1 class="top-title">Điểm Danh Nhanh</h1>
+      <div class="top-sub">
+        <span id="dateLabel">Đang tải ngày...</span>
+        <button type="button" class="session-pill" id="sessionToggle" title="Chạm để đổi Sáng/Chiều">
+          <span id="sessionText">Buổi Sáng</span> ⇄
+        </button>
+        <span id="oldDayBadge" class="old-badge" style="display:none">Ngày cũ</span>
+      </div>
+    </div>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Tùy chọn">⋮</button>
+
+    <!-- MENU 3 CHẤM -->
+    <div class="menu-pop" id="menuPop">
+      <div class="menu-sec-title">Điểm danh ngày cũ (4 ngày gần nhất)</div>
+      <div id="recentDaysList"></div>
+      <div class="menu-sec-title">Tiện ích & Cài đặt</div>
+      <button type="button" class="menu-item" id="btnOpenSettings">
+        <span>⚙️ Cài đặt kết nối / File tháng mới</span>
+      </button>
+      <button type="button" class="menu-item" id="btnOpenSheet">
+        <span>📊 Mở file Google Sheet</span>
+      </button>
+    </div>
+  </div>
+  <div class="menu-backdrop" id="menuBackdrop"></div>
+
+  <!-- CHỌN LỚP + GIỌNG NÓI -->
+  <div class="card">
+    <div class="class-bar">
+      <div class="class-wrap">
+        <label class="label" for="classSelect">1. Chọn lớp</label>
+        <select id="classSelect" class="class-select"></select>
+      </div>
+      <button type="button" id="voiceBtn" class="voice-btn" title="Bấm để nói điểm danh">
+        🎙️ <span id="voiceBtnText">Nói</span>
+      </button>
+    </div>
+    <div id="voiceLive" class="voice-live"></div>
+    <div class="voice-hint">
+      Mẹo: Bấm <b>Nói</b> rồi đọc, VD: <i>"8A5, Châu có phép, An không phép"</i> hoặc <i>"Đi đủ"</i>.
+    </div>
+  </div>
+
+  <!-- DANH SÁCH HỌC SINH VẮNG -->
+  <div class="card">
+    <div class="list-head">
+      <span class="label" style="margin:0">2. Học sinh vắng (P: Có phép • K: Không phép)</span>
+      <span class="status-mini" id="loadStatus"></span>
+    </div>
+
+    <div id="rowsContainer"></div>
+
+    <button type="button" id="addRowBtn" class="add-row-btn">
+      ＋ Thêm học sinh vắng
+    </button>
+
+    <div class="actions">
+      <button type="button" id="saveBtn" class="save-btn">Lưu điểm danh</button>
+      <div class="sub-actions">
+        <button type="button" id="clearAllBtn" class="ghost-btn">Xóa trắng (Đi đủ)</button>
+        <button type="button" id="reloadBtn" class="ghost-btn">Tải lại từ Sheet</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div class="footer">© 2026 Thầy Nông Văn Hùng & Cộng đồng AI Giáo dục Đồng Nai</div>
+</div>
+
+<!-- MODAL CÀI ĐẶT -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ Cài đặt kết nối</h3>
+    <div class="field" id="apiUrlField">
+      <label class="label" for="inputApiUrl">Link Web App (Google Apps Script)</label>
+      <input type="url" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <small>Chỉ cần nhập khi mở web ngoài Google Apps Script (VD: GitHub Pages).</small>
+    </div>
+    <div class="field">
+      <label class="label" for="inputSheetId">Link hoặc ID Google Sheet tháng</label>
+      <input type="text" id="inputSheetId" placeholder="Để trống dùng file Tháng 12 mặc định">
+      <small>Sang tháng mới chỉ cần dán link file Google Sheet mới vào đây.</small>
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" id="btnCloseSettings">Hủy</button>
+      <button type="button" class="btn-ok" id="btnSaveSettings">Lưu cài đặt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxz0P7L5U6eSFS_9UVyliDiRR9QxLWdOAAuqPdD3MXwj0mlPojcznTjyQcc2-CN1GUB/exec';
+  const DEFAULT_SHEET_ID = '1-wMsFTXo8yBPkjuQQFuytSv5GXQW_v3IZxbujzsX18U';
+  const DEFAULT_CLASSES = [
+    '6A1','6A2','6A3','6A4','6A5','6A6','6A7','6A8',
+    '7A1','7A2','7A3','7A4','7A5','7A6','7A7',
+    '8A1','8A2','8A3','8A4','8A5','8A6','8A7',
+    '9A1','9A2','9A3','9A4','9A5','9A6','9A7','9A8'
+  ];
+
+  // Kiểm tra đang chạy trực tiếp trong Google Apps Script hay chạy trang web độc lập
+  const IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+  const LS_CLASS = 'ddn_last_class';
+  const LS_API = 'ddn_api_url';
+  const LS_SHEET = 'ddn_sheet_id';
+
+  // Trạng thái ứng dụng
+  const state = {
+    todayStr: '',
+    dateStr: '',
+    session: 'sang', // 'sang' | 'chieu'
+    className: localStorage.getItem(LS_CLASS) || '8A5',
+    rows: [
+      { name: '', type: 'P' },
+      { name: '', type: 'P' },
+      { name: '', type: 'P' }
+    ],
+    apiUrl: localStorage.getItem(LS_API) || DEFAULT_API_URL,
+    sheetId: localStorage.getItem(LS_SHEET) || '',
+    saving: false
+  };
+
+  // DOM Elements
+  const $ = id => document.getElementById(id);
+  const elDateLabel = $('dateLabel');
+  const elSessionText = $('sessionText');
+  const elSessionToggle = $('sessionToggle');
+  const elOldBadge = $('oldDayBadge');
+  const elMenuBtn = $('menuBtn');
+  const elMenuPop = $('menuPop');
+  const elMenuBackdrop = $('menuBackdrop');
+  const elRecentDays = $('recentDaysList');
+  const elClassSelect = $('classSelect');
+  const elRows = $('rowsContainer');
+  const elAddRow = $('addRowBtn');
+  const elSaveBtn = $('saveBtn');
+  const elClearBtn = $('clearAllBtn');
+  const elReloadBtn = $('reloadBtn');
+  const elToast = $('toast');
+  const elLoadStatus = $('loadStatus');
+  const elVoiceBtn = $('voiceBtn');
+  const elVoiceBtnText = $('voiceBtnText');
+  const elVoiceLive = $('voiceLive');
+  const elModal = $('settingsModal');
+  const elInputApi = $('inputApiUrl');
+  const elInputSheet = $('inputSheetId');
+
+  /* ===== NGÀY & BUỔI TỰ ĐỘNG (MÚI GIỜ VIỆT NAM) ===== */
+  function getVNNow() {
+    // Lấy giờ địa phương (máy ở VN) hoặc quy đổi chuẩn UTC+7
+    const now = new Date();
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utcMs + 7 * 3600000);
+  }
+
+  function toYMD(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function formatVNDate(ymd) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    return days[dt.getDay()] + ', ' + String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0') + '/' + y;
+  }
+
+  function detectAutoSession(vnDate) {
+    const mins = vnDate.getHours() * 60 + vnDate.getMinutes();
+    // 06:00 (360) tới 12:00 (720) => Buổi Sáng
+    // 12:01 (721) tới 17:00 (1020) => Buổi Chiều
+    if (mins >= 360 && mins <= 720) return 'sang';
+    if (mins >= 721 && mins <= 1020) return 'chieu';
+    return mins < 721 ? 'sang' : 'chieu';
+  }
+
+  function initDateAndSession() {
+    const vn = getVNNow();
+    state.todayStr = toYMD(vn);
+    state.dateStr = state.todayStr;
+    state.session = detectAutoSession(vn);
+    renderHeader();
+    renderRecentDaysMenu();
+  }
+
+  function renderHeader() {
+    elDateLabel.textContent = formatVNDate(state.dateStr);
+    elSessionText.textContent = state.session === 'sang' ? '☀️ Buổi Sáng' : '🌤️ Buổi Chiều';
+    elOldBadge.style.display = (state.dateStr !== state.todayStr) ? 'inline-block' : 'none';
+  }
+
+  function renderRecentDaysMenu() {
+    const vn = getVNNow();
+    let html = '';
+    const labels = ['Hôm nay', 'Hôm qua', '2 ngày trước', '3 ngày trước', '4 ngày trước'];
+    for (let i = 0; i <= 4; i++) {
+      const d = new Date(vn.getFullYear(), vn.getMonth(), vn.getDate() - i);
+      const ymd = toYMD(d);
+      const isAct = (ymd === state.dateStr);
+      html += '<button type="button" class="menu-item ' + (isAct ? 'active' : '') + '" data-date="' + ymd + '">' +
+        '<span>' + labels[i] + '</span>' +
+        '<small>' + formatVNDate(ymd) + '</small>' +
+        '</button>';
+    }
+    elRecentDays.innerHTML = html;
+    elRecentDays.querySelectorAll('.menu-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dateStr = btn.dataset.date;
+        closeMenu();
+        renderHeader();
+        renderRecentDaysMenu();
+        loadCurrentAttendance();
+      });
+    });
+  }
+
+  /* ===== MENU 3 CHẤM ===== */
+  function openMenu() {
+    elMenuPop.classList.add('open');
+    elMenuBackdrop.classList.add('open');
+  }
+  function closeMenu() {
+    elMenuPop.classList.remove('open');
+    elMenuBackdrop.classList.remove('open');
+  }
+  elMenuBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    elMenuPop.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  elMenuBackdrop.addEventListener('click', closeMenu);
+
+  elSessionToggle.addEventListener('click', () => {
+    state.session = (state.session === 'sang') ? 'chieu' : 'sang';
+    renderHeader();
+    loadCurrentAttendance();
+  });
+
+  /* ===== DANH SÁCH LỚP ===== */
+  function populateClasses(classes) {
+    elClassSelect.innerHTML = classes.map(function(c){ return '<option value="' + c + '">Lớp ' + c + '</option>'; }).join('');
+    if (classes.includes(state.className)) {
+      elClassSelect.value = state.className;
+    } else if (classes.length) {
+      state.className = classes[0];
+      elClassSelect.value = classes[0];
+    }
+  }
+
+  elClassSelect.addEventListener('change', () => {
+    state.className = elClassSelect.value;
+    localStorage.setItem(LS_CLASS, state.className);
+    loadCurrentAttendance();
+  });
+
+  /* ===== DANH SÁCH DÒNG HỌC SINH (MẶC ĐỊNH 3 DÒNG + NÚT CỘNG) ===== */
+  function ensureMin3Rows() {
+    while (state.rows.length < 3) {
+      state.rows.push({ name: '', type: 'P' });
+    }
+  }
+
+  function renderRows() {
+    ensureMin3Rows();
+    elRows.innerHTML = '';
+    state.rows.forEach((row, idx) => {
+      const div = document.createElement('div');
+      div.className = 'student-row';
+
+      const num = document.createElement('span');
+      num.className = 'row-num';
+      num.textContent = idx + 1;
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'name-input';
+      inp.placeholder = 'Tên học sinh vắng ' + (idx + 1) + '...';
+      inp.value = row.name;
+      inp.autocomplete = 'off';
+      inp.addEventListener('input', e => {
+        state.rows[idx].name = e.target.value;
+        updateSaveBtnText();
+      });
+
+      const grp = document.createElement('div');
+      grp.className = 'pk-group';
+
+      const btnP = document.createElement('button');
+      btnP.type = 'button';
+      btnP.className = 'pk-btn' + (row.type === 'P' ? ' active-p' : '');
+      btnP.textContent = 'P';
+      btnP.title = 'Có phép';
+      btnP.addEventListener('click', () => {
+        state.rows[idx].type = 'P';
+        btnP.className = 'pk-btn active-p';
+        btnK.className = 'pk-btn';
+      });
+
+      const btnK = document.createElement('button');
+      btnK.type = 'button';
+      btnK.className = 'pk-btn' + (row.type === 'K' ? ' active-k' : '');
+      btnK.textContent = 'K';
+      btnK.title = 'Không phép';
+      btnK.addEventListener('click', () => {
+        state.rows[idx].type = 'K';
+        btnK.className = 'pk-btn active-k';
+        btnP.className = 'pk-btn';
+      });
+
+      grp.appendChild(btnP);
+      grp.appendChild(btnK);
+
+      div.appendChild(num);
+      div.appendChild(inp);
+      div.appendChild(grp);
+
+      if (idx >= 3) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'del-btn';
+        del.textContent = '×';
+        del.title = 'Xóa dòng';
+        del.addEventListener('click', () => {
+          state.rows.splice(idx, 1);
+          renderRows();
+        });
+        div.appendChild(del);
+      }
+
+      elRows.appendChild(div);
+    });
+    updateSaveBtnText();
+  }
+
+  function updateSaveBtnText() {
+    if (state.saving) return;
+    const count = state.rows.filter(r => r.name.trim().length > 0).length;
+    elSaveBtn.textContent = count > 0
+      ? ('Lưu điểm danh (' + count + ' vắng)')
+      : 'Lưu điểm danh (Đi đủ - 0 vắng)';
+  }
+
+  elAddRow.addEventListener('click', () => {
+    state.rows.push({ name: '', type: 'P' });
+    renderRows();
+    const inputs = elRows.querySelectorAll('.name-input');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  elClearBtn.addEventListener('click', () => {
+    state.rows = [{ name: '', type: 'P' }, { name: '', type: 'P' }, { name: '', type: 'P' }];
+    renderRows();
+    showToast('Đã xóa trắng danh sách (Đi đủ). Bấm "Lưu điểm danh" để ghi lên Sheet.', 'info');
+  });
+
+  elReloadBtn.addEventListener('click', () => loadCurrentAttendance(true));
+
+  /* ===== NHẬN DIỆN GIỌNG NÓI TIẾNG VIỆT (WEB SPEECH API) ===== */
+  let recognition = null;
+  let isListening = false;
+
+  function setupVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      elVoiceBtn.title = 'Trình duyệt không hỗ trợ giọng nói (hãy dùng Chrome/Safari)';
+      elVoiceBtn.addEventListener('click', () => {
+        showToast('Trình duyệt này chưa hỗ trợ Micro trực tiếp. Thầy hãy mở bằng Chrome (Android) hoặc Safari (iPhone).', 'err');
+      });
+      return;
+    }
+
+    recognition = new SR();
+    recognition.lang = 'vi-VN';
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+      isListening = true;
+      elVoiceBtn.classList.add('listening');
+      elVoiceBtnText.textContent = 'Đang nghe...';
+      elVoiceLive.textContent = '🎙️ Đang nghe... Hãy đọc tên học sinh vắng (có phép / không phép)';
+      elVoiceLive.classList.add('show');
+    };
+
+    recognition.onresult = event => {
+      let interim = '';
+      let finalText = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      elVoiceLive.textContent = '🎙️ ' + (finalText || interim);
+      if (finalText.trim()) {
+        applyVoiceTranscript(finalText.trim());
+      }
+    };
+
+    recognition.onerror = e => {
+      stopVoiceUI();
+      if (e.error === 'not-allowed') {
+        showToast('Chưa cấp quyền Micro. Vui lòng bấm Cho phép Micro trên trình duyệt.', 'err');
+      } else if (e.error !== 'no-speech') {
+        showToast('Lỗi nhận diện giọng nói: ' + e.error, 'err');
+      }
+    };
+
+    recognition.onend = () => {
+      stopVoiceUI();
+    };
+
+    elVoiceBtn.addEventListener('click', () => {
+      if (isListening) {
+        recognition.stop();
+      } else {
+        hideToast();
+        try { recognition.start(); } catch (e) {}
+      }
+    });
+  }
+
+  function stopVoiceUI() {
+    isListening = false;
+    elVoiceBtn.classList.remove('listening');
+    elVoiceBtnText.textContent = 'Nói';
+    setTimeout(() => { if (!isListening) elVoiceLive.classList.remove('show'); }, 2200);
+  }
+
+  function capitalizeName(str) {
+    return str.trim().replace(/\s+/g, ' ').split(' ')
+      .map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : '')
+      .join(' ');
+  }
+
+  /**
+   * Phân tích câu nói tự nhiên tiếng Việt thành Lớp + Danh sách học sinh (P / K)
+   * VD: "Lớp 8A5 Châu có phép Huy có phép An không phép"
+   */
+  function applyVoiceTranscript(rawText) {
+    let text = rawText.trim();
+
+    // 1. Kiểm tra nếu đọc "đi đủ" / "không có ai vắng" / "vắng 0"
+    if (/\b(đi\s*đủ|đủ\s*sĩ\s*số|không\s*ai\s*vắng|không\s*có\s*ai\s*vắng|vắng\s*0|vắng\s*không)\b/i.test(text)) {
+      // Vẫn kiểm tra xem có đọc kèm tên lớp không
+      extractAndSetClass(text);
+      state.rows = [{ name: '', type: 'P' }, { name: '', type: 'P' }, { name: '', type: 'P' }];
+      renderRows();
+      showToast('Đã nhận: "' + rawText + '" → Đi đủ (0 vắng). Bấm Lưu để ghi lên Sheet.', 'ok');
+      return;
+    }
+
+    // 2. Nhận diện tên lớp nếu thầy có đọc (VD: "lớp 8 a 5", "8A5", "tám a năm")
+    text = extractAndSetClass(text);
+
+    // 3. Loại bỏ các từ dẫn thừa ở đầu
+    text = text.replace(/^(hôm\s*nay|buổi\s*sáng|buổi\s*chiều|sáng\s*nay|chiều\s*nay|vắng|học\s*sinh\s*vắng|em|bạn|gồm|có)\s+/gi, '');
+
+    // 4. Chèn dấu phân cách sau các cụm "không phép" / "có phép" / "xin phép"
+    let normalized = text
+      .replace(/\b(không\s*có\s*phép|không\s*phép|ko\s*phép|k\s*phép|kp)\b/gi, ' __K__ , ')
+      .replace(/\b(có\s*phép|xin\s*phép|phép|cp)\b/gi, ' __P__ , ')
+      .replace(/\b(và|với|thêm|cùng)\b/gi, ' , ');
+
+    const segments = normalized.split(/[,;.\n]+/).map(s => s.trim()).filter(Boolean);
+    const parsed = [];
+
+    for (let seg of segments) {
+      let type = 'P';
+      if (seg.includes('__K__')) {
+        type = 'K';
+        seg = seg.replace(/__K__/g, '').trim();
+      } else if (seg.includes('__P__')) {
+        type = 'P';
+        seg = seg.replace(/__P__/g, '').trim();
+      }
+      // Làm sạch từ đệm đầu/cuối tên
+      seg = seg
+        .replace(/^(vắng|em|bạn|học\s*sinh|thứ\s*\d+|số\s*\d+)\s+/gi, '')
+        .replace(/\s+(nghỉ|vắng)$/gi, '')
+        .trim();
+
+      if (seg.length > 0) {
+        parsed.push({ name: capitalizeName(seg), type });
+      }
+    }
+
+    if (parsed.length === 0) {
+      showToast('Đã nghe: "' + rawText + '" nhưng chưa tách được tên học sinh. Thầy thử nói rõ hơn nhé.', 'info');
+      return;
+    }
+
+    // Điền vào các dòng hiện có (nếu đang trống thì điền từ đầu, nếu đã có tên thì nối thêm vào ô trống)
+    const existing = state.rows.filter(r => r.name.trim().length > 0);
+    const combined = existing.concat(parsed);
+    state.rows = combined;
+    ensureMin3Rows();
+    renderRows();
+    showToast('Đã điền ' + parsed.length + ' em từ giọng nói. Kiểm tra lại rồi bấm Lưu!', 'ok');
+  }
+
+  function extractAndSetClass(text) {
+    // Chuyển số đọc bằng chữ thành chữ số cho lớp (VD: "tám a năm" -> "8a5")
+    let t = text
+      .replace(/\bsáu\b/gi, '6')
+      .replace(/\bbảy\b/gi, '7')
+      .replace(/\btám\b/gi, '8')
+      .replace(/\bchín\b/gi, '9')
+      .replace(/\bmột\b/gi, '1')
+      .replace(/\bhai\b/gi, '2')
+      .replace(/\bba\b/gi, '3')
+      .replace(/\bbốn\b/gi, '4')
+      .replace(/\bnăm\b/gi, '5');
+
+    const m = t.match(/(?:lớp\s*)?([6-9])\s*[aA]\s*([1-8])\b/);
+    if (m) {
+      const cls = m[1] + 'A' + m[2];
+      const opt = Array.from(elClassSelect.options).find(o => o.value === cls);
+      if (opt) {
+        state.className = cls;
+        elClassSelect.value = cls;
+        localStorage.setItem(LS_CLASS, cls);
+      }
+      // Xóa cụm tên lớp khỏi chuỗi tên học sinh
+      t = t.replace(m[0], ' ').replace(/^[\s,.:;-]+/, '');
+      return t;
+    }
+    return text;
+  }
+
+  /* ===== GIAO TIẾP BACKEND (TỰ ĐỘNG CHỌN GAS HOẶC FETCH API) ===== */
+  function callBackend(action, payload) {
+    const body = Object.assign({ action, spreadsheetId: state.sheetId }, payload || {});
+
+    if (IS_GAS) {
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error(err.message || String(err))));
+        if (action === 'get') runner.getAttendance(body);
+        else if (action === 'save') runner.saveAttendance(body);
+        else if (action === 'meta') runner.getMeta(body.spreadsheetId);
+        else reject(new Error('Action không hỗ trợ'));
+      });
+    }
+
+    if (!state.apiUrl) {
+      return Promise.reject(new Error('Chưa cài đặt Link Web App Google Apps Script. Bấm dấu ⋮ góc trên → Cài đặt kết nối.'));
+    }
+
+    return fetch(state.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(r => {
+      if (!r.ok) throw new Error('Lỗi kết nối máy chủ (' + r.status + ')');
+      return r.json();
+    });
+  }
+
+  function loadCurrentAttendance(manual) {
+    if (!IS_GAS && !state.apiUrl) {
+      elLoadStatus.textContent = 'Chưa kết nối';
+      return;
+    }
+    elLoadStatus.textContent = 'Đang tải...';
+    callBackend('get', {
+      dateStr: state.dateStr,
+      session: state.session,
+      className: state.className
+    }).then(res => {
+      if (!res || !res.ok) {
+        elLoadStatus.textContent = '';
+        if (manual) showToast((res && res.error) || 'Không tải được dữ liệu', 'err');
+        return;
+      }
+      if (!res.foundSheet) {
+        elLoadStatus.textContent = 'Chưa có sheet ngày này';
+        state.rows = [{ name: '', type: 'P' }, { name: '', type: 'P' }, { name: '', type: 'P' }];
+        renderRows();
+        return;
+      }
+      elLoadStatus.textContent = 'Sheet ' + res.sheetName;
+      state.rows = (res.students && res.students.length > 0) ? res.students : [];
+      ensureMin3Rows();
+      renderRows();
+      if (manual) {
+        showToast('Đã tải dữ liệu lớp ' + state.className + ' (' + res.sheetName + ').', 'info');
+      }
+    }).catch(err => {
+      elLoadStatus.textContent = '';
+      if (manual) showToast(err.message, 'err');
+    });
+  }
+
+  elSaveBtn.addEventListener('click', () => {
+    if (state.saving) return;
+    hideToast();
+    const students = state.rows
+      .map(r => ({ name: r.name.trim(), type: r.type }))
+      .filter(r => r.name.length > 0);
+
+    state.saving = true;
+    elSaveBtn.disabled = true;
+    elSaveBtn.textContent = 'Đang lưu lên Google Sheet...';
+
+    callBackend('save', {
+      dateStr: state.dateStr,
+      session: state.session,
+      className: state.className,
+      students: students
+    }).then(res => {
+      state.saving = false;
+      elSaveBtn.disabled = false;
+      updateSaveBtnText();
+
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'Lưu thất bại, vui lòng thử lại.', 'err');
+        return;
+      }
+      const buoi = res.session === 'sang' ? 'Sáng' : 'Chiều';
+      const detail = res.count > 0 ? (res.count + ' vắng: ' + res.formattedNames) : 'Đi đủ (0 vắng)';
+      showToast('✅ Đã lưu lớp ' + res.className + ' • ' + buoi + ' (' + res.sheetName + ')\n' + detail, 'ok');
+    }).catch(err => {
+      state.saving = false;
+      elSaveBtn.disabled = false;
+      updateSaveBtnText();
+      showToast('❌ ' + err.message, 'err');
+    });
+  });
+
+  /* ===== MODAL CÀI ĐẶT ===== */
+  $('btnOpenSettings').addEventListener('click', () => {
+    closeMenu();
+    $('apiUrlField').style.display = IS_GAS ? 'none' : 'block';
+    elInputApi.value = state.apiUrl;
+    elInputSheet.value = state.sheetId;
+    elModal.classList.add('open');
+  });
+
+  $('btnCloseSettings').addEventListener('click', () => elModal.classList.remove('open'));
+  elModal.addEventListener('click', e => { if (e.target === elModal) elModal.classList.remove('open'); });
+
+  $('btnSaveSettings').addEventListener('click', () => {
+    state.apiUrl = elInputApi.value.trim() || DEFAULT_API_URL;
+    state.sheetId = elInputSheet.value.trim();
+    if (elInputApi.value.trim()) localStorage.setItem(LS_API, elInputApi.value.trim());
+    else localStorage.removeItem(LS_API);
+    localStorage.setItem(LS_SHEET, state.sheetId);
+    elModal.classList.remove('open');
+    showToast('Đã lưu cài đặt!', 'ok');
+    loadCurrentAttendance(true);
+  });
+
+  $('btnOpenSheet').addEventListener('click', () => {
+    closeMenu();
+    const idMatch = state.sheetId.match(/\/d\/([a-zA-Z0-9-_]{20,})/);
+    const id = idMatch ? idMatch[1] : (state.sheetId || DEFAULT_SHEET_ID);
+    window.open('https://docs.google.com/spreadsheets/d/' + id + '/edit', '_blank');
+  });
+
+  /* ===== TOAST ===== */
+  function showToast(msg, type) {
+    elToast.textContent = msg;
+    elToast.className = 'toast ' + (type || 'info');
+  }
+  function hideToast() {
+    elToast.className = 'toast';
+    elToast.textContent = '';
+  }
+
+  /* ===== KHỞI CHẠY SIÊU NHANH ===== */
+  populateClasses(DEFAULT_CLASSES);
+  initDateAndSession();
+  renderRows();
+  setupVoice();
+  loadCurrentAttendance(false);
+})();
+</script>
+</body>
+</html>
