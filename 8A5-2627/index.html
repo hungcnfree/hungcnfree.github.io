@@ -150,8 +150,8 @@
       <!-- Hàng 1: Tiêu đề lớn & 2 nút tiện ích pastel -->
       <div class="relative z-10 flex items-start justify-between gap-2">
         <div>
-          <div id="syncStatusSub" class="text-[14px] font-bold text-[#5E6185] tracking-wide">
-            Sổ chuyên cần trực tuyến • Sĩ số 46 HS
+          <div id="syncStatusSub" class="text-[13.5px] font-bold text-[#5E6185] tracking-wide">
+            Lớp chủ nhiệm • Sĩ số 46 HS
           </div>
           <h1 class="title-underline text-[25px] sm:text-[28px] font-black text-[#292B50] tracking-tight leading-tight mt-0.5">
             Điểm Danh 8A5
@@ -170,37 +170,37 @@
         </div>
       </div>
 
-      <!-- Hàng 2: Chip ngày giờ cập nhật & Nút Xin phép nghỉ Gradient Xuân -->
-      <div class="relative z-10 mt-3.5 flex items-center justify-between gap-2.5 flex-wrap">
-        <div class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF6EE] border border-[#EBE3D3] text-[15px] font-bold text-[#292B50]">
+      <!-- Hàng 2: Chip ngày giờ cập nhật & Nút Xin phép nghỉ Gradient Xuân trên 1 hàng cân đối -->
+      <div class="relative z-10 mt-3.5 flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF6EE] border border-[#EBE3D3] text-[14px] sm:text-[15px] font-bold text-[#292B50] whitespace-nowrap">
           <span>📅</span>
           <span id="updatedAtLabel">Đang tải...</span>
         </div>
         <button id="openLeaveBtn" type="button"
-          class="btn-spring-gradient min-h-[46px] px-4.5 py-2.5 rounded-full text-[16px] font-extrabold cursor-pointer inline-flex items-center gap-2 px-5">
-          <span class="w-6 h-6 rounded-full bg-white text-[#D95B90] text-[13px] font-black inline-flex items-center justify-center shadow-xs">✓</span>
+          class="btn-spring-gradient min-h-[44px] py-2 px-4 rounded-full text-[15px] sm:text-[16px] font-extrabold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span class="w-5 h-5 rounded-full bg-white text-[#D95B90] text-[12px] font-black inline-flex items-center justify-center shadow-xs">✓</span>
           <span>Xin phép nghỉ</span>
         </button>
       </div>
     </header>
 
-    <!-- 2. THANH 4 TAB CHUYỂN MỤC (CHỮ TO 16PX, DỄ CHẠM) -->
-    <nav class="spring-card p-1.5 grid grid-cols-4 gap-1.5 border-[#EFE8DC]">
-      <button type="button" data-tab="today" class="tab-btn min-h-[48px] py-2.5 px-1 rounded-2xl text-[15.5px] sm:text-[16.5px] font-extrabold transition cursor-pointer tab-active">Hôm nay</button>
-      <button type="button" data-tab="yesterday" class="tab-btn min-h-[48px] py-2.5 px-1 rounded-2xl text-[15.5px] sm:text-[16.5px] font-bold transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]">Hôm qua</button>
-      <button type="button" data-tab="week" class="tab-btn min-h-[48px] py-2.5 px-1 rounded-2xl text-[15.5px] sm:text-[16.5px] font-bold transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]">Tuần này</button>
-      <button type="button" data-tab="summary" class="tab-btn min-h-[48px] py-2.5 px-1 rounded-2xl text-[15.5px] sm:text-[16.5px] font-bold transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]">Tổng kết</button>
+    <!-- 2. THANH 4 TAB CHUYỂN MỤC (1 HÀNG NGANG GỌN ĐẸP, CHỮ RÕ) -->
+    <nav class="spring-card p-1 grid grid-cols-4 gap-1 border-[#EFE8DC]">
+      <button type="button" data-tab="today" class="tab-btn min-h-[46px] py-2 px-1 rounded-2xl text-[14.5px] sm:text-[16.5px] font-extrabold whitespace-nowrap transition cursor-pointer tab-active">Hôm nay</button>
+      <button type="button" data-tab="yesterday" class="tab-btn min-h-[46px] py-2 px-1 rounded-2xl text-[14.5px] sm:text-[16.5px] font-bold whitespace-nowrap transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]">Hôm qua</button>
+      <button type="button" data-tab="week" class="tab-btn min-h-[46px] py-2 px-1 rounded-2xl text-[14.5px] sm:text-[16.5px] font-bold whitespace-nowrap transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]">Tuần này</button>
+      <button type="button" data-tab="summary" class="tab-btn min-h-[46px] py-2 px-1 rounded-2xl text-[14.5px] sm:text-[16.5px] font-bold whitespace-nowrap transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]">Tổng kết</button>
     </nav>
 
     <!-- 3. PANEL: HÔM NAY (MÀU NHẤN HỒNG PASTEL & XANH LÁ NON) -->
     <section id="panel-today" class="tab-panel space-y-3.5">
       <div class="spring-card overflow-hidden border-[#F8D0E2]">
         <div class="px-4 py-3.5 bg-[#FFF5F9] border-b border-[#F9DCE9] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-full bg-[#F8A8C8] text-[#691438] text-[15px] font-black inline-flex items-center justify-center">1</span>
-            <h2 id="todayTitle" class="text-[20px] font-extrabold text-[#292B50]">Hôm nay</h2>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 shrink-0 rounded-full bg-[#F8A8C8] text-[#691438] text-[14.5px] font-black inline-flex items-center justify-center">1</span>
+            <h2 id="todayTitle" class="text-[18.5px] sm:text-[20px] font-extrabold text-[#292B50] whitespace-nowrap">Hôm nay</h2>
           </div>
-          <span id="todayBadge" class="text-[15.5px] font-extrabold px-3.5 py-1 rounded-full bg-[#FFE08A] text-[#5E3E00] border border-[#F5CC60] shrink-0">...</span>
+          <span id="todayBadge" class="text-[14.5px] font-extrabold px-3 py-1 rounded-full bg-[#FFE08A] text-[#5E3E00] border border-[#F5CC60] whitespace-nowrap shrink-0">...</span>
         </div>
 
         <div id="todayContent" class="p-4 space-y-4 text-[17px] text-[#5E6185]">Đang đồng bộ dữ liệu...</div>
@@ -653,9 +653,10 @@
 
       const dayMap = {};
       if (baseData.daysRaw) {
-        Object.keys(baseData.daysRaw).forEach(dk => {
-          const r = baseData.daysRaw[dk];
-          dayMap[dk] = { date: r.date, day: r.day, month: r.month, morning: cloneSessionList(r.morning), afternoon: cloneSessionList(r.afternoon), correctedPresent: [] };
+        Object.keys(baseData.daysRaw).forEach(k => {
+          const r = baseData.daysRaw[k];
+          if (!r || !r.date) return;
+          dayMap[r.date] = { date: r.date, day: r.day, month: r.month, morning: cloneSessionList(r.morning), afternoon: cloneSessionList(r.afternoon), correctedPresent: [] };
         });
       } else {
         [baseData.today, baseData.yesterday, ...(baseData.weekRecords || [])].forEach(r => {
@@ -777,7 +778,7 @@
     function setSyncState(syncing, note) {
       document.getElementById('refreshBtn').disabled = syncing;
       document.getElementById('refreshIcon').classList.toggle('spin', syncing);
-      document.getElementById('syncStatusSub').textContent = note || (syncing ? 'Đang đồng bộ dữ liệu...' : 'Sổ chuyên cần trực tuyến • Sĩ số 46 HS');
+      document.getElementById('syncStatusSub').textContent = note || (syncing ? 'Đang đồng bộ dữ liệu...' : 'Lớp chủ nhiệm • Sĩ số 46 HS');
     }
 
     function isPendingReport(dateKey, session, studentName) {
@@ -842,15 +843,15 @@
         const noteTag = item.note ? `<span class="text-[13.5px] font-bold px-2.5 py-0.5 rounded-lg bg-[#F5F2FE] text-[#4C3594] border border-[#DDD2FA]">${escapeHtml(item.note)}</span>` : '';
         const pendingTag = pending ? `<span class="text-[13.5px] font-bold px-2.5 py-0.5 rounded-lg bg-[#FFF9E6] text-[#7A4F00] border border-[#FFE08A]">⏳ Chờ đối soát</span>` : '';
         return `
-          <div class="flex items-center justify-between gap-2.5 py-3.5 px-3.5 rounded-2xl border-[1.5px] ${isK ? 'bg-[#FFF5F0] border-[#FFC9B0]' : 'bg-[#FFFCF7] border-[#EFE6D5]'}">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-7 h-7 shrink-0 rounded-full bg-[#FAF3E6] text-[#292B50] text-[15px] font-extrabold inline-flex items-center justify-center mt-0.5">${i + 1}</span>
+          <div class="flex items-center justify-between gap-2 py-3 px-3 rounded-2xl border-[1.5px] ${isK ? 'bg-[#FFF5F0] border-[#FFC9B0]' : 'bg-[#FFFCF7] border-[#EFE6D5]'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 shrink-0 rounded-full bg-[#FAF3E6] text-[#292B50] text-[14.5px] font-extrabold inline-flex items-center justify-center">${i + 1}</span>
               <div class="min-w-0">
-                <div class="text-[18.5px] font-extrabold text-[#292B50] leading-snug">${escapeHtml(item.name)}</div>
-                ${(noteTag || pendingTag) ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${noteTag}${pendingTag}</div>` : ''}
+                <div class="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#292B50] leading-snug">${escapeHtml(item.name)}</div>
+                ${(noteTag || pendingTag) ? `<div class="flex flex-wrap gap-1.5 mt-1">${noteTag}${pendingTag}</div>` : ''}
               </div>
             </div>
-            <span class="shrink-0 text-[15px] font-extrabold px-3.5 py-1.5 rounded-full border ${isK ? 'bg-[#FFE6DC] border-[#FFB58A] text-[#A82E0C]' : 'bg-[#EFFAEF] border-[#A8DDA8] text-[#1E6322]'}">
+            <span class="shrink-0 text-[14.5px] font-extrabold px-3 py-1 rounded-full border whitespace-nowrap ${isK ? 'bg-[#FFE6DC] border-[#FFB58A] text-[#A82E0C]' : 'bg-[#EFFAEF] border-[#A8DDA8] text-[#1E6322]'}">
               ${isK ? '✕ Không phép' : '✓ Có phép'}
             </span>
           </div>`;
@@ -1007,7 +1008,7 @@
     function renderAll(data) {
       if (!data || !data.today) return;
       appData = data;
-      const shortTime = String(data.updatedAt || '').replace(' - ', ' · ');
+      const shortTime = String(data.updatedAt || '').replace(/\/20\d\d$/, '').replace(' - ', ' · ');
       document.getElementById('updatedAtLabel').textContent = shortTime;
 
       const pendingCount = (data.pendingReports || []).length;
@@ -1058,9 +1059,22 @@
       if (activeTab === 'summary') renderSummaryCharts();
     }
 
+    function sanitizeForFirebase(snapshot) {
+      if (!snapshot) return snapshot;
+      const copy = { ...snapshot };
+      if (copy.daysRaw) {
+        const cleanRaw = {};
+        Object.keys(copy.daysRaw).forEach(k => {
+          cleanRaw[String(k).replace(/\//g, '-')] = copy.daysRaw[k];
+        });
+        copy.daysRaw = cleanRaw;
+      }
+      return copy;
+    }
+
     async function mirrorSheetToFirebaseInBackground(showNotice) {
       try {
-        const fresh = await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + Date.now());
+        const fresh = sanitizeForFirebase(await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + Date.now()));
         if (fresh && fresh.today) {
           fresh._mirroredAtTs = Date.now();
           await fbPutJson('public', fresh);
@@ -1092,7 +1106,7 @@
         ]);
 
         if (!baseData || !baseData.today) {
-          baseData = await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + ts);
+          baseData = sanitizeForFirebase(await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + ts));
           if (baseData && baseData.today) {
             baseData._mirroredAtTs = Date.now();
             fbPutJson('public', baseData).catch(() => {});
@@ -1107,7 +1121,7 @@
         lastSyncTs = Date.now();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
         renderAll(merged);
-        setSyncState(false, 'Sổ chuyên cần trực tuyến • Sĩ số 46 HS');
+        setSyncState(false, 'Lớp chủ nhiệm • Sĩ số 46 HS');
       } catch (err) {
         setSyncState(false, appData ? 'Đang hiển thị bản lưu gần nhất' : 'Lỗi kết nối mạng');
         if (!appData) {
@@ -1560,8 +1574,9 @@
       try {
         const resp = await callApiPost({ action: 'admin_sync', pin: adminPin, full });
         if (resp.ok && resp.data) {
-          resp.data._mirroredAtTs = Date.now();
-          await fbPutJson('public', resp.data);
+          const clean = sanitizeForFirebase(resp.data);
+          clean._mirroredAtTs = Date.now();
+          await fbPutJson('public', clean);
           await fetchData();
           showToast('Đồng bộ Google Sheet → Firebase hoàn tất!');
         } else {
@@ -1579,8 +1594,8 @@
         activeTab = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
           b.className = b === btn
-            ? 'tab-btn min-h-[48px] py-2.5 px-1 rounded-2xl text-[15.5px] sm:text-[16.5px] font-extrabold transition cursor-pointer tab-active'
-            : 'tab-btn min-h-[48px] py-2.5 px-1 rounded-2xl text-[15.5px] sm:text-[16.5px] font-bold transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]';
+            ? 'tab-btn min-h-[46px] py-2 px-1 rounded-2xl text-[14.5px] sm:text-[16.5px] font-extrabold whitespace-nowrap transition cursor-pointer tab-active'
+            : 'tab-btn min-h-[46px] py-2 px-1 rounded-2xl text-[14.5px] sm:text-[16.5px] font-bold whitespace-nowrap transition cursor-pointer text-[#5E6185] hover:bg-[#FFF9E6]';
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`panel-${activeTab}`).classList.remove('hidden');
