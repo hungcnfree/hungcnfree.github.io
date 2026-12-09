@@ -564,7 +564,7 @@ select.inp.bad, input.inp.bad { border-color: #DC2626; background: var(--bad-bg)
   .slide { position: static !important; opacity: 1 !important; visibility: visible !important; transform: none !important; page-break-after: always; padding: 12px; }
 }
 
-/* ============ V2: POWERPOINT INTERACTIVE 16:9 THEME ============ */
+/* ============ V2.1: POWERPOINT TV 16:9 + AUTO-HIDE HUD + SPLIT-SCREEN NOTEBOOK ============ */
 :root {
   --ppt-canvas: #0F172A;
   --ppt-navy: #0F294A;
@@ -574,30 +574,49 @@ select.inp.bad, input.inp.bad { border-color: #DC2626; background: var(--bad-bg)
 }
 
 html, body {
-  background:
-    radial-gradient(1200px 600px at 15% -10%, #1E293B 0%, transparent 60%),
-    radial-gradient(1000px 550px at 85% 110%, #172554 0%, transparent 55%),
-    var(--ppt-canvas) !important;
+  background: #E2E8F0 !important;
 }
 
 .topbar {
-  height: 52px;
+  height: 50px;
+  padding: 0 16px;
   background: rgba(15, 23, 42, 0.94);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
   color: #F8FAFC;
   gap: 10px;
+  transition: opacity .35s ease, transform .35s ease;
 }
+body.hud-idle .topbar {
+  opacity: 0.14;
+}
+body.hud-idle .topbar:hover {
+  opacity: 1;
+}
+body.hud-idle .dock {
+  opacity: 0.16;
+}
+body.hud-idle .dock:hover {
+  opacity: 1;
+}
+
 @media (max-width: 1440px) {
   .topbar .brand-txt .badge, #hdr-stage { display: none !important; }
 }
+
 .topbar .brand-txt { color: #F8FAFC; }
 .topbar .brand-ico { background: #1D4ED8; color: #FFFFFF; }
+.brand-home-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; color: inherit;
+}
+.brand-home-link:hover { opacity: 0.9; }
+
 .topbar .pill-btn {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
   border-color: rgba(148, 163, 184, 0.28);
   color: #F8FAFC;
 }
-.topbar .pill-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.topbar .pill-btn:hover { background: rgba(255, 255, 255, 0.18); }
 .topbar .pill-btn.active-tool {
   background: #2563EB;
   border-color: #60A5FA;
@@ -616,6 +635,7 @@ html, body {
   text-decoration: none;
 }
 .topbar .pill-btn.pptx-dl:hover { filter: brightness(1.06); }
+
 .btn-pptx {
   background: linear-gradient(135deg, #EA580C, #D97706);
   color: #FFFFFF;
@@ -624,14 +644,6 @@ html, body {
   box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
 }
 .btn-pptx:hover { filter: brightness(1.06); transform: translateY(-1px); }
-.brand-home-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  color: inherit;
-}
-.brand-home-link:hover { opacity: 0.9; }
 
 .tiet-tabs {
   display: inline-flex;
@@ -640,7 +652,7 @@ html, body {
   padding: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.24);
 }
 .tiet-tab {
   height: 28px;
@@ -651,42 +663,55 @@ html, body {
   color: #CBD5E1;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: .2px;
   cursor: pointer;
   transition: .16s ease;
   white-space: nowrap;
 }
-.tiet-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.1); }
+.tiet-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.12); }
 .tiet-tab.active[data-tiet="14"] { background: var(--ppt-t14); color: #FFFFFF; }
 .tiet-tab.active[data-tiet="15"] { background: var(--ppt-t15); color: #FFFFFF; }
 .tiet-tab.active[data-tiet="16"] { background: var(--ppt-t16); color: #FFFFFF; }
 
-/* Sân khấu slide chuẩn khung PowerPoint 16:9 */
+/* Workspace Split-Screen: 100% khi bình thường, 65% / 35% khi bật Ghi vở */
+.workspace-shell {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 0px;
+  transition: grid-template-columns .28s cubic-bezier(.22, 1, .36, 1);
+  overflow: hidden;
+  background: #F1F5F9;
+}
+body.notebook-open .workspace-shell {
+  grid-template-columns: 1fr minmax(320px, 34%);
+}
+
+/* Sân khấu tràn viền TV 16:9 sáng rõ chống lóa ban ngày */
 .stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 18px 66px;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .slide {
-  padding: 10px 18px 66px;
+  padding: 8px 12px 58px;
 }
 
 .slide-inner {
-  width: min(100%, 1260px);
+  width: 100%;
+  max-width: 1480px;
   height: 100%;
-  max-height: 700px;
+  max-height: calc(100dvh - 118px);
   background: #FFFFFF;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.12);
-  padding: 16px 24px 16px;
+  border-radius: 14px;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  padding: 15px 22px 15px;
   position: relative;
   overflow: hidden;
 }
 
-/* Thanh màu định danh Tiết ở mép trên cùng mỗi slide PowerPoint */
 .slide-inner::before {
   content: "";
   position: absolute;
@@ -707,15 +732,75 @@ html, body {
 }
 .slide-head h2 {
   color: var(--ppt-navy);
+  font-size: clamp(21px, 2.35vw, 31px);
 }
 
-/* Dock trình chiếu kiểu PowerPoint Presenter Bar */
+/* Bảng Ghi Vở Split-Screen (nền giấy vở dòng kẻ, cỡ chữ lớn cho TV) */
+.notebook-pane {
+  min-width: 0;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #FFFDF2 0px,
+      #FFFDF2 33px,
+      #FDE68A 34px
+    );
+  border-left: 3px solid #F59E0B;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
+}
+body.notebook-open .notebook-pane {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nb-head {
+  padding: 12px 16px;
+  background: linear-gradient(90deg, #FEF3C7, #FDE68A);
+  border-bottom: 2px solid #F59E0B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  color: #78350F;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.nb-body {
+  padding: 14px 18px 72px;
+  overflow-y: auto;
+  font-size: clamp(15.5px, 1.35vw, 19px);
+  line-height: 1.75;
+  color: #0F172A;
+}
+.nb-body ul { margin: 6px 0 0; padding-left: 20px; }
+.nb-body li { margin-bottom: 8px; }
+.nb-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #0F294A;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+}
+
+/* Dock trình chiếu kiểu PowerPoint Presenter Bar + Audio Mini Progress */
 .dock {
+  bottom: 8px;
   background: rgba(15, 23, 42, 0.92);
   border-color: rgba(148, 163, 184, 0.28);
-  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.35);
+  transition: opacity .35s ease;
 }
 .dock-btn {
+  width: 36px; height: 36px;
   background: rgba(255, 255, 255, 0.1);
   color: #F8FAFC;
 }
@@ -727,21 +812,27 @@ html, body {
 .dot.active { background: #60A5FA; }
 
 .step-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: rgba(59, 130, 246, 0.18);
-  border: 1px solid rgba(96, 165, 250, 0.4);
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 26px; padding: 0 9px; border-radius: 999px;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.45);
   color: #BFDBFE;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 800;
+  font-size: 11.5px; font-weight: 800;
+  white-space: nowrap;
+}
+.aud-prog-wrap {
+  width: 66px; height: 6px; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.3);
+  overflow: hidden;
+}
+.aud-prog-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #38BDF8, #34D399);
+  transition: width .12s linear;
 }
 
-/* Hiệu ứng F5 Click-to-Reveal kiểu PowerPoint */
+/* F5 Click-to-Reveal */
 .ppt-f5-on .slide.active .ppt-step {
   opacity: 0;
   transform: translateY(14px) scale(0.985);
@@ -754,56 +845,29 @@ html, body {
   pointer-events: auto;
 }
 
-/* Ngăn Ghi Vở Cốt Lõi (Phím G) */
-.notebook-drawer {
-  position: fixed;
-  right: 22px;
-  bottom: 68px;
-  width: min(460px, calc(100vw - 32px));
-  max-height: 62dvh;
-  background: #FFFDF5;
-  border: 2px solid #F59E0B;
-  border-radius: 18px;
-  box-shadow: 0 22px 50px rgba(2, 6, 23, 0.45);
-  z-index: 80;
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
+/* Bảng so sánh 4 cơ cấu (Slide 11 mới) */
+.cmp-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12.5px, 1.12vw, 14.5px);
 }
-.notebook-drawer.open { display: flex; }
-.nb-head {
-  padding: 11px 16px;
-  background: linear-gradient(90deg, #FEF3C7, #FDE68A);
-  border-bottom: 1px solid #FCD34D;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-weight: 800;
-  color: #92400E;
-  font-size: 14px;
-}
-.nb-body {
-  padding: 13px 16px;
-  overflow-y: auto;
-  font-size: 14px;
-  line-height: 1.55;
-  color: #1E293B;
-}
-.nb-body ul { margin: 4px 0 0; padding-left: 18px; }
-.nb-body li { margin-bottom: 6px; }
-.nb-tag {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
+.cmp-tbl th {
   background: #0F294A;
   color: #FFFFFF;
-  margin-bottom: 6px;
+  padding: 7px 9px;
+  text-align: left;
+  font-weight: 800;
+  border: 1px solid #1E3A8A;
 }
+.cmp-tbl td {
+  padding: 6px 9px;
+  border: 1px solid #CBD5E1;
+  vertical-align: middle;
+  color: #0F172A;
+}
+.cmp-tbl tr:nth-child(even) td { background: #F8FAFC; }
 
-/* Bút trỏ Laser kiểu PowerPoint (Phím L) */
+/* Bút trỏ Laser (Phím L) */
 body.laser-on, body.laser-on * { cursor: none !important; }
 #laser-dot {
   position: fixed;
@@ -819,15 +883,13 @@ body.laser-on, body.laser-on * { cursor: none !important; }
 body.laser-on #laser-dot { display: block; }
 
 @media (max-width: 860px) {
-  .tiet-tabs, .step-chip, #btn-laser { display: none !important; }
-  .slide-inner {
-    border-radius: 14px;
-    padding: 14px 12px;
-    max-height: none;
-    height: auto;
+  .tiet-tabs, .step-chip, #btn-laser, .aud-prog-wrap { display: none !important; }
+  .workspace-shell, body.notebook-open .workspace-shell { display: block; }
+  body.notebook-open .notebook-pane {
+    position: fixed; inset: 50px 0 0 0; z-index: 85;
   }
-  .stage { padding: 0; }
-  .slide { padding: 10px 10px 84px; }
+  .slide-inner { border-radius: 12px; padding: 12px; max-height: none; height: auto; }
+  .slide { padding: 8px 8px 84px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ppt-f5-on .slide.active .ppt-step { transition: none !important; transform: none !important; }
@@ -855,8 +917,8 @@ body.laser-on #laser-dot { display: block; }
     <div style="display:flex;align-items:center;gap:8px;min-width:0">
       <div class="tiet-tabs" role="tablist" aria-label="Chuyển nhanh theo tiết dạy">
         <button type="button" class="tiet-tab active" data-tiet="14" onclick="jumpTiet(14)" title="Tiết 14: Khởi động & Truyền chuyển động (Slide 1–8)">Tiết 14</button>
-        <button type="button" class="tiet-tab" data-tiet="15" onclick="jumpTiet(15)" title="Tiết 15: Biến đổi chuyển động (Slide 9–10)">Tiết 15</button>
-        <button type="button" class="tiet-tab" data-tiet="16" onclick="jumpTiet(16)" title="Tiết 16: Thực hành, Phiếu & Vận dụng (Slide 11–13)">Tiết 16</button>
+        <button type="button" class="tiet-tab" data-tiet="15" onclick="jumpTiet(15)" title="Tiết 15: Biến đổi chuyển động & Chốt chặn (Slide 9–11)">Tiết 15</button>
+        <button type="button" class="tiet-tab" data-tiet="16" onclick="jumpTiet(16)" title="Tiết 16: Thực hành, Phiếu & Vận dụng (Slide 12–14)">Tiết 16</button>
       </div>
       <div class="stage-pill tone-sky hide-sm" id="hdr-stage">TIẾT 14 · MỞ ĐẦU</div>
     </div>
@@ -865,7 +927,7 @@ body.laser-on #laser-dot { display: block; }
       <button type="button" class="pill-btn active-tool" id="btn-f5-mode" title="Bật/tắt trình chiếu từng bước kiểu PowerPoint F5 (Phím F)">
         <span class="hide-sm">F5 Từng bước</span>
       </button>
-      <button type="button" class="pill-btn" id="btn-notebook" title="Mở/đóng khung Ghi vở cốt lõi chuẩn SGK (Phím G)">
+      <button type="button" class="pill-btn" id="btn-notebook" title="Chia đôi màn hình Ghi vở chuẩn SGK (Phím G)">
         <svg width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg>
         <span class="hide-sm">Ghi vở</span>
       </button>
@@ -873,9 +935,9 @@ body.laser-on #laser-dot { display: block; }
         <span>●</span>
         <span class="hide-sm">Laser</span>
       </button>
-      <button type="button" class="pill-btn" id="btn-replay" title="Nghe lại lời giảng slide hiện tại">
+      <button type="button" class="pill-btn" id="btn-replay" title="Nghe lại / Tạm dừng thoại slide (Phím P)">
         <svg width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>
-        <span class="hide-sm">Nghe lại</span>
+        <span class="hide-sm">Thoại</span>
       </button>
       <a class="pill-btn pptx-dl" href="downloads/b7_truyen_va_bien_doi_chuyen_dong_audio_v9.pptx" download="Bai7_Truyen_va_bien_doi_chuyen_dong_CN8_v9_TTS.pptx" title="Tải trực tiếp file PowerPoint v9 (52 slide · 34 audio TTS nhúng)">
         <span>📥</span>
@@ -888,7 +950,8 @@ body.laser-on #laser-dot { display: block; }
     </div>
   </header>
 
-  <!-- SLIDES STAGE -->
+  <!-- WORKSPACE SPLIT-SCREEN (SLIDE + GHI VỞ) -->
+  <div class="workspace-shell">
   <main class="stage" id="stage">
 
     <!-- SLIDE 1: CHÀO MỪNG & MỤC TIÊU -->
@@ -900,7 +963,7 @@ body.laser-on #laser-dot { display: block; }
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
                 <span class="badge tone-sky">CÔNG NGHỆ 8 · KẾT NỐI TRI THỨC</span>
                 <span class="badge tone-mint">Tuần 14 – 16 · Tiết 14 – 16</span>
-                <span class="badge tone-amber">HTML5 v2.0 · PPTX v9 · 09/12/2026</span>
+                <span class="badge tone-amber">HTML5 v2.1 · PPTX v9 · 09/12/2026</span>
               </div>
               <h1 style="margin:0;font-size:clamp(26px,3.4vw,42px);line-height:1.12;color:#0F172A;letter-spacing:-.5px">
                 BÀI 7: TRUYỀN VÀ BIẾN ĐỔI<br>CHUYỂN ĐỘNG
@@ -915,7 +978,7 @@ body.laser-on #laser-dot { display: block; }
                 </button>
                 <button type="button" class="btn btn-soft" onclick="openToc()">
                   <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg>
-                  <span>Xem 13 chặng học</span>
+                  <span>Xem 14 chặng học</span>
                 </button>
                 <a class="btn btn-pptx" href="downloads/b7_truyen_va_bien_doi_chuyen_dong_audio_v9.pptx" download="Bai7_Truyen_va_bien_doi_chuyen_dong_CN8_v9_TTS.pptx" title="Tải trực tiếp file PowerPoint bản v9 (52 slide, 34 audio TTS nhúng, chuẩn YCCĐ SGK)">
                   <span>📥 Tải PowerPoint v9 (Có TTS)</span>
@@ -953,21 +1016,21 @@ body.laser-on #laser-dot { display: block; }
               <div class="icon-box tone-sky"><svg width="24" height="24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,128a48,48,0,1,1-48-48A48,48,0,0,1,176,128Z" opacity="0.2"/><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg></div>
               <h3>YCCĐ 1 · Kiến thức cốt lõi</h3>
             </div>
-            <p style="margin:0;font-size:13.5px;color:var(--ink)">Trình bày được nội dung cơ bản của truyền và biến đổi chuyển động; cấu tạo, nguyên lí làm việc của một số cơ cấu truyền và biến đổi chuyển động.</p>
+            <p style="margin:0;font-size:14px;color:var(--ink)">Trình bày được nội dung cơ bản của truyền và biến đổi chuyển động; cấu tạo, nguyên lí làm việc của một số cơ cấu truyền và biến đổi chuyển động.</p>
           </div>
           <div class="card tone-mint" style="padding:13px 16px">
             <div class="card-title-row">
               <div class="icon-box tone-mint"><svg width="24" height="24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,96a64,64,0,0,1-94.94,56L73,217A24,24,0,0,1,39,183L104,126.94a64,64,0,0,1,80-90.29L144,80l5.66,26.34L176,112l43.35-40A63.8,63.8,0,0,1,224,96Z" opacity="0.2"/><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg></div>
               <h3>YCCĐ 2 · Thực hành &amp; Tính toán</h3>
             </div>
-            <p style="margin:0;font-size:13.5px;color:var(--ink)">Tháo lắp và tính toán được tỉ số truyền (<i>i</i> = <i>n</i><sub>1</sub>/<i>n</i><sub>2</sub> = <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub> = <i>Z</i><sub>2</sub>/<i>Z</i><sub>1</sub>) của một số bộ truyền và biến đổi chuyển động.</p>
+            <p style="margin:0;font-size:14px;color:var(--ink)">Tháo lắp và tính toán được tỉ số truyền (<i>i</i> = <i>n</i><sub>1</sub>/<i>n</i><sub>2</sub> = <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub> = <i>Z</i><sub>2</sub>/<i>Z</i><sub>1</sub>) của một số bộ truyền và biến đổi chuyển động.</p>
           </div>
           <div class="card tone-amber" style="padding:13px 16px">
             <div class="card-title-row">
               <div class="icon-box tone-amber"><svg width="24" height="24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,113.07v53.22a8,8,0,0,1-2,5.31c-11.3,12.59-38.9,36.4-86,36.4s-74.68-23.81-86-36.4a8,8,0,0,1-2-5.31V113.07L128,160Z" opacity="0.2"/><path d="M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z"/></svg></div>
-              <h3>Phân bổ 3 tiết dạy (Tuần 14–16)</h3>
+              <h3>Phân bổ 3 tiết dạy (14 slide)</h3>
             </div>
-            <p style="margin:0;font-size:13px;color:var(--ink)"><b>Tiết 14:</b> Khởi động &amp; Phần I (S1–8)<br><b>Tiết 15:</b> Phần II – Biến đổi CĐ (S9–10)<br><b>Tiết 16:</b> Thực hành, Phiếu &amp; Vận dụng (S11–13)</p>
+            <p style="margin:0;font-size:13.5px;color:var(--ink)"><b>Tiết 14:</b> Khởi động &amp; Phần I (S1–8)<br><b>Tiết 15:</b> Phần II &amp; So sánh – Chốt chặn (S9–11)<br><b>Tiết 16:</b> Thực hành, Phiếu &amp; Vận dụng (S12–14)</p>
           </div>
         </div>
       </div>
@@ -1551,8 +1614,94 @@ body.laser-on #laser-dot { display: block; }
       </div>
     </section>
 
-    <!-- SLIDE 11: III. THỰC HÀNH -->
-    <section class="slide" data-slide="11" data-tiet="16" data-sec="TIẾT 16 · THỰC HÀNH" data-color="amber">
+    
+    <!-- SLIDE 11 (MỚI - TIẾT 15): BẢNG SO SÁNH 4 CƠ CẤU & CHỐT CHẶN NGỘ NHẬN -->
+    <section class="slide" data-slide="11" data-tiet="15" data-sec="TIẾT 15 · CHỐT CHẶN" data-color="lavender">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <h2>Tổng hợp so sánh 4 cơ cấu &amp; Chốt chặn ngộ nhận</h2>
+            <p class="slide-lead">Đối chiếu nhanh bản chất Truyền vs Biến đổi chuyển động và vượt qua 2 bẫy tư duy thường gặp.</p>
+          </div>
+          <span class="badge tone-lavender"><svg width="16" height="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,128a48,48,0,1,1-48-48A48,48,0,0,1,176,128Z" opacity="0.2"/><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg> Chốt kiến thức Tiết 15</span>
+        </div>
+
+        <div class="card" style="padding:10px 14px">
+          <table class="cmp-tbl">
+            <thead>
+              <tr>
+                <th>Cơ cấu</th>
+                <th>Nhóm &amp; Dạng chuyển động</th>
+                <th>Nguyên lí / Đặc điểm chiều quay</th>
+                <th>Công thức tỉ số truyền (SGK KNTT)</th>
+                <th>Ứng dụng tiêu biểu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1. Truyền động đai</b></td>
+                <td>Truyền (Quay → Quay)</td>
+                <td>Nhờ <b>lực ma sát</b> (có thể trượt); đai thẳng cùng chiều, đai chéo ngược chiều</td>
+                <td><b><i>i</i> = <i>n</i><sub>1</sub>/<i>n</i><sub>2</sub> = <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub></b></td>
+                <td>Máy khâu, máy khoan, máy xay xát</td>
+              </tr>
+              <tr>
+                <td><b>2. Bánh răng &amp; Xích</b></td>
+                <td>Truyền (Quay → Quay)</td>
+                <td>Nhờ <b>ăn khớp</b> (không trượt); bánh răng <b>ngược chiều</b>, xích <b>cùng chiều</b></td>
+                <td><b><i>i</i> = <i>n</i><sub>1</sub>/<i>n</i><sub>2</sub> = <i>Z</i><sub>2</sub>/<i>Z</i><sub>1</sub></b></td>
+                <td>Đồng hồ, hộp số xe máy; xe đạp, xe máy</td>
+              </tr>
+              <tr>
+                <td><b>3. Tay quay – con trượt</b></td>
+                <td>Biến đổi (Quay ↔ Tịnh tiến)</td>
+                <td>Con trượt – giá đỡ nối <b>khớp tịnh tiến</b>; các chi tiết khác khớp quay</td>
+                <td>Không tính <i>i</i> quay</td>
+                <td>Động cơ đốt trong, máy hơi nước, máy cưa gỗ</td>
+              </tr>
+              <tr>
+                <td><b>4. Tay quay – thanh lắc</b></td>
+                <td>Biến đổi (Quay ↔ Lắc)</td>
+                <td>Tất cả 4 chi tiết đều nối với nhau bằng <b>khớp quay</b></td>
+                <td>Không tính <i>i</i> quay</td>
+                <td>Bàn đạp máy khâu, máy dệt, cần gạt nước</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="flex:1">
+          <div class="card tone-amber" style="padding:11px 14px;justify-content:space-between">
+            <div>
+              <span class="badge tone-amber" style="margin-bottom:5px">Bẫy ngộ nhận 1 · Công thức tỉ số truyền</span>
+              <div style="font-weight:800;font-size:14.5px">Bánh dẫn có <i>D</i><sub>1</sub> = 60 mm, bánh bị dẫn có <i>D</i><sub>2</sub> = 120 mm. Tỉ số truyền <i>i</i> và tốc độ quay là:</div>
+              <div class="opt-list" data-hinge="h1" data-ans="b">
+                <button type="button" class="opt-btn" data-v="a"><span class="opt-key">A</span><i>i</i> = 0,5 (lấy <i>D</i><sub>1</sub>/<i>D</i><sub>2</sub>) → bánh bị dẫn quay nhanh gấp đôi</button>
+                <button type="button" class="opt-btn" data-v="b"><span class="opt-key">B</span><i>i</i> = 2 (lấy <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub>) → bánh bị dẫn quay chậm bằng một nửa</button>
+                <button type="button" class="opt-btn" data-v="c"><span class="opt-key">C</span><i>i</i> = 2 → hai bánh quay cùng tốc độ</button>
+              </div>
+            </div>
+            <div class="fb-note" id="fb-h1"></div>
+          </div>
+
+          <div class="card tone-lavender" style="padding:11px 14px;justify-content:space-between">
+            <div>
+              <span class="badge tone-lavender" style="margin-bottom:5px">Bẫy ngộ nhận 2 · Truyền hay Biến đổi?</span>
+              <div style="font-weight:800;font-size:14.5px">Khi đạp xe, bộ truyền động xích (đĩa – xích – líp) có biến đổi chuyển động quay thành tịnh tiến không?</div>
+              <div class="opt-list" data-hinge="h2" data-ans="a">
+                <button type="button" class="opt-btn" data-v="a"><span class="opt-key">A</span>Không — xích chỉ <b>truyền</b> chuyển động quay cùng chiều từ đĩa tới líp</button>
+                <button type="button" class="opt-btn" data-v="b"><span class="opt-key">B</span>Có — vì xe đạp tiến thẳng về phía trước</button>
+                <button type="button" class="opt-btn" data-v="c"><span class="opt-key">C</span>Có — biến chuyển động quay thành chuyển động lắc</button>
+              </div>
+            </div>
+            <div class="fb-note" id="fb-h2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: III. THỰC HÀNH -->
+    <section class="slide" data-slide="12" data-tiet="16" data-sec="TIẾT 16 · THỰC HÀNH" data-color="amber">
       <div class="slide-inner">
         <div class="slide-head">
           <div>
@@ -1621,7 +1770,7 @@ body.laser-on #laser-dot { display: block; }
     </section>
 
     <!-- SLIDE 12: IV. PHIẾU HỌC TẬP TƯƠNG TÁC 16:9 -->
-    <section class="slide" data-slide="12" data-tiet="16" data-sec="TIẾT 16 · LUYỆN TẬP" data-color="pink">
+    <section class="slide" data-slide="13" data-tiet="16" data-sec="TIẾT 16 · LUYỆN TẬP" data-color="pink">
       <div class="slide-inner">
         <div class="slide-head">
           <div>
@@ -1687,7 +1836,7 @@ body.laser-on #laser-dot { display: block; }
     </section>
 
     <!-- SLIDE 13: MỞ RỘNG (VIDEO) · VẬN DỤNG & TỰ ĐÁNH GIÁ -->
-    <section class="slide" data-slide="13" data-tiet="16" data-sec="TIẾT 16 · VẬN DỤNG" data-color="sky">
+    <section class="slide" data-slide="14" data-tiet="16" data-sec="TIẾT 16 · VẬN DỤNG" data-color="sky">
       <div class="slide-inner">
         <div class="slide-head">
           <div>
@@ -1748,15 +1897,24 @@ body.laser-on #laser-dot { display: block; }
     </section>
 
   </main>
+  <aside class="notebook-pane" id="notebook-pane" aria-label="Nội dung ghi vở chuẩn SGK">
+    <div class="nb-head">
+      <span>✎ GHI VỞ CHUẨN SGK (CHIA ĐÔI)</span>
+      <button type="button" onclick="toggleNotebook(false)" style="border:0;background:transparent;font-size:18px;font-weight:800;cursor:pointer;color:#78350F" aria-label="Đóng khung ghi vở">✕</button>
+    </div>
+    <div class="nb-body" id="nb-body"></div>
+  </aside>
+  </div>
 </div>
+<div id="laser-dot" aria-hidden="true"></div>
 
 <!-- BOTTOM FLOATING DOCK -->
 <nav class="dock" id="dock" aria-label="Điều hướng bài giảng">
   <button type="button" class="dock-btn" id="btn-prev" aria-label="Slide trước" title="Lùi (←)"><svg width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button>
   <button type="button" class="dock-btn" id="btn-toc" aria-label="Mục lục bài học" title="Mục lục"><svg width="19" height="19" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg></button>
   <button type="button" class="dock-btn" id="btn-next" aria-label="Slide kế tiếp" title="Tiến (→)"><svg width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button>
-  <span class="pos-lbl" id="pos-lbl">01 / 13</span>
-  <span class="step-chip" id="step-chip" title="Nhịp xuất hiện F5 trên slide hiện tại">Bước 1/1</span>
+  <span class="pos-lbl" id="pos-lbl">01 / 14</span>
+  <span class="step-chip" id="step-chip" title="Nhịp xuất hiện F5">Bước 1/1</span>
   <span class="dock-sep"></span>
   <div class="dots" id="dots"><button type="button" class="dot active" data-goto="1" aria-label="Slide 1: Bài 7: Truyền và biến đổi chuyển động" title="01. Bài 7: Truyền và biến đổi chuyển động"></button>
 <button type="button" class="dot" data-goto="2" aria-label="Slide 2: Từ bàn đạp đến bánh xe" title="02. Từ bàn đạp đến bánh xe"></button>
@@ -1768,26 +1926,15 @@ body.laser-on #laser-dot { display: block; }
 <button type="button" class="dot" data-goto="8" aria-label="Slide 8: Tỉ số truyền ăn khớp & Mô phỏng xe đạp" title="08. Tỉ số truyền ăn khớp & Mô phỏng xe đạp"></button>
 <button type="button" class="dot" data-goto="9" aria-label="Slide 9: Cơ cấu tay quay – con trượt" title="09. Cơ cấu tay quay – con trượt"></button>
 <button type="button" class="dot" data-goto="10" aria-label="Slide 10: Cơ cấu tay quay – thanh lắc" title="10. Cơ cấu tay quay – thanh lắc"></button>
-<button type="button" class="dot" data-goto="11" aria-label="Slide 11: Thực hành: Tháo lắp & Tính tỉ số truyền" title="11. Thực hành: Tháo lắp & Tính tỉ số truyền"></button>
-<button type="button" class="dot" data-goto="12" aria-label="Slide 12: Phân loại & Phiếu học tập tương tác 16:9" title="12. Phân loại & Phiếu học tập tương tác 16:9"></button>
-<button type="button" class="dot" data-goto="13" aria-label="Slide 13: Mở rộng (Video), Vận dụng & Tự đánh giá" title="13. Mở rộng (Video), Vận dụng & Tự đánh giá"></button></div>
+<button type="button" class="dot" data-goto="11" aria-label="Slide 11: So sánh 4 cơ cấu & Chẩn đoán ngộ nhận" title="11. So sánh 4 cơ cấu & Chẩn đoán ngộ nhận"></button>
+<button type="button" class="dot" data-goto="12" aria-label="Slide 12: Thực hành: Tháo lắp & Tính tỉ số truyền" title="12. Thực hành: Tháo lắp & Tính tỉ số truyền"></button>
+<button type="button" class="dot" data-goto="13" aria-label="Slide 13: Phân loại & Phiếu học tập tương tác 16:9" title="13. Phân loại & Phiếu học tập tương tác 16:9"></button>
+<button type="button" class="dot" data-goto="14" aria-label="Slide 14: Mở rộng (Video), Vận dụng & Tự đánh giá" title="14. Mở rộng (Video), Vận dụng & Tự đánh giá"></button></div>
   <span class="dock-sep"></span>
+  <div class="aud-prog-wrap" title="Tiến độ lời đọc TTS"><div class="aud-prog-fill" id="aud-prog-fill"></div></div>
   <button type="button" class="dock-btn" id="btn-mute" aria-label="Bật hoặc tắt giọng đọc" title="Bật/Tắt tiếng"><svg width="19" height="19" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg></button>
   <button type="button" class="dock-btn" id="btn-fs" aria-label="Toàn màn hình" title="Toàn màn hình (F11)"><svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-42.34,42.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM98.34,146.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l42.35-42.34a8,8,0,0,0-11.32-11.32ZM208,152a8,8,0,0,0-8,8v28.69l-42.34-42.35a8,8,0,0,0-11.32,11.32L188.69,200H160a8,8,0,0,0,0,16h48a8,8,0,0,0,8-8V160A8,8,0,0,0,208,152ZM67.31,56H96a8,8,0,0,0,0-16H48a8,8,0,0,0-8,8V96a8,8,0,0,0,16,0V67.31l42.34,42.35a8,8,0,0,0,11.32-11.32Z"/></svg></button>
 </nav>
-
-
-<!-- NGĂN GHI VỞ CỐT LÕI (PHÍM G) -->
-<aside class="notebook-drawer" id="notebook-drawer" aria-label="Nội dung ghi vở chuẩn SGK">
-  <div class="nb-head">
-    <span>✎ NỘI DUNG GHI VỞ CHUẨN SGK</span>
-    <button type="button" onclick="toggleNotebook(false)" style="border:0;background:transparent;font-size:18px;font-weight:800;cursor:pointer;color:#92400E" aria-label="Đóng khung ghi vở">✕</button>
-  </div>
-  <div class="nb-body" id="nb-body"></div>
-</aside>
-
-<!-- BÚT TRỎ LASER (PHÍM L) -->
-<div id="laser-dot" aria-hidden="true"></div>
 
 <!-- MODAL: MỤC LỤC -->
 <div class="modal-bg" id="modal-toc" role="dialog" aria-modal="true" aria-label="Mục lục 13 slide">
@@ -1851,19 +1998,24 @@ body.laser-on #laser-dot { display: block; }
       <span class="toc-done" id="toc-done-10"></span>
     </button>
 <button type="button" class="toc-item" data-goto="11">
-      <i class="toc-num tone-amber">11</i>
-      <span class="toc-txt"><b>TIẾT 16 · THỰC HÀNH</b><small>Thực hành: Tháo lắp & Tính tỉ số truyền</small></span>
+      <i class="toc-num tone-lavender">11</i>
+      <span class="toc-txt"><b>TIẾT 15 · CHỐT CHẶN</b><small>So sánh 4 cơ cấu & Chẩn đoán ngộ nhận</small></span>
       <span class="toc-done" id="toc-done-11"></span>
     </button>
 <button type="button" class="toc-item" data-goto="12">
-      <i class="toc-num tone-pink">12</i>
-      <span class="toc-txt"><b>TIẾT 16 · LUYỆN TẬP</b><small>Phân loại & Phiếu học tập tương tác 16:9</small></span>
+      <i class="toc-num tone-amber">12</i>
+      <span class="toc-txt"><b>TIẾT 16 · THỰC HÀNH</b><small>Thực hành: Tháo lắp & Tính tỉ số truyền</small></span>
       <span class="toc-done" id="toc-done-12"></span>
     </button>
 <button type="button" class="toc-item" data-goto="13">
-      <i class="toc-num tone-sky">13</i>
-      <span class="toc-txt"><b>TIẾT 16 · VẬN DỤNG</b><small>Mở rộng (Video), Vận dụng & Tự đánh giá</small></span>
+      <i class="toc-num tone-pink">13</i>
+      <span class="toc-txt"><b>TIẾT 16 · LUYỆN TẬP</b><small>Phân loại & Phiếu học tập tương tác 16:9</small></span>
       <span class="toc-done" id="toc-done-13"></span>
+    </button>
+<button type="button" class="toc-item" data-goto="14">
+      <i class="toc-num tone-sky">14</i>
+      <span class="toc-txt"><b>TIẾT 16 · VẬN DỤNG</b><small>Mở rộng (Video), Vận dụng & Tự đánh giá</small></span>
+      <span class="toc-done" id="toc-done-14"></span>
     </button></div>
   </div>
 </div>
@@ -1891,7 +2043,7 @@ body.laser-on #laser-dot { display: block; }
 
 <script>
 // ================= 1. NAVIGATION & STATE =================
-const TOTAL = 13;
+const TOTAL = 14;
 let cur = 1;
 const slides = [...document.querySelectorAll('.slide')];
 const dots = [...document.querySelectorAll('.dot')];
@@ -1971,7 +2123,7 @@ dots.forEach(d => d.onclick = () => { primeAudio(); goSlide(Number(d.dataset.got
 // ================= 2. SINGLE-CHANNEL SMOOTH FADE AUDIO (A34) =================
 const SLIDE_AUDIO = {
   1:'s01', 2:'s02', 3:'s03', 4:'s04', 5:'s05', 6:'s06', 7:'s07',
-  8:'s08', 9:'s09', 10:'s10', 11:'s11', 12:'s12', 13:'s13'
+  8:'s08', 9:'s09', 10:'s10', 11:'', 12:'s11', 13:'s12', 14:'s13'
 };
 let curAudio = null;
 let audioPrimed = false;
@@ -2524,7 +2676,7 @@ requestAnimationFrame(animateMechanisms);
 const hMatch = location.hash.match(/^#s(\d+)$/);
 goSlide(hMatch ? Number(hMatch[1]) : 1, true);
 
-// ================= 8. POWERPOINT INTERACTIVE CONTROLLER (V2) =================
+// ================= 8. POWERPOINT TV v2.1 CONTROLLER (GEMINI REVIEW APPLIED) =================
 const NOTEBOOK_SGK = {
   1: { tag: 'Tiết 14 · Mở đầu', items: [
     '<b>Bài 7: Truyền và biến đổi chuyển động</b> (3 tiết: Tuần 14–16).',
@@ -2533,7 +2685,7 @@ const NOTEBOOK_SGK = {
   ]},
   2: { tag: 'Tiết 14 · Khởi động', items: [
     'Ở xe đạp, bộ phận truyền chuyển động từ bàn đạp đến bánh sau là <b>bộ truyền động xích</b> (đĩa xích – xích – líp).',
-    'Vì các bộ phận máy đặt xa nhau và cần tốc độ quay khác nhau nên cần có cơ cấu truyền và biến đổi chuyển động.'
+    'Vì các bộ phận máy đặt xa nhau và cần tốc độ quay khác nhau nên cần cơ cấu truyền và biến đổi chuyển động.'
   ]},
   3: { tag: 'Tiết 14 · Khái niệm', items: [
     '<b>I. Một số cơ cấu truyền chuyển động</b>',
@@ -2543,12 +2695,11 @@ const NOTEBOOK_SGK = {
   4: { tag: 'Tiết 14 · I.1 Truyền động ma sát', items: [
     '<b>1. Truyền động ma sát (Bộ truyền động đai)</b>',
     'Cấu tạo: Bánh dẫn (1), bánh bị dẫn (2) và dây đai mắc căng trên hai bánh.',
-    'Nguyên lí: Nhờ lực ma sát giữa dây đai và bánh đai; mắc đai thẳng → quay <b>cùng chiều</b>, mắc đai chéo → quay <b>ngược chiều</b>.'
+    'Nguyên lí: Nhờ lực ma sát; mắc đai thẳng → quay <b>cùng chiều</b>, mắc đai chéo → quay <b>ngược chiều</b>.'
   ]},
   5: { tag: 'Tiết 14 · Công thức tỉ số truyền đai', items: [
-    'Công thức tỉ số truyền đai: <b>i = n₁ / n₂ = D₂ / D₁</b>.',
-    'Trong đó: D₁, n₁ là đường kính và tốc độ quay bánh dẫn; D₂, n₂ là đường kính và tốc độ quay bánh bị dẫn.',
-    'Nhận xét: Đường kính và tốc độ quay tỉ lệ nghịch (bánh có đường kính lớn hơn quay chậm hơn).'
+    'Công thức tỉ số truyền đai (SGK KNTT): <b>i = n₁ / n₂ = D₂ / D₁</b>.',
+    'Đường kính và tốc độ quay tỉ lệ nghịch: bánh có đường kính lớn hơn quay chậm hơn.'
   ]},
   6: { tag: 'Tiết 14 · Ứng dụng truyền động đai', items: [
     'Ứng dụng: Máy khâu, máy khoan bàn, máy tiện, máy xay xát, máy kéo, ô tô...',
@@ -2556,40 +2707,74 @@ const NOTEBOOK_SGK = {
   ]},
   7: { tag: 'Tiết 14 · I.2 Truyền động ăn khớp', items: [
     '<b>2. Truyền động ăn khớp (Bánh răng &amp; Xích)</b>',
-    'Cấu tạo bánh răng: Bánh dẫn và bánh bị dẫn ăn khớp trực tiếp → quay <b>ngược chiều</b>.',
-    'Cấu tạo truyền động xích: Đĩa dẫn, đĩa bị dẫn và xích → quay <b>cùng chiều</b>.'
+    'Bánh răng: Bánh dẫn và bánh bị dẫn ăn khớp trực tiếp → quay <b>ngược chiều</b>.',
+    'Truyền động xích: Đĩa dẫn, đĩa bị dẫn và xích → quay <b>cùng chiều</b>.'
   ]},
   8: { tag: 'Tiết 14 · Công thức truyền động ăn khớp', items: [
-    'Công thức tỉ số truyền ăn khớp: <b>i = n₁ / n₂ = Z₂ / Z₁</b> (Z₁, Z₂ là số răng).',
+    'Công thức tỉ số truyền ăn khớp (SGK KNTT): <b>i = n₁ / n₂ = Z₂ / Z₁</b>.',
     'Bánh răng hoặc đĩa xích nào có số răng ít hơn thì quay nhanh hơn.',
     'Ứng dụng: Bánh răng (đồng hồ, hộp số xe máy); Xích (xe đạp, xe máy, xe nâng).'
   ]},
   9: { tag: 'Tiết 15 · II.1 Tay quay – con trượt', items: [
     '<b>II. Một số cơ cấu biến đổi chuyển động</b>',
     '<b>1. Cơ cấu tay quay – con trượt:</b> Biến chuyển động quay thành tịnh tiến và ngược lại.',
-    'Cấu tạo: Tay quay (1), thanh truyền (2), con trượt (3), giá đỡ (4). Con trượt – giá đỡ nối bằng khớp tịnh tiến; các chi tiết khác nối bằng khớp quay.',
+    'Cấu tạo: Tay quay (1), thanh truyền (2), con trượt (3), giá đỡ (4). Con trượt – giá đỡ nối khớp tịnh tiến.',
     'Ứng dụng: Động cơ đốt trong, máy hơi nước, máy cưa gỗ, máy khâu đạp chân.'
   ]},
   10: { tag: 'Tiết 15 · II.2 Tay quay – thanh lắc', items: [
     '<b>2. Cơ cấu tay quay – thanh lắc:</b> Biến chuyển động quay thành chuyển động lắc và ngược lại.',
     'Cấu tạo: Tay quay AB, thanh truyền BC, thanh lắc CD, giá đỡ AD (tất cả nối bằng khớp quay).',
-    'Ứng dụng: Bàn đạp máy khâu (tay quay = vô lăng dẫn, thanh lắc = bàn đạp), máy dệt, xe tự đẩy.'
+    'Ứng dụng: Bàn đạp máy khâu (tay quay = vô lăng dẫn, thanh lắc = bàn đạp), máy dệt, cần gạt nước.'
   ]},
-  11: { tag: 'Tiết 16 · Thực hành (SGK tr.41)', items: [
+  11: { tag: 'Tiết 15 · Ghi nhớ chống nhầm lẫn', items: [
+    '<b>Truyền chuyển động</b> giữ nguyên dạng quay (quay → quay); <b>Biến đổi chuyển động</b> đổi dạng (quay ↔ tịnh tiến / lắc).',
+    'Nhớ đúng công thức SGK KNTT: <b>i = n₁/n₂ = D₂/D₁ = Z₂/Z₁</b> (chỉ số 1 là dẫn, 2 là bị dẫn — đường kính/số răng đặt ngược với tốc độ!).'
+  ]},
+  12: { tag: 'Tiết 16 · Thực hành (SGK tr.41)', items: [
     '<b>III. Thực hành: Tháo lắp và tính tỉ số truyền</b>',
-    'Bước 1: Đo đường kính bánh đai (D₁, D₂), đếm số răng bánh răng (Z₁, Z₂).',
+    'Bước 1: Đo D₁, D₂ và đếm Z₁, Z₂ trên bộ mô hình.',
     'Bước 2: Lắp ráp đúng trình tự, bảo đảm an toàn.',
-    'Bước 3: Quay thử, đếm vòng quay thực tế và so sánh i lí thuyết với i thực tế.'
+    'Bước 3: Quay thử, đếm vòng quay thực tế và tính tỉ số truyền ghi bảng.'
   ]},
-  12: { tag: 'Tiết 16 · Luyện tập & Phiếu tương tác', items: [
-    'Hoàn thành bài tập phân loại 4 cơ cấu truyền/biến đổi chuyển động.',
-    'Làm Phiếu học tập tương tác 16:9 (thang điểm 10) và gửi ảnh phiếu điểm qua Zalo cho giáo viên.'
+  13: { tag: 'Tiết 16 · Luyện tập & Phiếu tương tác', items: [
+    'Hoàn thành bài tập phân loại 4 cơ cấu và làm Phiếu học tập tương tác 16:9 (thang 10) gửi ảnh Zalo cho GV.'
   ]},
-  13: { tag: 'Tiết 16 · Vận dụng & Dặn dò', items: [
+  14: { tag: 'Tiết 16 · Vận dụng & Dặn dò', items: [
     'Tìm hiểu ứng dụng cơ cấu truyền và biến đổi chuyển động trong thiết bị gia đình.',
     'Ôn công thức tỉ số truyền và chuẩn bị trước <b>Bài 8: Gia công cơ khí bằng tay</b>.'
   ]}
 };
+
+// Xử lý 2 câu hỏi Chốt chặn ngộ nhận (Slide 11 mới)
+const HINGE_FEEDBACK = {
+  h1: {
+    ok: 'Chính xác! Theo SGK KNTT, i = D₂/D₁ = 120/60 = 2. Vì i > 1 nên bánh bị dẫn lớn hơn sẽ quay chậm bằng một nửa bánh dẫn.',
+    bad: 'Cẩn thận bẫy lộn ngược tử và mẫu! Đường kính và tốc độ quay tỉ lệ nghịch: i = n₁/n₂ = D₂/D₁ = 120/60 = 2 (bánh lớn quay chậm hơn).'
+  },
+  h2: {
+    ok: 'Chính xác! Bộ truyền động xích chỉ truyền chuyển động quay cùng chiều từ đĩa xích sang líp (quay → quay).',
+    bad: 'Chưa đúng! Bộ truyền xích thuộc nhóm Truyền chuyển động (giữ nguyên dạng quay từ đĩa sang líp), không phải cơ cấu biến đổi chuyển động.'
+  }
+};
+
+document.querySelectorAll('.opt-list[data-hinge]').forEach(list => {
+  const hid = list.dataset.hinge;
+  const ans = list.dataset.ans;
+  const fb = document.getElementById('fb-' + hid);
+  list.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ok = btn.dataset.v === ans;
+      list.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      if (fb) {
+        fb.textContent = ok ? HINGE_FEEDBACK[hid].ok : HINGE_FEEDBACK[hid].bad;
+        fb.className = 'fb-note show ' + (ok ? 'ok' : 'bad');
+      }
+      playFeedbackAudio(ok);
+      if (ok) markDone(11);
+    });
+  });
+});
 
 let f5Mode = localStorage.getItem('b7_f5') !== '0';
 let stepIdx = 0;
@@ -2599,7 +2784,6 @@ let laserOn = false;
 function initSlideSteps(slideEl) {
   const inner = slideEl.querySelector('.slide-inner');
   if (!inner) return [];
-  // Chọn các khối trực tiếp sau .slide-head làm từng nhịp F5
   const children = [...inner.children].filter(el => !el.classList.contains('slide-head'));
   const targets = [];
   children.forEach(ch => {
@@ -2621,7 +2805,7 @@ function syncF5ForCurrentSlide(revealAll = false) {
     stepEls.forEach(el => el.classList.add('revealed'));
     stepIdx = stepEls.length;
   } else {
-    stepIdx = 1; // Luôn hiện nhịp đầu tiên khi mở slide để không bao giờ bị màn hình trống
+    stepIdx = 1;
     stepEls.forEach((el, i) => el.classList.toggle('revealed', i < stepIdx));
   }
   updateStepChip();
@@ -2630,13 +2814,10 @@ function syncF5ForCurrentSlide(revealAll = false) {
 function updateStepChip() {
   const chip = document.getElementById('step-chip');
   if (!chip) return;
-  if (!f5Mode) {
-    chip.textContent = 'Hiện hết';
-  } else {
-    chip.textContent = `Bước ${Math.min(stepIdx, Math.max(1, stepEls.length))}/${Math.max(1, stepEls.length)}`;
-  }
+  chip.textContent = !f5Mode ? 'Hiện hết' : `Bước ${Math.min(stepIdx, Math.max(1, stepEls.length))}/${Math.max(1, stepEls.length)}`;
 }
 
+// Remote-First Navigation: mở từng bước rồi mới chuyển slide; lùi slide tự hiện đủ nội dung
 function stepForward() {
   primeAudio();
   if (f5Mode && stepIdx < stepEls.length) {
@@ -2658,22 +2839,20 @@ function stepBackward() {
   }
   if (cur > 1) {
     goSlide(cur - 1);
-    syncF5ForCurrentSlide(true);
+    syncF5ForCurrentSlide(true); // Tự hiện đủ toàn bộ khối khi lùi slide để GV giảng lại ngay
   }
 }
 
 function jumpTiet(tiet) {
   primeAudio();
-  const map = { 14: 1, 15: 9, 16: 11 };
+  const map = { 14: 1, 15: 9, 16: 12 };
   goSlide(map[tiet] || 1);
 }
 
 function updateTietTabs() {
   const actSlide = slides[cur - 1];
   const t = Number(actSlide?.dataset.tiet || 14);
-  document.querySelectorAll('.tiet-tab').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.tiet) === t);
-  });
+  document.querySelectorAll('.tiet-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.tiet) === t));
 }
 
 function renderNotebook() {
@@ -2684,10 +2863,9 @@ function renderNotebook() {
 }
 
 function toggleNotebook(force) {
-  const dr = document.getElementById('notebook-drawer');
   const btn = document.getElementById('btn-notebook');
-  const next = typeof force === 'boolean' ? force : !dr.classList.contains('open');
-  dr.classList.toggle('open', next);
+  const next = typeof force === 'boolean' ? force : !document.body.classList.contains('notebook-open');
+  document.body.classList.toggle('notebook-open', next);
   btn.classList.toggle('active-tool', next);
   if (next) renderNotebook();
 }
@@ -2705,6 +2883,40 @@ function toggleLaser(force) {
   document.getElementById('btn-laser').classList.toggle('active-tool', laserOn);
 }
 
+// Auto-hide HUD sau 3.5 giây không di chuột
+let hudTimer = null;
+function wakeHud() {
+  document.body.classList.remove('hud-idle');
+  if (hudTimer) clearTimeout(hudTimer);
+  hudTimer = setTimeout(() => {
+    if (!document.querySelector('.modal-bg.open')) {
+      document.body.classList.add('hud-idle');
+    }
+  }, 3500);
+}
+['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, wakeHud, { passive: true }));
+
+// Audio mini progress + Play/Pause (Phím P)
+function togglePlayPauseAudio() {
+  if (curAudio && !curAudio.paused) {
+    curAudio.pause();
+  } else if (curAudio && curAudio.paused && curAudio.currentTime > 0 && curAudio.currentTime < curAudio.duration) {
+    curAudio.play().catch(() => {});
+  } else {
+    audioPrimed = true;
+    playSlideAudio(cur);
+  }
+}
+setInterval(() => {
+  const fill = document.getElementById('aud-prog-fill');
+  if (!fill) return;
+  if (curAudio && curAudio.duration && !isNaN(curAudio.duration)) {
+    fill.style.width = Math.min(100, (curAudio.currentTime / curAudio.duration) * 100).toFixed(1) + '%';
+  } else {
+    fill.style.width = '0%';
+  }
+}, 150);
+
 document.addEventListener('mousemove', e => {
   if (!laserOn) return;
   const dot = document.getElementById('laser-dot');
@@ -2716,45 +2928,36 @@ document.getElementById('btn-f5-mode').onclick = toggleF5Mode;
 document.getElementById('btn-notebook').onclick = () => toggleNotebook();
 document.getElementById('btn-laser').onclick = () => toggleLaser();
 document.getElementById('btn-f5-mode').classList.toggle('active-tool', f5Mode);
-
-// Nối lại nút Tiến/Lùi để hỗ trợ nhịp F5 mượt mà
 document.getElementById('btn-next').onclick = stepForward;
 document.getElementById('btn-prev').onclick = stepBackward;
 
-// Bọc goSlide để luôn đồng bộ tab Tiết, F5 step và khung Ghi vở
 const _origGoSlide = goSlide;
 goSlide = function(n, silentAudio = false) {
   _origGoSlide(n, silentAudio);
   updateTietTabs();
   syncF5ForCurrentSlide(false);
-  if (document.getElementById('notebook-drawer').classList.contains('open')) renderNotebook();
+  if (document.body.classList.contains('notebook-open')) renderNotebook();
 };
 
-// Phím tắt PowerPoint lớp học (F: F5 từng bước, G: Ghi vở, L: Laser, Space/ArrowRight: bước tiếp)
+// Remote-First Keyboard Handler (capture phase)
 document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   if (document.querySelector('.modal-bg.open')) return;
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleF5Mode(); }
   else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleNotebook(); }
   else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); toggleLaser(); }
-  else if (e.key === 'PageDown') { e.preventDefault(); primeAudio(); goSlide(cur + 1); }
-  else if (e.key === 'PageUp') { e.preventDefault(); primeAudio(); goSlide(cur - 1); }
-  else if (f5Mode && (e.key === 'ArrowRight' || e.key === ' ')) {
-    if (stepIdx < stepEls.length) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      stepForward();
-    }
-  } else if (f5Mode && e.key === 'ArrowLeft') {
-    if (stepIdx > 1) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      stepBackward();
-    }
+  else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePlayPauseAudio(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    stepForward();
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    stepBackward();
   }
 }, true);
 
-// Khởi chạy đồng bộ lần đầu
 updateTietTabs();
 syncF5ForCurrentSlide(false);
 renderNotebook();
