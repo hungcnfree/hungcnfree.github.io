@@ -105,7 +105,7 @@ function removeDiacritics_(str) {
 function matchStudentName_(rawToken) {
   let cleaned = String(rawToken || '')
     .replace(/[\(\)\[\]\{\}\.\-:]/g, ' ')
-    .replace(/\b(không phép|khong phep|có phép|co phep|nghỉ|nghi|vắng|vang|bạn|ban|em|hs|kp|cp|op|p|k)\b/gi, ' ')
+    .replace(/\b(không phép|khong phep|có phép|co phep|phép|phep|không|khong|nghỉ|nghi|vắng|vang|bạn|ban|em|hs|kp|cp|op|p|k)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const norm = removeDiacritics_(cleaned);
@@ -184,7 +184,7 @@ function matchStudentName_(rawToken) {
 
 function parseAbsenceType_(rawToken) {
   const norm = removeDiacritics_(rawToken);
-  return /(khong phep|\bkp\b|\bk\b)/.test(norm) ? 'K' : 'P';
+  return /(khong phep|\bkhong\b|\bkp\b|\bk\b)/.test(norm) ? 'K' : 'P';
 }
 
 function parseRawEntries_(rawText) {
