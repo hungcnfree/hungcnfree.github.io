@@ -2,23 +2,22 @@ const SPREADSHEET_ID = '1-wMsFTXo8yBPkjuQQFuytSv5GXQW_v3IZxbujzsX18U';
 const ADMIN_PIN = '8526';
 const FIREBASE_VAULT_TOKEN = 'YOUR_VAULT_TOKEN';
 const MEDIA_HMAC_SECRET = 'YOUR_HMAC_SECRET';
-const CACHE_KEY_FULL = 'ATTENDANCE_8A5_FULL_YEAR_V5';
+const CACHE_KEY_FULL = 'ATTENDANCE_8A5_FULL_YEAR_V6';
 const CACHE_TTL_SECONDS = 180;
 const TZ = 'Asia/Ho_Chi_Minh';
 
 const ROSTER_8A5 = [
   "Nguyễn Thị Quỳnh Anh", "Chu Gia Bảo", "Điểu Thị Bích", "Nguyễn Thanh Bo",
   "Thạch Thị Hoàng Châu", "Trương Trần Ngọc Diễm", "Lê Văn Dương", "Nguyễn Mậu Thùy Dương",
-  "Điểu Thị Đào", "Điểu Đạt", "Trần Văn Thành Đạt", "Trần Thị Ngọc Hà",
-  "Điểu Thị Hiền", "Nguyễn Lâm Hùng", "Đinh Đại Đức Huy", "Điểu Thị Hương",
-  "Điểu Khôi", "Lương Tuấn Kiệt", "Mông Thị Kim Lành", "Đỗ Triệu Tuyền Linh",
-  "Điểu Thị Mai", "Thạch Thị Xuân Mai", "Nguyễn Thế Minh", "Điểu Thị Na",
-  "Lê Thị Bảo Ngân", "Nguyễn Thị Nhi", "Vũ Ngọc Bảo Như", "Phan Trần Tấn Phát",
-  "Điểu Phong", "Nghiêm Duy Phúc", "Nguyễn Văn Phúc", "Điểu Thị Quỳnh",
-  "Nguyễn Thị Diễm Quỳnh", "Nguyễn Tấn Tài", "Điểu Đình Tâm", "Nguyễn Vũ Khắc Thành",
-  "Lê Trịnh Thanh Thảo", "Nguyễn Mạnh Trường Thăng", "Điểu Tiến", "Lê Như Toàn",
-  "Điểu Thị Trúc", "Điểu Trư", "Điểu Viễn", "Vi Quốc Việt",
-  "Đào Triệu Vy", "Nguyễn Thành An"
+  "Điểu Thị Đào", "Trần Văn Thành Đạt", "Trần Thị Ngọc Hà", "Điểu Thị Hiền",
+  "Nguyễn Lâm Hùng", "Đinh Đại Đức Huy", "Điểu Thị Hương", "Điểu Khôi",
+  "Lương Tuấn Kiệt", "Mông Thị Kim Lành", "Đỗ Triệu Tuyền Linh", "Điểu Thị Mai",
+  "Thạch Thị Xuân Mai", "Nguyễn Thế Minh", "Điểu Thị Na", "Lê Thị Bảo Ngân",
+  "Nguyễn Thị Nhi", "Vũ Ngọc Bảo Như", "Phan Trần Tấn Phát", "Điểu Phong",
+  "Nghiêm Duy Phúc", "Nguyễn Văn Phúc", "Điểu Thị Quỳnh", "Nguyễn Thị Diễm Quỳnh",
+  "Nguyễn Tấn Tài", "Điểu Đình Tâm", "Nguyễn Vũ Khắc Thành", "Lê Trịnh Thanh Thảo",
+  "Nguyễn Mạnh Trường Thăng", "Điểu Tiến", "Lê Như Toàn", "Điểu Trư",
+  "Điểu Viễn", "Vi Quốc Việt", "Đào Triệu Vy", "Nguyễn Thành An"
 ];
 
 function doGet(e) {
@@ -108,8 +107,7 @@ function matchStudentName_(rawToken) {
     'anh': 'Nguyễn Thị Quỳnh Anh', 'quynh anh': 'Nguyễn Thị Quỳnh Anh', 'q anh': 'Nguyễn Thị Quỳnh Anh',
     'v duong': 'Lê Văn Dương', 'van duong': 'Lê Văn Dương', 'lv duong': 'Lê Văn Dương',
     't duong': 'Nguyễn Mậu Thùy Dương', 'thuy duong': 'Nguyễn Mậu Thùy Dương',
-    'd dat': 'Điểu Đạt', 'dieu dat': 'Điểu Đạt',
-    't dat': 'Trần Văn Thành Đạt', 'thanh dat': 'Trần Văn Thành Đạt',
+    't dat': 'Trần Văn Thành Đạt', 'thanh dat': 'Trần Văn Thành Đạt', 'dat': 'Trần Văn Thành Đạt',
     'd mai': 'Điểu Thị Mai', 'thi mai': 'Điểu Thị Mai',
     'x mai': 'Thạch Thị Xuân Mai', 'xuan mai': 'Thạch Thị Xuân Mai',
     'd phuc': 'Nghiêm Duy Phúc', 'duy phuc': 'Nghiêm Duy Phúc',

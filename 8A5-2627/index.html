@@ -151,7 +151,7 @@
       <div class="relative z-10 flex items-start justify-between gap-2">
         <div>
           <div id="syncStatusSub" class="text-[13.5px] font-bold text-[#5E6185] tracking-wide">
-            Lớp chủ nhiệm • Sĩ số 46 HS
+            Lớp chủ nhiệm • Sĩ số 44 HS
           </div>
           <h1 class="title-underline text-[25px] sm:text-[28px] font-black text-[#292B50] tracking-tight leading-tight mt-0.5">
             Điểm Danh 8A5
@@ -512,21 +512,20 @@
     const STORAGE_KEY = '8A5_2627_V2_CACHE';
     const DEVICE_KEY = '8A5_2627_DEVICE_ID';
     const SHEET_MIRROR_TTL_MS = 300000;
-    const CLASS_SIZE = 46;
+    const CLASS_SIZE = 44;
 
     const ROSTER_8A5 = [
       "Nguyễn Thị Quỳnh Anh", "Chu Gia Bảo", "Điểu Thị Bích", "Nguyễn Thanh Bo",
       "Thạch Thị Hoàng Châu", "Trương Trần Ngọc Diễm", "Lê Văn Dương", "Nguyễn Mậu Thùy Dương",
-      "Điểu Thị Đào", "Điểu Đạt", "Trần Văn Thành Đạt", "Trần Thị Ngọc Hà",
-      "Điểu Thị Hiền", "Nguyễn Lâm Hùng", "Đinh Đại Đức Huy", "Điểu Thị Hương",
-      "Điểu Khôi", "Lương Tuấn Kiệt", "Mông Thị Kim Lành", "Đỗ Triệu Tuyền Linh",
-      "Điểu Thị Mai", "Thạch Thị Xuân Mai", "Nguyễn Thế Minh", "Điểu Thị Na",
-      "Lê Thị Bảo Ngân", "Nguyễn Thị Nhi", "Vũ Ngọc Bảo Như", "Phan Trần Tấn Phát",
-      "Điểu Phong", "Nghiêm Duy Phúc", "Nguyễn Văn Phúc", "Điểu Thị Quỳnh",
-      "Nguyễn Thị Diễm Quỳnh", "Nguyễn Tấn Tài", "Điểu Đình Tâm", "Nguyễn Vũ Khắc Thành",
-      "Lê Trịnh Thanh Thảo", "Nguyễn Mạnh Trường Thăng", "Điểu Tiến", "Lê Như Toàn",
-      "Điểu Thị Trúc", "Điểu Trư", "Điểu Viễn", "Vi Quốc Việt",
-      "Đào Triệu Vy", "Nguyễn Thành An"
+      "Điểu Thị Đào", "Trần Văn Thành Đạt", "Trần Thị Ngọc Hà", "Điểu Thị Hiền",
+      "Nguyễn Lâm Hùng", "Đinh Đại Đức Huy", "Điểu Thị Hương", "Điểu Khôi",
+      "Lương Tuấn Kiệt", "Mông Thị Kim Lành", "Đỗ Triệu Tuyền Linh", "Điểu Thị Mai",
+      "Thạch Thị Xuân Mai", "Nguyễn Thế Minh", "Điểu Thị Na", "Lê Thị Bảo Ngân",
+      "Nguyễn Thị Nhi", "Vũ Ngọc Bảo Như", "Phan Trần Tấn Phát", "Điểu Phong",
+      "Nghiêm Duy Phúc", "Nguyễn Văn Phúc", "Điểu Thị Quỳnh", "Nguyễn Thị Diễm Quỳnh",
+      "Nguyễn Tấn Tài", "Điểu Đình Tâm", "Nguyễn Vũ Khắc Thành", "Lê Trịnh Thanh Thảo",
+      "Nguyễn Mạnh Trường Thăng", "Điểu Tiến", "Lê Như Toàn", "Điểu Trư",
+      "Điểu Viễn", "Vi Quốc Việt", "Đào Triệu Vy", "Nguyễn Thành An"
     ];
 
     let appData = null;
@@ -778,7 +777,7 @@
     function setSyncState(syncing, note) {
       document.getElementById('refreshBtn').disabled = syncing;
       document.getElementById('refreshIcon').classList.toggle('spin', syncing);
-      document.getElementById('syncStatusSub').textContent = note || (syncing ? 'Đang đồng bộ dữ liệu...' : 'Lớp chủ nhiệm • Sĩ số 46 HS');
+      document.getElementById('syncStatusSub').textContent = note || (syncing ? 'Đang đồng bộ dữ liệu...' : 'Lớp chủ nhiệm • Sĩ số 44 HS');
     }
 
     function isPendingReport(dateKey, session, studentName) {
@@ -834,7 +833,7 @@
         return `
           <div class="p-4 rounded-2xl bg-[#EFFAEF] border-[1.5px] border-[#C9EAC9] flex items-center justify-between gap-2 flex-wrap">
             ${pillHeader}
-            <span class="text-[16.5px] font-extrabold text-[#1E6322]">✓ Đi học đủ (46/46)</span>
+            <span class="text-[16.5px] font-extrabold text-[#1E6322]">✓ Đi học đủ (44/44)</span>
           </div>`;
       }
       const rows = list.map((item, i) => {
@@ -1121,7 +1120,7 @@
         lastSyncTs = Date.now();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
         renderAll(merged);
-        setSyncState(false, 'Lớp chủ nhiệm • Sĩ số 46 HS');
+        setSyncState(false, 'Lớp chủ nhiệm • Sĩ số 44 HS');
       } catch (err) {
         setSyncState(false, appData ? 'Đang hiển thị bản lưu gần nhất' : 'Lỗi kết nối mạng');
         if (!appData) {
