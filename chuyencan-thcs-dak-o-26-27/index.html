@@ -830,35 +830,14 @@
     <button type="button" id="addRowBtn" class="add-row-btn">
       ＋ Thêm học sinh vắng
     </button>
-
-    <!-- 5. THỐNG KÊ CHUYÊN CẦN -->
-    <div class="stats-grid">
-      <div class="stat-box stat-present">
-        <span class="stat-label">Đã đi học</span>
-        <span class="stat-num" id="statPresent">--</span>
-      </div>
-      <div class="stat-box stat-perm">
-        <span class="stat-label">Vắng có phép</span>
-        <span class="stat-num" id="statPerm">0</span>
-      </div>
-      <div class="stat-box stat-unexcused">
-        <span class="stat-label">Vắng không phép</span>
-        <span class="stat-num" id="statUnexcused">0</span>
-      </div>
-    </div>
   </section>
 
-  <!-- 6 & 7. LƯU ĐIỂM DANH + XÓA TRẮNG & TẢI LẠI -->
+  <!-- 6. LƯU ĐIỂM DANH -->
   <div class="actions-area">
     <button type="button" id="saveBtn" class="save-btn">
       <span class="save-check">✓</span>
       <span id="saveBtnText">LƯU ĐIỂM DANH</span>
     </button>
-
-    <div class="sub-actions">
-      <button type="button" id="clearAllBtn" class="sub-btn btn-clear">↺ Xóa trắng (Đi đủ)</button>
-      <button type="button" id="reloadBtn" class="sub-btn btn-reload">↻ Tải lại từ Sheet</button>
-    </div>
 
     <div id="toast" class="toast"></div>
   </div>
@@ -981,13 +960,8 @@
   var elAddRow = $('addRowBtn');
   var elSaveBtn = $('saveBtn');
   var elSaveBtnText = $('saveBtnText');
-  var elClearBtn = $('clearAllBtn');
-  var elReloadBtn = $('reloadBtn');
   var elToast = $('toast');
   var elLoadStatus = $('loadStatus');
-  var elStatPresent = $('statPresent');
-  var elStatPerm = $('statPerm');
-  var elStatUnexcused = $('statUnexcused');
   var elVoiceBtn = $('voiceBtn');
   var elVoiceBtnText = $('voiceBtnText');
   var elVoiceLive = $('voiceLive');
@@ -1303,23 +1277,11 @@
   }
 
   function updateStatsAndButton(){
-    var perm = 0;
-    var unexcused = 0;
+    var totalAbsent = 0;
     for (var i = 0; i < state.rows.length; i++) {
       var r = state.rows[i];
-      if (r.name && r.name.trim().length > 0) {
-        if (r.type === 'K') unexcused++;
-        else perm++;
-      }
+      if (r.name && r.name.trim().length > 0) totalAbsent++;
     }
-    var totalAbsent = perm + unexcused;
-    var classSize = CLASS_TOTALS[state.className] || 0;
-    var present = classSize > 0 ? Math.max(0, classSize - totalAbsent) : '--';
-
-    elStatPresent.textContent = present;
-    elStatPerm.textContent = perm;
-    elStatUnexcused.textContent = unexcused;
-
     if (!state.saving) {
       elSaveBtnText.textContent = totalAbsent > 0
         ? ('LƯU ĐIỂM DANH (' + totalAbsent + ' VẮNG)')
@@ -1332,16 +1294,6 @@
     renderRows();
     var inputs = elRows.querySelectorAll('.name-input');
     if (inputs.length) inputs[inputs.length - 1].focus();
-  });
-
-  elClearBtn.addEventListener('click', function(){
-    state.rows = [{ name: '', type: 'P' }, { name: '', type: 'P' }, { name: '', type: 'P' }];
-    renderRows();
-    showToast('Đã đặt danh sách về Đi đủ (0 vắng). Bấm "LƯU ĐIỂM DANH" để ghi lên Sheet.', 'info');
-  });
-
-  elReloadBtn.addEventListener('click', function(){
-    loadCurrentAttendance(true);
   });
 
   /* ===== NHẬP LIỆU GIỌNG NÓI TIẾNG VIỆT ===== */
