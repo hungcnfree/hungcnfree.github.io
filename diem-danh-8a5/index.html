@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8A5 - Điểm danh</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #fff7ed 0%, #fdf2f8 50%, #f0f9ff 100%);
+      color: #1e293b;
+    }
+    .hht-card { box-shadow: 0 6px 20px -6px rgba(244, 63, 94, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="relative overflow-hidden bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between relative z-10">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center">
+          <svg class="w-5 h-5 text-yellow-200" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.4 2.8 4.2 3.2 5.4 1.6.9 2.9 3.4 4.1 4.6 3.2-1.2 2.7.1 5.3 1.7 5.9-2.8 1.4-3.2 4.2-1.6 5.4-2.9.9-4.1 3.4-3.2 4.6-2.7-1.2-5.3.1-5.9 1.7-1.4-2.8-4.2-3.2-5.4-1.6-.9-2.9-3.4-4.1-4.6-3.2 1.2-2.7-.1-5.3-1.7-5.9 2.8-1.4 3.2-4.2 1.6-5.4 2.9-.9 4.1-3.4 3.2-4.6 2.7 1.2 5.3-.1 5.9-1.7z"/></svg>
+        </span>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight leading-none">8A5</h1>
+          <span class="text-[11px] font-medium text-amber-100">Cập nhật trực tiếp</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="updatedAtLabel" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/20">Đang tải...</span>
+        <button id="refreshBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-rose-600 hover:bg-orange-50 cursor-pointer">Làm mới</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 py-4 space-y-4">
+    <nav class="bg-white/90 p-1.5 rounded-2xl border-2 border-orange-100 hht-card grid grid-cols-3 gap-1.5">
+      <button type="button" data-tab="today" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-sm">Hôm nay</button>
+      <button type="button" data-tab="yesterday" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-orange-50">Hôm qua</button>
+      <button type="button" data-tab="month" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-orange-50">Biểu đồ tháng</button>
+    </nav>
+
+    <section id="panel-today" class="tab-panel bg-white rounded-3xl border-2 border-orange-100 hht-card overflow-hidden">
+      <div class="px-4 py-3 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border-b border-orange-100 flex items-center justify-between">
+        <h2 id="todayTitle" class="text-sm font-extrabold text-rose-900">Hôm nay vắng</h2>
+        <span id="todayBadge" class="text-xs font-bold px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 text-white">...</span>
+      </div>
+      <div id="todayContent" class="p-4 space-y-3 text-xs text-slate-400">Đang đồng bộ dữ liệu từ Google Sheets...</div>
+    </section>
+
+    <section id="panel-yesterday" class="tab-panel hidden bg-white rounded-3xl border-2 border-sky-100 hht-card overflow-hidden">
+      <div class="px-4 py-3 bg-gradient-to-r from-sky-50 to-indigo-50 border-b border-sky-100 flex items-center justify-between">
+        <h2 id="yesterdayTitle" class="text-sm font-extrabold text-sky-900">Hôm qua vắng</h2>
+        <span id="yesterdayBadge" class="text-xs font-bold px-3 py-0.5 rounded-full bg-sky-500 text-white">...</span>
+      </div>
+      <div id="yesterdayContent" class="p-4 space-y-3 text-xs text-slate-400">Đang tải...</div>
+    </section>
+
+    <section id="panel-month" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl border-2 border-amber-100 hht-card overflow-hidden">
+        <div class="px-4 py-3 bg-gradient-to-r from-amber-50 to-yellow-50 border-b border-amber-100 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-amber-900">Biểu đồ tháng này</h2>
+          <span id="monthSummaryBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">...</span>
+        </div>
+        <div class="p-4"><div class="relative h-64 w-full"><canvas id="monthChart"></canvas></div></div>
+      </div>
+      <div class="bg-white rounded-3xl border-2 border-orange-100 hht-card p-4 space-y-3">
+        <input id="searchInput" type="text" placeholder="Tìm tên học sinh..." class="w-full px-3.5 py-2 text-sm rounded-2xl border-2 border-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <div id="monthList" class="divide-y divide-orange-50"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-400 pt-2 pb-4">
+      © 2026 Thầy Nông Văn Hùng &amp; Cộng đồng AI Giáo dục Đồng Nai
+    </footer>
+  </main>
+
+  <script>
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxQq4VNfUgWxBQ6Lu59H59rfuDeRjoNUSbeTtF0CR1mNDZpLef96fdzcsf9_QvRSo82xw/exec';
+    let appData = null;
+    let activeTab = 'today';
+    let chartInstance = null;
+
+    function removeDiacritics(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+    }
+
+    function renderSessionBlock(label, list) {
+      if (list === null) {
+        return `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-100"><div class="text-xs font-bold text-slate-500 mb-0.5">${label}</div><div class="text-xs text-slate-400 italic">Chưa cập nhật</div></div>`;
+      }
+      if (list.length === 0) {
+        return `<div class="p-3 rounded-2xl bg-teal-50 border border-teal-100"><div class="text-xs font-bold text-teal-700 mb-0.5">${label}</div><div class="text-xs font-semibold text-teal-600">Đi học đủ (0 vắng)</div></div>`;
+      }
+      const rows = list.map((item, i) => {
+        const isK = item.type === 'K';
+        return `<div class="flex items-center justify-between py-2.5 px-3 rounded-2xl border ${isK ? 'bg-rose-50 border-rose-200' : 'bg-orange-50/50 border-orange-100'}"><span class="text-sm font-semibold text-slate-800">${i + 1}. ${item.name}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isK ? 'bg-rose-600 text-white' : 'bg-teal-100 text-teal-800'}">${isK ? 'Không phép' : 'Có phép'}</span></div>`;
+      }).join('');
+      return `<div><div class="text-xs font-bold text-orange-700 mb-2">${label} (${list.length} vắng)</div><div class="space-y-2">${rows}</div></div>`;
+    }
+
+    function computeMonthStats() {
+      const map = {};
+      let total = 0, totalP = 0, totalK = 0;
+      for (const rec of (appData ? appData.monthRecords : [])) {
+        const sShort = rec.session === 'Sáng' ? 'S' : 'C';
+        for (const item of rec.items) {
+          total++;
+          if (item.type === 'K') totalK++; else totalP++;
+          if (!map[item.name]) map[item.name] = { name: item.name, total: 0, P: 0, K: 0, details: [] };
+          map[item.name].total++;
+          map[item.name][item.type]++;
+          map[item.name].details.push(`${rec.date} (${sShort}: ${item.type})`);
+        }
+      }
+      return { total, totalP, totalK, list: Object.values(map).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'vi')) };
+    }
+
+    function renderMonthChart(stats) {
+      const ctx = document.getElementById('monthChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: stats.list.map(s => s.name.split(' ').slice(-2).join(' ')),
+          datasets: [
+            { label: 'Có phép (P)', data: stats.list.map(s => s.P), backgroundColor: '#14b8a6', borderRadius: 6 },
+            { label: 'Không phép (K)', data: stats.list.map(s => s.K), backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function renderMonthList(stats) {
+      document.getElementById('monthSummaryBadge').textContent = `${stats.total} lượt (${stats.totalP} P, ${stats.totalK} K)`;
+      const q = removeDiacritics(document.getElementById('searchInput').value || '');
+      const filtered = q ? stats.list.filter(s => removeDiacritics(s.name).includes(q)) : stats.list;
+      const container = document.getElementById('monthList');
+      container.innerHTML = filtered.length === 0
+        ? '<div class="py-6 text-center text-xs text-slate-400">Không có dữ liệu phù hợp.</div>'
+        : filtered.map(s => `<div class="py-3 flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-sm font-bold text-slate-800">${s.name}</div><div class="text-xs text-slate-500 mt-0.5">${s.details.join(' • ')}</div></div><div class="shrink-0 flex items-center gap-1"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">${s.P} P</span>${s.K > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">${s.K} K</span>` : ''}</div></div>`).join('');
+    }
+
+    function renderAll(data) {
+      appData = data;
+      document.getElementById('updatedAtLabel').textContent = data.updatedAt;
+      const tCount = (data.today.morning ? data.today.morning.length : 0) + (data.today.afternoon ? data.today.afternoon.length : 0);
+      document.getElementById('todayTitle').textContent = `Hôm nay vắng (${data.today.date})`;
+      document.getElementById('todayBadge').textContent = `${tCount} vắng`;
+      document.getElementById('todayContent').innerHTML = renderSessionBlock('Buổi Sáng', data.today.morning) + renderSessionBlock('Buổi Chiều', data.today.afternoon);
+
+      const yCount = (data.yesterday.morning ? data.yesterday.morning.length : 0) + (data.yesterday.afternoon ? data.yesterday.afternoon.length : 0);
+      document.getElementById('yesterdayTitle').textContent = `Hôm qua vắng (${data.yesterday.date})`;
+      document.getElementById('yesterdayBadge').textContent = `${yCount} vắng`;
+      document.getElementById('yesterdayContent').innerHTML = renderSessionBlock('Buổi Sáng', data.yesterday.morning) + renderSessionBlock('Buổi Chiều', data.yesterday.afternoon);
+
+      const stats = computeMonthStats();
+      renderMonthList(stats);
+      if (activeTab === 'month') renderMonthChart(stats);
+    }
+
+    function renderError(msg) {
+      document.getElementById('updatedAtLabel').textContent = 'Lỗi tải dữ liệu';
+      document.getElementById('todayContent').innerHTML = `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">${msg}</div>`;
+    }
+
+    function fetchData() {
+      document.getElementById('updatedAtLabel').textContent = 'Đang tải...';
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(renderAll)
+          .withFailureHandler(err => renderError(err && err.message ? err.message : 'Không thể tải dữ liệu từ Google Sheets.'))
+          .getAttendanceData();
+      } else if (APPS_SCRIPT_API_URL) {
+        fetch(APPS_SCRIPT_API_URL + '?api=1')
+          .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(renderAll)
+          .catch(err => renderError('Không thể đồng bộ dữ liệu: ' + err.message));
+      } else {
+        renderError('Chưa cấu hình đường dẫn Google Apps Script API.');
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = b === btn
+            ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-sm'
+            : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-orange-50';
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${activeTab}`).classList.remove('hidden');
+        if (activeTab === 'month' && appData) renderMonthChart(computeMonthStats());
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', () => {
+      if (appData) renderMonthList(computeMonthStats());
+    });
+    document.getElementById('refreshBtn').addEventListener('click', fetchData);
+    window.addEventListener('DOMContentLoaded', fetchData);
+  </script>
+</body>
+</html>
