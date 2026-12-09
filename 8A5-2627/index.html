@@ -337,10 +337,12 @@
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-28 opacity-0 transition-all duration-200 bg-slate-900 text-white text-[15px] font-bold px-5 py-3 rounded-2xl shadow-2xl z-50 max-w-[92vw] text-center"></div>
 
   <script>
-    const FIREBASE_PUBLIC_URL = 'https://a52627-default-rtdb.asia-southeast1.firebasedatabase.app/public.json';
+    const FIREBASE_BASE_URL = 'https://a52627-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const FIREBASE_PUBLIC_URL = FIREBASE_BASE_URL + '/public.json';
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxQq4VNfUgWxBQ6Lu59H59rfuDeRjoNUSbeTtF0CR1mNDZpLef96fdzcsf9_QvRSo82xw/exec';
     const STORAGE_KEY = '8A5_2627_V2_CACHE';
     const DEVICE_KEY = '8A5_2627_DEVICE_ID';
+    const SHEET_MIRROR_TTL_MS = 300000; // Tự đồng bộ ngầm Sheet -> Firebase mỗi 5 phút
 
     const ROSTER_8A5 = [
       "Nguyễn Thị Quỳnh Anh", "Chu Gia Bảo", "Điểu Thị Bích", "Nguyễn Thanh Bo",
@@ -366,6 +368,183 @@
     let compressedPhotoDataUrl = '';
     let hasSigned = false;
     let adminPin = sessionStorage.getItem('8A5_ADMIN_PIN') || '';
+    let adminVaultToken = sessionStorage.getItem('8A5_VAULT_TOKEN') || '';
+
+    function nowVnString() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} - ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function todayYmdString() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    async function fbPutJson(path, payload) {
+      const res = await fetch(`${FIREBASE_BASE_URL}/${path}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        const err = new Error('HTTP ' + res.status + (txt ? ': ' + txt : ''));
+        err.status = res.status;
+        throw err;
+      }
+      return await res.json();
+    }
+
+    function schoolMonthOrder(m) {
+      return m >= 9 ? (m - 9) : (m + 3);
+    }
+
+    function cloneSessionList(arr) {
+      if (arr === null || arr === undefined) return null;
+      return arr.map(x => ({ name: x.name, type: x.type, note: x.note || '' }));
+    }
+
+    // Hợp nhất trực tiếp: Sổ gốc trường + Đơn xin phép (P) + Báo sai sót đã GVCN duyệt
+    function reconcileSnapshot(baseData, leavesObj, reportsObj) {
+      if (!baseData || !baseData.today) return baseData;
+      const leaves = Object.values(leavesObj || {}).filter(Boolean);
+      const reports = Object.values(reportsObj || {}).filter(Boolean);
+
+      const dayMap = {};
+      if (baseData.daysRaw) {
+        Object.keys(baseData.daysRaw).forEach(dk => {
+          const r = baseData.daysRaw[dk];
+          dayMap[dk] = {
+            date: r.date, day: r.day, month: r.month,
+            morning: cloneSessionList(r.morning),
+            afternoon: cloneSessionList(r.afternoon),
+            correctedPresent: []
+          };
+        });
+      } else {
+        [baseData.today, baseData.yesterday, ...(baseData.weekRecords || [])].forEach(r => {
+          if (!r || !r.date || dayMap[r.date]) return;
+          const p = r.date.split('/');
+          dayMap[r.date] = {
+            date: r.date, day: parseInt(p[0], 10), month: parseInt(p[1], 10),
+            morning: cloneSessionList(r.morning),
+            afternoon: cloneSessionList(r.afternoon),
+            correctedPresent: []
+          };
+        });
+        (baseData.monthRecords || []).forEach(mr => {
+          if (!mr || !mr.date) return;
+          if (!dayMap[mr.date]) {
+            const p = mr.date.split('/');
+            dayMap[mr.date] = { date: mr.date, day: parseInt(p[0], 10), month: parseInt(p[1], 10), morning: null, afternoon: null, correctedPresent: [] };
+          }
+          const f = mr.session === 'Sáng' ? 'morning' : 'afternoon';
+          dayMap[mr.date][f] = cloneSessionList(mr.items);
+        });
+      }
+
+      const ensureDay = dk => {
+        if (!dayMap[dk]) {
+          const p = dk.split('/');
+          dayMap[dk] = { date: dk, day: parseInt(p[0], 10), month: parseInt(p[1], 10), morning: null, afternoon: null, correctedPresent: [] };
+        }
+        return dayMap[dk];
+      };
+
+      // 1. Áp dụng Đơn xin phép (Tự động thông qua P)
+      leaves.forEach(lv => {
+        if (lv.status !== 'approved') return;
+        const dRec = ensureDay(lv.dateKey);
+        (lv.sessions || []).forEach(sess => {
+          const f = sess === 'Sáng' ? 'morning' : 'afternoon';
+          if (dRec[f] === null) dRec[f] = [];
+          const ex = dRec[f].find(it => it.name === lv.studentName);
+          if (ex) { ex.type = 'P'; ex.note = 'Có đơn xin phép'; }
+          else dRec[f].push({ name: lv.studentName, type: 'P', note: 'Có đơn xin phép' });
+        });
+      });
+
+      // 2. Áp dụng Báo sai sót đã GVCN duyệt + thu thập phiếu đang chờ
+      const pendingReports = [];
+      reports.forEach(rp => {
+        if (rp.status === 'pending') {
+          pendingReports.push({ dateKey: rp.dateKey, session: rp.session, studentName: rp.studentName, actionType: rp.actionType });
+          return;
+        }
+        if (rp.status !== 'approved') return;
+        const dRec = ensureDay(rp.dateKey);
+        const f = rp.session === 'Sáng' ? 'morning' : 'afternoon';
+        if (dRec[f] === null) dRec[f] = [];
+        const idx = dRec[f].findIndex(it => it.name === rp.studentName);
+        if (rp.actionType === 'present') {
+          if (idx !== -1) dRec[f].splice(idx, 1);
+          dRec.correctedPresent.push({ session: rp.session, name: rp.studentName });
+        } else if (rp.actionType === 'to_P' || rp.actionType === 'add_P') {
+          const note = rp.actionType === 'to_P' ? 'Đã đính chính (K→P)' : 'Đã đính chính';
+          if (idx !== -1) { dRec[f][idx].type = 'P'; dRec[f][idx].note = note; }
+          else dRec[f].push({ name: rp.studentName, type: 'P', note });
+        } else if (rp.actionType === 'to_K' || rp.actionType === 'add_K') {
+          const note = rp.actionType === 'to_K' ? 'Đã đính chính (P→K)' : 'Đã đính chính';
+          if (idx !== -1) { dRec[f][idx].type = 'K'; dRec[f][idx].note = note; }
+          else dRec[f].push({ name: rp.studentName, type: 'K', note });
+        }
+      });
+
+      const todayKey = baseData.today.date;
+      const yestKey = baseData.yesterday.date;
+      const curMonth = baseData.curMonth;
+
+      const weekRecords = (baseData.weekRecords || []).map(w => {
+        const d = dayMap[w.date];
+        return d ? { ...w, morning: d.morning, afternoon: d.afternoon, correctedPresent: d.correctedPresent } : w;
+      });
+
+      const allSorted = Object.values(dayMap).sort((a, b) => {
+        const md = schoolMonthOrder(a.month) - schoolMonthOrder(b.month);
+        return md !== 0 ? md : (a.day - b.day);
+      });
+
+      const monthRecords = [];
+      let yearSummary = baseData.yearSummary;
+      if (baseData.daysRaw || leaves.length > 0 || reports.some(r => r.status === 'approved')) {
+        const ymMap = {}, ysMap = {};
+        let yTot = 0, yP = 0, yK = 0;
+        allSorted.forEach(rec => {
+          [{ label: 'Sáng', list: rec.morning }, { label: 'Chiều', list: rec.afternoon }].forEach(s => {
+            if (!s.list || s.list.length === 0) return;
+            if (rec.month === curMonth) monthRecords.push({ date: rec.date, session: s.label, items: s.list });
+            if (baseData.daysRaw) {
+              if (!ymMap[rec.month]) ymMap[rec.month] = { month: rec.month, label: 'Tháng ' + rec.month, P: 0, K: 0, total: 0 };
+              s.list.forEach(it => {
+                yTot++; if (it.type === 'K') yK++; else yP++;
+                ymMap[rec.month].total++; ymMap[rec.month][it.type]++;
+                if (!ysMap[it.name]) ysMap[it.name] = { name: it.name, P: 0, K: 0, total: 0 };
+                ysMap[it.name].total++; ysMap[it.name][it.type]++;
+              });
+            }
+          });
+        });
+        if (baseData.daysRaw) {
+          yearSummary = {
+            total: yTot, totalP: yP, totalK: yK,
+            monthly: Object.values(ymMap).sort((a, b) => schoolMonthOrder(a.month) - schoolMonthOrder(b.month)),
+            students: Object.values(ysMap).sort((a, b) => (b.total - a.total) || (b.K - a.K) || a.name.localeCompare(b.name, 'vi'))
+          };
+        }
+      }
+
+      return {
+        ...baseData,
+        today: dayMap[todayKey] || baseData.today,
+        yesterday: dayMap[yestKey] || baseData.yesterday,
+        weekRecords,
+        monthRecords: monthRecords.length > 0 || baseData.daysRaw ? monthRecords : (baseData.monthRecords || []),
+        yearSummary,
+        pendingReports
+      };
+    }
 
     function showToast(msg, isError) {
       const el = document.getElementById('toast');
@@ -687,19 +866,51 @@
       if (activeTab === 'summary') renderSummaryCharts();
     }
 
+    async function mirrorSheetToFirebaseInBackground() {
+      try {
+        const fresh = await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + Date.now());
+        if (fresh && fresh.today) {
+          fresh._mirroredAtTs = Date.now();
+          await fbPutJson('public', fresh);
+          const [leavesObj, reportsObj] = await Promise.all([
+            safeGetJson(FIREBASE_BASE_URL + '/leaves_public.json?_t=' + Date.now()).catch(() => ({})),
+            safeGetJson(FIREBASE_BASE_URL + '/reports_public.json?_t=' + Date.now()).catch(() => ({}))
+          ]);
+          const merged = reconcileSnapshot(fresh, leavesObj, reportsObj);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+          renderAll(merged);
+        }
+      } catch (e) {}
+    }
+
     async function fetchData() {
       if (isFetching) return;
       isFetching = true;
       setSyncState(true, 'Đang đồng bộ dữ liệu...');
 
       try {
-        let data = await safeGetJson(FIREBASE_PUBLIC_URL + '?_t=' + Date.now());
-        if (!data || !data.today) {
-          data = await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + Date.now());
+        const ts = Date.now();
+        let [baseData, leavesObj, reportsObj] = await Promise.all([
+          safeGetJson(FIREBASE_PUBLIC_URL + '?_t=' + ts).catch(() => null),
+          safeGetJson(FIREBASE_BASE_URL + '/leaves_public.json?_t=' + ts).catch(() => ({})),
+          safeGetJson(FIREBASE_BASE_URL + '/reports_public.json?_t=' + ts).catch(() => ({}))
+        ]);
+
+        if (!baseData || !baseData.today) {
+          baseData = await safeGetJson(APPS_SCRIPT_API_URL + '?api=1&_t=' + ts);
+          if (baseData && baseData.today) {
+            baseData._mirroredAtTs = Date.now();
+            fbPutJson('public', baseData).catch(() => {});
+          }
+        } else if (!baseData._mirroredAtTs || (Date.now() - baseData._mirroredAtTs > SHEET_MIRROR_TTL_MS)) {
+          // Tự động đồng bộ ngầm từ Google Sheet sang Firebase mà không làm chậm người dùng
+          setTimeout(mirrorSheetToFirebaseInBackground, 400);
         }
+
+        const merged = reconcileSnapshot(baseData, leavesObj, reportsObj);
         lastSyncTs = Date.now();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-        renderAll(data);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+        renderAll(merged);
         setSyncState(false, 'Điểm danh trực tuyến');
       } catch (err) {
         setSyncState(false, appData ? 'Đang hiển thị bản lưu gần nhất' : 'Lỗi kết nối mạng');
@@ -845,30 +1056,39 @@
 
       const btn = document.getElementById('lvSubmitBtn');
       btn.disabled = true;
-      btn.textContent = 'Đang gửi đơn & báo email GVCN...';
+      btn.textContent = 'Đang lưu đơn & đồng bộ lớp...';
       try {
-        const resp = await callApiPost({
-          action: 'submit_leave',
-          studentName,
-          dateKey,
-          weekday,
-          sessions,
-          reason,
-          parentName,
+        const id = 'LV_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const signResp = await callApiPost({ action: 'sign_leave_id', id });
+        if (!signResp.ok || !signResp.mediaKey) throw new Error(signResp.error || 'Không thể khởi tạo khóa bảo mật minh chứng');
+
+        // 1. Lưu riêng ảnh minh chứng + chữ ký vào kho khóa kín (không ai xem trộm được)
+        await fbPutJson('leave_media/' + signResp.mediaKey, {
           photoDataUrl: compressedPhotoDataUrl,
           signatureDataUrl: sigCanvas.toDataURL('image/png')
         });
-        if (!resp.ok) throw new Error(resp.error || 'Gửi đơn thất bại');
-        if (resp.data) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(resp.data)); } catch (e) {}
-          renderAll(resp.data);
-        }
+
+        // 2. Lưu thông tin đơn xin phép (tự động thông qua P và liên thông ngay với bảng điểm danh)
+        await fbPutJson('leaves_public/' + id, {
+          id,
+          createdAt: nowVnString(),
+          dateKey,
+          weekday,
+          sessions,
+          studentName,
+          className: '8A5',
+          reason,
+          parentName: parentName || 'Phụ huynh học sinh',
+          status: 'approved'
+        });
+
         document.getElementById('leaveForm').reset();
         compressedPhotoDataUrl = '';
         document.getElementById('lvPhotoPreviewWrap').classList.add('hidden');
         clearSignature();
         closeModal('leaveModal');
-        showToast('Đã gửi đơn thành công! Hệ thống đã ghi nhận Nghỉ có phép (P).');
+        await fetchData();
+        showToast('Đã gửi đơn thành công! Hệ thống đã cập nhật Nghỉ có phép (P).');
       } catch (err) {
         showToast(err.message || 'Lỗi gửi đơn', true);
       } finally {
@@ -886,29 +1106,59 @@
 
     document.getElementById('reportForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const dateKey = document.getElementById('rpDate').value.trim();
+      const session = document.getElementById('rpSession').value;
+      const studentName = document.getElementById('rpStudent').value;
+      const actionType = document.getElementById('rpAction').value;
+      const reason = document.getElementById('rpReason').value.trim();
+      const reporterName = document.getElementById('rpReporter').value.trim() || 'Phụ huynh / Học sinh';
+
+      if (!studentName) return showToast('Vui lòng chọn học sinh!', true);
+      if (!/^\d{2}\/\d{2}$/.test(dateKey)) return showToast('Vui lòng nhập ngày đúng dạng dd/MM (ví dụ 09/12)!', true);
+      if (isPendingReport(dateKey, session, studentName)) {
+        return showToast(`Đã có phiếu báo sai sót cho em ${studentName} (${session} ${dateKey}) đang chờ GVCN duyệt!`, true);
+      }
+
       const btn = document.getElementById('rpSubmitBtn');
       btn.disabled = true;
-      btn.textContent = 'Đang kiểm tra & gửi báo cáo...';
+      btn.textContent = 'Đang kiểm tra chống spam & gửi...';
       try {
+        const ymd = todayYmdString();
+        const devKey = 'dev_' + getDeviceId().replace(/[^a-zA-Z0-9_-]/g, '_');
         const ipHash = await getIpHash();
-        const resp = await callApiPost({
-          action: 'submit_report',
-          dateKey: document.getElementById('rpDate').value.trim(),
-          session: document.getElementById('rpSession').value,
-          studentName: document.getElementById('rpStudent').value,
-          actionType: document.getElementById('rpAction').value,
-          reason: document.getElementById('rpReason').value.trim(),
-          reporterName: document.getElementById('rpReporter').value.trim(),
-          deviceId: getDeviceId(),
-          ipHash: ipHash
-        });
-        if (!resp.ok) throw new Error(resp.error || 'Không thể gửi báo cáo');
-        if (resp.data) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(resp.data)); } catch (e) {}
-          renderAll(resp.data);
+
+        // Kiểm tra trước để báo lỗi thân thiện
+        const devUsed = await safeGetJson(`${FIREBASE_BASE_URL}/rate_limits/${ymd}/${devKey}.json`).catch(() => null);
+        if (devUsed) throw new Error('Thiết bị này hôm nay đã gửi 1 báo cáo sai sót (giới hạn 1 lần/ngày).');
+        if (ipHash) {
+          const ipUsed = await safeGetJson(`${FIREBASE_BASE_URL}/rate_limits/${ymd}/ip_${ipHash}.json`).catch(() => null);
+          if (ipUsed) throw new Error('Mạng/IP này hôm nay đã gửi 1 báo cáo sai sót (giới hạn 1 lần/ngày).');
         }
+
+        // Khóa hạn mức 1 lần/ngày trên Firebase Rules (!data.exists())
+        try {
+          await fbPutJson(`rate_limits/${ymd}/${devKey}`, nowVnString());
+          if (ipHash) await fbPutJson(`rate_limits/${ymd}/ip_${ipHash}`, nowVnString());
+        } catch (rlErr) {
+          throw new Error('Bạn đã sử dụng hết lượt gửi báo cáo sai sót trong ngày hôm nay (1 lần/ngày).');
+        }
+
+        const id = 'RP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        await fbPutJson('reports_public/' + id, {
+          id,
+          createdAt: nowVnString(),
+          dateKey,
+          session,
+          studentName,
+          actionType,
+          reason,
+          reporterName,
+          status: 'pending'
+        });
+
         document.getElementById('reportForm').reset();
         closeModal('reportModal');
+        await fetchData();
         showToast('Đã gửi báo cáo sai sót! Đang chờ GVCN kiểm tra.');
       } catch (err) {
         showToast(err.message || 'Lỗi gửi báo cáo', true);
@@ -928,9 +1178,12 @@
       add_K: 'Bổ sung vắng Không phép (K)'
     };
 
+    let cachedAdminReports = {};
+    let cachedAdminLeaves = {};
+
     document.getElementById('openAdminBtn').addEventListener('click', () => {
       openModal('adminModal');
-      if (adminPin) loadAdminDashboard();
+      if (adminPin && adminVaultToken) loadAdminDashboard();
       else renderAdminLogin();
     });
 
@@ -948,20 +1201,37 @@
     function submitAdminPin(e) {
       e.preventDefault();
       adminPin = document.getElementById('adminPinInput').value.trim();
+      adminVaultToken = '';
       loadAdminDashboard();
     }
 
     async function loadAdminDashboard() {
-      document.getElementById('adminBody').innerHTML = '<div class="py-10 text-center text-base text-slate-500">Đang tải bảng điều khiển GVCN...</div>';
+      document.getElementById('adminBody').innerHTML = '<div class="py-10 text-center text-base text-slate-500">Đang xác thực &amp; tải bảng điều khiển GVCN...</div>';
       try {
-        const resp = await callApiPost({ action: 'admin_dashboard', pin: adminPin });
-        if (!resp.ok) {
-          adminPin = '';
-          sessionStorage.removeItem('8A5_ADMIN_PIN');
-          return renderAdminLogin(resp.error || 'Sai mã PIN');
+        if (!adminVaultToken) {
+          const auth = await callApiPost({ action: 'verify_pin', pin: adminPin });
+          if (!auth.ok || !auth.vaultToken) {
+            adminPin = '';
+            sessionStorage.removeItem('8A5_ADMIN_PIN');
+            sessionStorage.removeItem('8A5_VAULT_TOKEN');
+            return renderAdminLogin(auth.error || 'Sai mã PIN');
+          }
+          adminVaultToken = auth.vaultToken;
+          sessionStorage.setItem('8A5_ADMIN_PIN', adminPin);
+          sessionStorage.setItem('8A5_VAULT_TOKEN', adminVaultToken);
         }
-        sessionStorage.setItem('8A5_ADMIN_PIN', adminPin);
-        renderAdminDashboard(resp.reports || [], resp.leaves || []);
+
+        const ts = Date.now();
+        const [repObj, lvObj] = await Promise.all([
+          safeGetJson(FIREBASE_BASE_URL + '/reports_public.json?_t=' + ts).catch(() => ({})),
+          safeGetJson(FIREBASE_BASE_URL + '/leaves_public.json?_t=' + ts).catch(() => ({}))
+        ]);
+        cachedAdminReports = repObj || {};
+        cachedAdminLeaves = lvObj || {};
+
+        const reports = Object.values(cachedAdminReports).filter(Boolean).reverse();
+        const leaves = Object.values(cachedAdminLeaves).filter(Boolean).reverse();
+        renderAdminDashboard(reports, leaves);
       } catch (err) {
         renderAdminLogin('Lỗi kết nối: ' + err.message);
       }
@@ -1032,23 +1302,40 @@
     }
 
     async function adminDecideReport(id, decision) {
+      const rp = cachedAdminReports[id];
+      if (!rp) return;
       showToast('Đang cập nhật quyết định...');
-      const resp = await callApiPost({ action: 'admin_decide_report', pin: adminPin, id, decision });
-      if (resp.ok) {
-        if (resp.data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(resp.data)); renderAll(resp.data); }
+      try {
+        await fbPutJson('reports_public/' + id, {
+          ...rp,
+          status: decision,
+          decidedAt: nowVnString(),
+          _vault: adminVaultToken
+        });
+        await fetchData();
         showToast(decision === 'approved' ? 'Đã duyệt & cập nhật điểm danh!' : 'Đã từ chối phiếu.');
         loadAdminDashboard();
-      } else showToast(resp.error || 'Lỗi', true);
+      } catch (err) {
+        showToast(err.message || 'Lỗi cập nhật', true);
+      }
     }
 
     async function adminToggleLeave(id, status) {
+      const lv = cachedAdminLeaves[id];
+      if (!lv) return;
       showToast('Đang cập nhật trạng thái đơn...');
-      const resp = await callApiPost({ action: 'admin_revoke_leave', pin: adminPin, id, status });
-      if (resp.ok) {
-        if (resp.data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(resp.data)); renderAll(resp.data); }
+      try {
+        await fbPutJson('leaves_public/' + id, {
+          ...lv,
+          status: status,
+          _vault: adminVaultToken
+        });
+        await fetchData();
         showToast('Đã cập nhật đơn xin phép!');
         loadAdminDashboard();
-      } else showToast(resp.error || 'Lỗi', true);
+      } catch (err) {
+        showToast(err.message || 'Lỗi cập nhật', true);
+      }
     }
 
     async function viewLeaveMedia(id) {
@@ -1059,26 +1346,37 @@
       }
       box.classList.remove('hidden');
       box.innerHTML = '<div class="text-[15px] text-slate-500">Đang tải ảnh minh chứng &amp; chữ ký...</div>';
-      const resp = await callApiPost({ action: 'admin_get_media', pin: adminPin, id });
-      if (resp.ok && resp.media) {
-        box.dataset.loaded = '1';
-        box.innerHTML = `
-          <div><div class="text-[14px] font-bold text-slate-700 mb-1">Ảnh minh chứng:</div><img src="${resp.media.photoDataUrl}" class="w-full rounded-xl border border-slate-200" /></div>
-          <div><div class="text-[14px] font-bold text-slate-700 mb-1">Chữ ký phụ huynh:</div><img src="${resp.media.signatureDataUrl}" class="h-28 bg-white rounded-xl border border-slate-200 p-1" /></div>`;
-      } else {
-        box.innerHTML = '<div class="text-[15px] text-rose-600">Không tìm thấy ảnh minh chứng.</div>';
+      try {
+        const keyResp = await callApiPost({ action: 'admin_media_key', pin: adminPin, id });
+        if (!keyResp.ok || !keyResp.mediaKey) throw new Error(keyResp.error || 'Không lấy được khóa ảnh');
+        const media = await safeGetJson(`${FIREBASE_BASE_URL}/leave_media/${keyResp.mediaKey}.json`);
+        if (media && media.photoDataUrl) {
+          box.dataset.loaded = '1';
+          box.innerHTML = `
+            <div><div class="text-[14px] font-bold text-slate-700 mb-1">Ảnh minh chứng:</div><img src="${media.photoDataUrl}" class="w-full rounded-xl border border-slate-200" /></div>
+            <div><div class="text-[14px] font-bold text-slate-700 mb-1">Chữ ký phụ huynh:</div><img src="${media.signatureDataUrl}" class="h-28 bg-white rounded-xl border border-slate-200 p-1" /></div>`;
+        } else {
+          box.innerHTML = '<div class="text-[15px] text-rose-600">Không tìm thấy ảnh minh chứng.</div>';
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="text-[15px] text-rose-600">${escapeHtml(err.message)}</div>`;
       }
     }
 
     async function adminTriggerSync(full) {
-      showToast(full ? 'Đang đồng bộ toàn bộ từ đầu năm...' : 'Đang đồng bộ từ Google Sheet...');
-      const resp = await callApiPost({ action: 'admin_sync', pin: adminPin, full });
-      if (resp.ok && resp.data) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(resp.data));
-        renderAll(resp.data);
-        showToast('Đồng bộ Google Sheet → Firebase hoàn tất!');
-      } else {
-        showToast(resp.error || 'Lỗi đồng bộ', true);
+      showToast('Đang đồng bộ trực tiếp từ Google Sheets sang Firebase...');
+      try {
+        const resp = await callApiPost({ action: 'admin_sync', pin: adminPin, full });
+        if (resp.ok && resp.data) {
+          resp.data._mirroredAtTs = Date.now();
+          await fbPutJson('public', resp.data);
+          await fetchData();
+          showToast('Đồng bộ Google Sheet → Firebase hoàn tất!');
+        } else {
+          showToast(resp.error || 'Lỗi đồng bộ', true);
+        }
+      } catch (err) {
+        showToast(err.message || 'Lỗi đồng bộ', true);
       }
     }
 
