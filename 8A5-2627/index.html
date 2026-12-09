@@ -638,7 +638,8 @@
     function renderAll(data) {
       if (!data || !data.today) return;
       appData = data;
-      document.getElementById('updatedAtLabel').textContent = 'Cập nhật: ' + (data.updatedAt || '');
+      const shortTime = String(data.updatedAt || '').replace(' - ', ' · ');
+      document.getElementById('updatedAtLabel').textContent = '🕒 ' + shortTime;
 
       const pendingCount = (data.pendingReports || []).length;
       document.getElementById('adminDot').classList.toggle('hidden', pendingCount === 0);
