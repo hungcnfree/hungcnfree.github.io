@@ -345,59 +345,53 @@
     transform:rotate(180deg);
   }
 
-  /* Bảng chọn lớp chia 4 khối */
+  /* Danh sách lớp xổ dọc 1 cột đơn giản như dropdown ban đầu */
   .class-panel{
     display:none;
-    margin-top:11px;
-    padding:12px;
-    border-radius:16px;
-    background:#FFFEFB;
-    border:1.5px solid #F6D5E3;
-    box-shadow:0 10px 26px rgba(41,43,80,.08);
+    position:absolute;
+    top:calc(100% + 6px);
+    left:0;
+    right:0;
+    max-height:264px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:5px;
+    border-radius:14px;
+    background:#FFFFFF;
+    border:1.5px solid #F6C6DA;
+    box-shadow:0 12px 28px rgba(41,43,80,.15);
+    z-index:45;
   }
   .class-panel.open{display:block}
-  .grade-group{margin-bottom:11px}
-  .grade-group:last-child{margin-bottom:0}
-  .grade-head{
+  .cls-list-item{
+    width:100%;
+    height:42px;
+    padding:0 10px;
+    border:none;
+    border-radius:10px;
+    background:transparent;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:16.5px;
+    font-weight:700;
+    cursor:pointer;
     display:flex;
     align-items:center;
-    gap:7px;
-    margin-bottom:6px;
-    font-size:13px;
-    font-weight:800;
-    color:var(--ink);
+    gap:10px;
+    text-align:left;
   }
-  .grade-mini-icon{
-    width:24px;height:24px;
-    border-radius:7px;
+  .cls-list-item:hover,.cls-list-item:active{background:#FAF6F8}
+  .cls-list-item.active{background:var(--pink-soft);color:var(--pink-deep);font-weight:800}
+  .cls-item-icon{
+    width:26px;height:26px;
+    border-radius:8px;
     display:inline-flex;
     align-items:center;
     justify-content:center;
+    flex-shrink:0;
     border:1px solid transparent;
   }
-  .grade-mini-icon svg{width:15px;height:15px;display:block}
-  .grade-chips{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:6px;
-  }
-  .cls-chip{
-    height:38px;
-    border-radius:10px;
-    border:1.5px solid #ECE8DF;
-    background:#FFFFFF;
-    color:var(--ink);
-    font-family:inherit;
-    font-size:15px;
-    font-weight:700;
-    cursor:pointer;
-    transition:all .12s;
-  }
-  .cls-chip:active{transform:scale(.95)}
-  .cls-chip.act-6{background:var(--leaf-soft);border-color:var(--leaf);color:var(--leaf-deep);font-weight:800}
-  .cls-chip.act-7{background:var(--mint-soft);border-color:var(--mint);color:var(--mint-deep);font-weight:800}
-  .cls-chip.act-8{background:var(--peach-soft);border-color:var(--peach);color:var(--peach-deep);font-weight:800}
-  .cls-chip.act-9{background:var(--lav-soft);border-color:var(--lav);color:var(--lav-deep);font-weight:800}
+  .cls-item-icon svg{width:16px;height:16px;display:block}
 
   .voice-btn{
     height:52px;
@@ -806,16 +800,15 @@
           <span class="cp-left">
             <span id="cpGradeIcon" class="grade-icon-box g-8"></span>
             <span id="cpClassName" class="cp-name">Lớp 8A5</span>
-            <span id="cpClassMeta" class="cp-meta">44 HS</span>
           </span>
           <svg class="cp-caret" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg>
         </button>
+        <div id="classPanel" class="class-panel" role="listbox" aria-label="Danh sách lớp"></div>
       </div>
       <button type="button" id="voiceBtn" class="voice-btn" title="Bấm để nói điểm danh">
         <span>🎙️</span> <span id="voiceBtnText">Nói</span>
       </button>
     </div>
-    <div id="classPanel" class="class-panel" role="listbox" aria-label="Danh sách lớp theo 4 khối"></div>
     <div id="voiceLive" class="voice-live"></div>
     <div class="voice-hint">
       Bấm <b>Nói</b> rồi đọc tự nhiên: <i>"8A5, Châu có phép, An không phép"</i> hoặc <i>"Đi đủ"</i>.
@@ -955,7 +948,6 @@
   var elClassPickerBtn = $('classPickerBtn');
   var elCpGradeIcon = $('cpGradeIcon');
   var elCpClassName = $('cpClassName');
-  var elCpClassMeta = $('cpClassMeta');
   var elClassPanel = $('classPanel');
 
   /* Phosphor Icons v2.1.1 (MIT License - https://phosphoricons.com) */
@@ -1139,40 +1131,24 @@
     elCpGradeIcon.className = 'grade-icon-box ' + info.boxCls;
     elCpGradeIcon.innerHTML = info.svg;
     elCpClassName.textContent = 'Lớp ' + cls;
-    var total = CLASS_TOTALS[cls];
-    elCpClassMeta.textContent = total ? (total + ' HS') : ('Khối ' + g);
     if (elClassSelect.value !== cls) elClassSelect.value = cls;
     renderClassPanel();
   }
 
   function renderClassPanel(){
-    var groups = { '6': [], '7': [], '8': [], '9': [] };
-    for (var i = 0; i < currentClassList.length; i++) {
-      var c = currentClassList[i];
-      var gk = getGradeKey(c);
-      groups[gk].push(c);
-    }
-    var grades = ['6', '7', '8', '9'];
     var html = '';
-    for (var j = 0; j < grades.length; j++) {
-      var g = grades[j];
-      if (!groups[g].length) continue;
+    for (var i = 0; i < currentClassList.length; i++) {
+      var cls = currentClassList[i];
+      var g = getGradeKey(cls);
       var info = GRADE_INFO[g];
-      html += '<div class="grade-group">' +
-        '<div class="grade-head">' +
-          '<span class="grade-mini-icon ' + info.boxCls + '">' + info.svg + '</span>' +
-          '<span>' + info.title + '</span>' +
-        '</div>' +
-        '<div class="grade-chips">';
-      for (var k = 0; k < groups[g].length; k++) {
-        var cls = groups[g][k];
-        var act = (cls === state.className) ? (' ' + info.actCls) : '';
-        html += '<button type="button" class="cls-chip' + act + '" data-cls="' + cls + '">' + cls + '</button>';
-      }
-      html += '</div></div>';
+      var isAct = (cls === state.className);
+      html += '<button type="button" role="option" aria-selected="' + (isAct ? 'true' : 'false') + '" class="cls-list-item' + (isAct ? ' active' : '') + '" data-cls="' + cls + '">' +
+        '<span class="cls-item-icon ' + info.boxCls + '">' + info.svg + '</span>' +
+        '<span>Lớp ' + cls + '</span>' +
+      '</button>';
     }
     elClassPanel.innerHTML = html;
-    var btns = elClassPanel.querySelectorAll('.cls-chip');
+    var btns = elClassPanel.querySelectorAll('.cls-list-item');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function(){
         selectClass(this.getAttribute('data-cls'), true);
@@ -1191,11 +1167,16 @@
 
   function toggleClassPanel(){
     var isOpen = elClassPanel.classList.contains('open');
-    if (isOpen) closeClassPanel();
-    else {
+    if (isOpen) {
+      closeClassPanel();
+    } else {
       elClassPanel.classList.add('open');
       elClassPickerBtn.classList.add('open');
       elClassPickerBtn.setAttribute('aria-expanded', 'true');
+      var actEl = elClassPanel.querySelector('.cls-list-item.active');
+      if (actEl) {
+        elClassPanel.scrollTop = Math.max(0, actEl.offsetTop - 84);
+      }
     }
   }
 
