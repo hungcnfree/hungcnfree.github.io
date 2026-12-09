@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phiếu học tập tương tác 16:9 – Truyền và biến đổi chuyển động – Công nghệ 8</title>
+<style>
+:root{
+  --blue:#2457a7;--blue-d:#173d79;--blue-l:#eaf2ff;--ink:#1d2b3f;--muted:#5d6f86;
+  --line:#d7e0ec;--green:#0f7a48;--green-l:#e6f6ee;--red:#b23b3b;--red-l:#fdecec;
+  --amber:#b7791f;--amber-l:#fff6e0;--paper:#f4f7fb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:radial-gradient(1200px 700px at 50% -10%,#e8f0fb,#eef3f9 45%,#e7edf5);
+  color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;
+}
+/* ---------- khung trình chiếu 16:9 ---------- */
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#deck{
+  width:1280px;height:720px;flex:none;background:#fff;border-radius:22px;overflow:hidden;
+  box-shadow:0 24px 70px #13305a26,0 2px 0 #fff inset;position:relative;
+  transform:scale(var(--k,1));transform-origin:center center;
+}
+.slide{position:absolute;inset:0;display:none;grid-template-rows:auto 1fr;padding:24px 32px 16px}
+.slide.active{display:grid;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ---------- thanh trên ---------- */
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.chip{font-size:13px;font-weight:800;letter-spacing:.6px;color:var(--blue);background:var(--blue-l);
+  padding:5px 11px;border-radius:999px;white-space:nowrap}
+.progress{flex:1;height:7px;background:#e8eef7;border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4a86e8,#2457a7);
+  border-radius:999px;transition:width .3s}
+.scorechip{font-size:13px;font-weight:800;color:#3c4d63;background:#eef3f9;padding:5px 11px;border-radius:999px;white-space:nowrap}
+/* ---------- thân slide ---------- */
+.body{display:grid;gap:18px;min-height:0;overflow:hidden}
+.cols{grid-template-columns:1.15fr .85fr;align-items:stretch}
+.cols>div:first-child{align-self:center}
+.one{grid-template-columns:1fr}
+h1{margin:0;font-size:52px;line-height:1.1;color:var(--blue-d);letter-spacing:-.5px}
+h2{margin:0 0 4px;font-size:34px;line-height:1.15;color:var(--blue-d)}
+.lead{font-size:19px;color:var(--muted);margin:8px 0 0}
+.q{font-size:26px;font-weight:700;line-height:1.35;margin:0 0 14px}
+.q .num{color:var(--blue);margin-right:8px}
+/* đáp án */
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);
+  border-radius:13px;background:#fbfdff;cursor:pointer;font-size:21px;line-height:1.3;transition:.15s}
+.opt:hover{border-color:#a9c3ed;background:#f4f9ff}
+.opt input{display:none}
+.opt .key{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:9px;
+  background:#eaf1fb;color:var(--blue);font-weight:800;font-size:16px}
+.opt.sel{border-color:var(--blue);background:var(--blue-l);box-shadow:0 0 0 3px #2457a71f}
+/* trạng thái đã chọn cho nút Đúng/Sai (radio ẩn) */
+.opt:has(input:checked){border-color:var(--blue);background:var(--blue-l);box-shadow:0 0 0 3px #2457a71f;font-weight:700}
+.opt:has(input:checked)::after{content:"✓";color:var(--blue);font-weight:900;margin-left:auto}
+.opt.right{border-color:var(--green);background:var(--green-l)}
+.opt.right .key{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-l)}
+.opt.wrong .key{background:var(--red);color:#fff}
+/* ảnh minh hoạ */
+.figure{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;height:100%}
+.frame{border-radius:18px;overflow:hidden;background:linear-gradient(150deg,#eef4ff,#e3ecf9);
+  border:1px solid #dbe4f1;display:grid;place-items:center;position:relative;min-height:0;height:100%}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.frame .fallback{display:grid;place-items:center;gap:6px;text-align:center;padding:10px}
+.frame .fallback .ico{font-size:74px;line-height:1}
+.frame .fallback .cap{font-size:13px;color:#5b6d86;max-width:90%}
+.caption{font-size:13px;color:var(--muted);text-align:center}
+.caption b{color:#42536b}
+/* khối phụ */
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.card.soft{background:#f8fbff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:20px;margin:10px 0}
+select,input[type=text]{font:inherit;font-size:19px;border:2px solid #b9c7d8;border-radius:10px;
+  padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2457a71a}
+table{width:100%;border-collapse:collapse;font-size:19px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left}
+th{background:#eef4ff;color:#214b89;font-size:17px}
+.hint{font-size:14px;color:var(--muted)}
+/* ghép nhóm */
+.bank{display:flex;flex-wrap:wrap;gap:9px;padding:11px;background:#f6f9fd;border:2px dashed #a9bdd6;
+  border-radius:13px;min-height:58px}
+.tag{padding:12px 16px;border-radius:11px;background:var(--blue-l);border:2px solid #a9c3ed;color:#1d4685;
+  font-weight:700;font-size:21px;cursor:grab;user-select:none;transition:.15s}
+.tag.sel{outline:3px solid #f0b429;outline-offset:2px}
+.tag.ok{background:var(--green-l);border-color:#8fd0ae;color:#12653d}
+.tag.no{background:var(--red-l);border-color:#e3a9a9;color:#8f3232}
+.zone{min-height:120px;border:2px dashed #aebed1;border-radius:13px;padding:11px;background:#fbfdff;
+  display:flex;flex-wrap:wrap;gap:9px;align-content:flex-start}
+.zone.over{background:var(--blue-l);border-color:var(--blue)}
+.zone h4{margin:0 0 6px;font-size:16px;color:#42536b}
+/* kết quả */
+.overlay{position:fixed;inset:0;background:#0f1f3666;backdrop-filter:blur(3px);display:none;
+  place-items:center;padding:20px;z-index:50}
+.overlay.show{display:grid}
+.sheet{background:#fff;border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto;
+  padding:26px 28px;box-shadow:0 30px 80px #0b1c3355}
+.bigscore{font-size:64px;font-weight:900;color:var(--blue-d);line-height:1}
+.band{display:inline-block;font-size:15px;font-weight:800;padding:6px 13px;border-radius:999px;margin-top:8px}
+.band.a{background:var(--green-l);color:var(--green)}
+.band.b{background:#e8f1ff;color:var(--blue)}
+.band.c{background:var(--amber-l);color:var(--amber)}
+.band.d{background:var(--red-l);color:var(--red)}
+.brk{width:100%;font-size:15px;border-collapse:collapse;margin:14px 0}
+.brk td,.brk th{border:0;border-bottom:1px solid #edf1f7;padding:7px 4px}
+.brk td:last-child,.brk th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#eef3f9;border-radius:99px;overflow:hidden;min-width:90px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#63a1f0,#2457a7)}
+/* điều hướng */
+.nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+  background:#ffffffd9;border:1px solid #dbe4f1;border-radius:999px;padding:7px 9px;
+  box-shadow:0 10px 30px #13305a1f;z-index:40}
+.nav button{border:0;background:#eef3f9;color:#31445e;width:42px;height:42px;border-radius:999px;
+  font-size:19px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.nav button:hover{background:#e2ebf7}
+.nav .pos{font-size:13px;font-weight:800;color:#54677f;min-width:64px;text-align:center}
+.tools{position:fixed;top:12px;right:14px;display:flex;gap:8px;z-index:41}
+.tools button{border:1px solid #dbe4f1;background:#fff;border-radius:10px;padding:7px 11px;
+  font-size:13px;font-weight:700;color:#3d5270;cursor:pointer}
+.tools button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* bảng đáp án giáo viên */
+.ans{display:none;margin-top:10px;font-size:15px;color:var(--green);font-weight:700}
+body.teacher .ans{display:block}
+body.teacher .opt.right{outline:2px dashed var(--green)}
+/* phiếu chấm bài: thu gọn để vừa một slide 16:9 */
+#slipCard{padding:12px 14px!important;overflow:hidden}
+#slipCard table{font-size:11.5px}
+#slipCard th,#slipCard td{padding:2px 6px}
+#slipCard #slipScore{font-size:38px!important}
+#slipCard .band{font-size:11.5px;padding:4px 9px}
+#slipCard #slipAdvice{font-size:11.5px;padding:6px 8px;margin-top:6px}
+/* ---------- điện thoại: chuyển sang dọc ---------- */
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+  body{overflow-y:auto;overflow-x:hidden;width:100%}
+  html,body{height:auto;max-width:100%;overflow-x:hidden}
+  .slide,.body,.opts,.card,.figure,.topbar{max-width:100%;min-width:0}
+  .opt span{min-width:0;overflow-wrap:break-word}
+  .q,h1,h2{overflow-wrap:break-word}
+  .tools{position:static;justify-content:flex-end;padding:8px 12px 0;gap:6px}
+  .tools button{font-size:12px;padding:6px 10px}
+  #viewport{position:static;display:block;padding:8px 10px 96px}
+  #deck{width:100%;max-width:100%;height:auto;min-height:calc(100dvh - 130px);border-radius:16px;
+    transform:none!important;overflow:hidden}
+  .slide{padding:14px 14px 10px;position:static}
+  .slide.active{display:block}
+  .body{display:block;overflow:visible}
+  .figure{margin-top:12px}
+  .frame{height:200px;min-height:200px}
+  .row{flex-direction:column;align-items:stretch;gap:8px;font-size:17px}
+  .row input,.row select,.row textarea{width:100%!important;min-width:0}
+  h1{font-size:29px}
+  h2{font-size:22px}
+  .lead{font-size:16px}
+  .q{font-size:18px}
+  .opt{font-size:16px;padding:10px 11px;gap:9px}
+  .opt .key{width:27px;height:27px;font-size:14px}
+  table{font-size:14px}
+  th{font-size:12px}
+  th,td{padding:6px}
+  select,input[type=text]{font-size:16px;width:100%;max-width:100%}
+  .nav{bottom:10px}
+  .bigscore{font-size:48px}
+  .sheet{padding:20px 16px}
+}
+/* ---------- chế độ dọc do JS bật (không phụ thuộc media query của trình duyệt) ---------- */
+html.mobile body{overflow-y:auto;overflow-x:hidden}
+html.mobile #viewport{position:static;display:block;padding:8px 10px 96px}
+html.mobile #deck{width:100%!important;max-width:100%;height:auto;min-height:calc(100dvh - 130px);
+  border-radius:16px;transform:none!important;overflow:hidden}
+html.mobile .slide{position:static;padding:14px 14px 10px;height:auto}
+html.mobile .slide.active{display:block}
+html.mobile .body{display:block;overflow:visible}
+html.mobile .cols{grid-template-columns:1fr}
+html.mobile .figure{margin-top:12px;height:auto}
+html.mobile .frame{height:200px;min-height:200px}
+html.mobile .tools{position:static;justify-content:flex-end;padding:8px 12px 0;gap:6px}
+html.mobile .row{flex-direction:column;align-items:stretch;gap:8px}
+html.mobile .row input,html.mobile .row select{width:100%!important;min-width:0}
+html.mobile h1{font-size:29px}
+html.mobile h2{font-size:22px}
+html.mobile .q{font-size:18px}
+html.mobile .opt{font-size:16px;padding:10px 11px}
+html.mobile table{font-size:14px}
+html.mobile select,html.mobile input[type=text]{font-size:16px;width:100%;max-width:100%}
+@media print{
+  body{overflow:visible;background:#fff}
+  #deck{transform:none!important;width:100%;height:auto;box-shadow:none;border-radius:0}
+  .slide{display:block!important;position:static;break-after:page;page-break-after:always}
+  .nav,.tools{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="tools">
+  <button id="btnTeacher" title="Hiện đáp án cho giáo viên">Đáp án GV</button>
+  <button id="btnFs" title="Toàn màn hình">Toàn màn hình</button>
+  <button id="btnReset" title="Làm lại từ đầu">Làm lại</button>
+</div>
+
+<div id="viewport"><div id="deck">
+
+<!-- ============ SLIDE 0 — BÌA ============ -->
+<section class="slide active" data-sec="Bìa">
+  <div class="topbar"><span class="chip">CÔNG NGHỆ 8 · BÀI 7</span><div class="progress"><i></i></div><span class="scorechip">10 điểm</span></div>
+  <div class="body cols" style="align-items:center">
+    <div>
+      <h1>TRUYỀN VÀ BIẾN ĐỔI<br>CHUYỂN ĐỘNG</h1>
+      <p class="lead">Phiếu học tập tương tác · 18 slide · 10 đầu điểm · chấm tự động thang điểm 10</p>
+      <div class="row" style="margin-top:22px">
+        <input id="student" type="text" placeholder="Họ và tên" style="flex:2;min-width:200px">
+        <input id="class" type="text" placeholder="Lớp 8..." style="flex:1;min-width:110px">
+        <input id="group" type="text" placeholder="Nhóm" style="flex:1;min-width:100px">
+      </div>
+      <p class="hint" style="margin-top:14px">Dùng phím ← → hoặc vuốt để chuyển slide. Trên TV: bấm <b>Toàn màn hình</b>.</p>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="xedap"><div class="fallback"><span class="ico">🚲</span><span class="cap">Ảnh minh hoạ: phương tiện quen thuộc</span></div></div>
+      <div class="caption"><b>Khởi động:</b> chuyển động được truyền từ đâu tới đâu?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 1 — MỤC TIÊU ============ -->
+<section class="slide" data-sec="Mục tiêu">
+  <div class="topbar"><span class="chip">MỤC TIÊU &amp; CÁCH LÀM</span><div class="progress"><i></i></div><span class="scorechip">10 điểm</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Em sẽ làm gì trong phiếu này?</h2>
+    <div class="card soft" style="margin-top:14px">
+      <div class="row" style="margin:6px 0"><b>1.</b> Phân biệt <b>truyền chuyển động</b> và <b>biến đổi chuyển động</b>.</div>
+      <div class="row" style="margin:6px 0"><b>2.</b> Nhận biết cấu tạo, nguyên lí của bộ truyền đai, xích, bánh răng.</div>
+      <div class="row" style="margin:6px 0"><b>3.</b> Xác định chiều quay và chuyển động đầu ra của cơ cấu.</div>
+      <div class="row" style="margin:6px 0"><b>4.</b> Tính <b>tỉ số truyền</b> ở mức cơ bản và vận dụng vào thực tế.</div>
+    </div>
+    <div class="card" style="margin-top:14px;background:#fffdf5;border-color:#f0dfae">
+      <b>Cách tính điểm (thang 10):</b>
+      <div class="hint" style="font-size:16px;margin-top:6px">
+        Trắc nghiệm 2 câu · 1,0 đ &nbsp;|&nbsp; Ghép nhóm 1,0 đ &nbsp;|&nbsp; Điền bảng 1,0 đ &nbsp;|&nbsp;
+        Nhận biết bộ phận 6 ý · 1,5 đ &nbsp;|&nbsp; Đúng–Sai 5 ý · 1,5 đ &nbsp;|&nbsp; Tính toán 4 ý · 2,0 đ
+        &nbsp;|&nbsp; Điền từ 0,5 đ &nbsp;|&nbsp; Vận dụng 3 ý · 1,5 đ
+      </div>
+      <div class="hint" style="margin-top:8px">Câu tự luận cuối phiếu do giáo viên nhận xét, không tính vào 10 điểm tự động.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 — CÂU 1 ============ -->
+<section class="slide" data-sec="Khởi động">
+  <div class="topbar"><span class="chip">PHẦN 1 · KHỞI ĐỘNG</span><div class="progress"><i></i></div><span class="scorechip">Câu 1 / 0,75 đ</span></div>
+  <div class="body cols">
+    <div>
+      <p class="q"><span class="num">Câu 1.</span> Trong xe đạp, bộ phận nào truyền chuyển động từ bàn đạp đến bánh sau?</p>
+      <div class="opts" data-q="q1">
+        <label class="opt" data-v="a"><span class="key">A</span><span>Bộ truyền xích</span></label>
+        <label class="opt" data-v="b"><span class="key">B</span><span>Bộ truyền đai</span></label>
+        <label class="opt" data-v="c"><span class="key">C</span><span>Cơ cấu tay quay – con trượt</span></label>
+        <label class="opt" data-v="d"><span class="key">D</span><span>Cơ cấu tay quay – thanh lắc</span></label>
+      </div>
+      <div class="ans">Đáp án: A — bộ truyền xích (đĩa xích – dây xích – líp).</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="nguoidapxe"><div class="fallback"><span class="ico">🚴</span><span class="cap">Người đạp xe</span></div></div>
+      <div class="caption">Ảnh chỉ gợi bối cảnh, <b>không</b> chỉ ra bộ phận nào truyền động.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 — CÂU 2 ============ -->
+<section class="slide" data-sec="Khởi động">
+  <div class="topbar"><span class="chip">PHẦN 1 · KHỞI ĐỘNG</span><div class="progress"><i></i></div><span class="scorechip">Câu 2 / 0,75 đ</span></div>
+  <div class="body cols">
+    <div>
+      <p class="q"><span class="num">Câu 2.</span> Quạt điện đang hoạt động là ví dụ chủ yếu về:</p>
+      <div class="opts" data-q="q2">
+        <label class="opt" data-v="a"><span class="key">A</span><span>Biến chuyển động quay thành chuyển động tịnh tiến</span></label>
+        <label class="opt" data-v="b"><span class="key">B</span><span>Truyền chuyển động quay từ động cơ đến cánh quạt</span></label>
+        <label class="opt" data-v="c"><span class="key">C</span><span>Biến chuyển động quay thành chuyển động lắc</span></label>
+        <label class="opt" data-v="d"><span class="key">D</span><span>Biến chuyển động tịnh tiến thành chuyển động quay</span></label>
+      </div>
+      <div class="ans">Đáp án: B — trục động cơ quay, truyền mô men cho cánh quạt.</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="quat"><div class="fallback"><span class="ico">🌀</span><span class="cap">Quạt điện</span></div></div>
+      <div class="caption">Hình chỉ để nhận diện thiết bị, <b>không</b> hiện chi tiết truyền động.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 — GHÉP NHÓM ============ -->
+<section class="slide" data-sec="Khám phá">
+  <div class="topbar"><span class="chip">PHẦN 2 · GHÉP NHÓM</span><div class="progress"><i></i></div><span class="scorechip">1,5 điểm</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Kéo thẻ vào đúng nhóm</h2>
+    <p class="hint" style="margin:4px 0 10px">Trên điện thoại: chạm thẻ rồi chạm vào ô nhóm. Mỗi thẻ chỉ thuộc một nhóm.</p>
+    <div class="bank" id="bank">
+      <span class="tag" draggable="true" data-id="belt">Bánh đai và dây đai</span>
+      <span class="tag" draggable="true" data-id="chain">Đĩa xích và dây xích</span>
+      <span class="tag" draggable="true" data-id="gear">Các bánh răng ăn khớp</span>
+      <span class="tag" draggable="true" data-id="slider">Tay quay – con trượt</span>
+      <span class="tag" draggable="true" data-id="rocker">Tay quay – thanh lắc</span>
+    </div>
+    <div class="body cols" style="margin-top:12px;gap:14px">
+      <div><div class="zone" data-accept="belt,chain,gear"><h4>A. TRUYỀN CHUYỂN ĐỘNG</h4></div></div>
+      <div><div class="zone" data-accept="slider,rocker"><h4>B. BIẾN ĐỔI CHUYỂN ĐỘNG</h4></div></div>
+    </div>
+    <div class="ans">A: bánh đai – dây đai, đĩa xích – dây xích, các bánh răng ăn khớp. B: tay quay – con trượt, tay quay – thanh lắc.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 — CHUYỂN ĐỘNG ĐẦU RA ============ -->
+<section class="slide" data-sec="Khám phá">
+  <div class="topbar"><span class="chip">PHẦN 2 · CHUYỂN ĐỘNG ĐẦU RA</span><div class="progress"><i></i></div><span class="scorechip">1,0 điểm</span></div>
+  <div class="body cols">
+    <div>
+      <p class="q">Điền chuyển động đầu ra của mỗi cơ cấu</p>
+      <div class="card">
+        <div class="row"><b style="min-width:230px">Tay quay – con trượt</b>
+          <select id="out1"><option value="">-- Chọn --</option><option>Quay</option><option>Tịnh tiến qua lại</option><option>Lắc</option></select>
+        </div>
+        <div class="row"><b style="min-width:230px">Tay quay – thanh lắc</b>
+          <select id="out2"><option value="">-- Chọn --</option><option>Quay</option><option>Tịnh tiến qua lại</option><option>Lắc</option></select>
+        </div>
+      </div>
+      <div class="ans">out1 = Tịnh tiến qua lại · out2 = Lắc.</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="tayquay"><div class="fallback"><span class="ico">⚙️</span><span class="cap">Cơ cấu tay quay</span></div></div>
+      <div class="caption">Hình mờ, không ghi tên chuyển động đầu ra.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE — NHẬN BIẾT BỘ PHẬN: TRUYỀN ĐỘNG ĐAI ============ -->
+<section class="slide" data-sec="Nhận biết bộ phận">
+  <div class="topbar"><span class="chip">PHẦN 3 · NHẬN BIẾT BỘ PHẬN</span><div class="progress"><i></i></div><span class="scorechip">1,5 điểm · 6 ý</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Gọi tên các bộ phận của bộ truyền động đai</h2>
+    <p class="hint">Quan sát sơ đồ, chọn tên đúng cho từng vị trí được đánh số.</p>
+    <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:8px;align-items:center">
+      <div class="card soft" style="padding:10px">
+        <svg viewBox="0 0 460 260" style="width:100%;height:auto;display:block" role="img" aria-label="Sơ đồ bộ truyền động đai có đánh số">
+          <defs>
+            <marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#b7791f"/>
+            </marker>
+          </defs>
+          <path d="M120,82 L320,52 A78,78 0 0 1 320,208 L120,178 A48,48 0 0 1 120,82"
+                fill="none" stroke="#b7791f" stroke-width="9" opacity="0.85"/>
+          <circle cx="120" cy="130" r="48" fill="#eaf2ff" stroke="#2457a7" stroke-width="6"/>
+          <circle cx="320" cy="130" r="78" fill="#eaf2ff" stroke="#2457a7" stroke-width="6"/>
+          <circle cx="120" cy="130" r="6" fill="#2457a7"/>
+          <circle cx="320" cy="130" r="6" fill="#2457a7"/>
+          <g font-family="Segoe UI, Arial" font-size="15" font-weight="800" text-anchor="middle">
+            <circle cx="120" cy="130" r="17" fill="#fff" stroke="#2457a7" stroke-width="2.5"/><text x="120" y="136" fill="#2457a7">1</text>
+            <circle cx="220" cy="62" r="17" fill="#fff" stroke="#b7791f" stroke-width="2.5"/><text x="220" y="68" fill="#b7791f">2</text>
+            <circle cx="320" cy="130" r="17" fill="#fff" stroke="#2457a7" stroke-width="2.5"/><text x="320" y="136" fill="#2457a7">3</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="row"><b style="min-width:34px">1</b>
+          <select id="nb1"><option value="">-- Chọn --</option><option>Bánh dẫn</option><option>Bánh bị dẫn</option><option>Dây đai</option></select></div>
+        <div class="row"><b style="min-width:34px">2</b>
+          <select id="nb2"><option value="">-- Chọn --</option><option>Bánh dẫn</option><option>Bánh bị dẫn</option><option>Dây đai</option></select></div>
+        <div class="row"><b style="min-width:34px">3</b>
+          <select id="nb3"><option value="">-- Chọn --</option><option>Bánh dẫn</option><option>Bánh bị dẫn</option><option>Dây đai</option></select></div>
+        <p class="hint" style="margin-top:6px">Sơ đồ chỉ vẽ vòng ngoài hai bánh, không ghi chiều quay.</p>
+      </div>
+    </div>
+    <div class="ans">1 – Bánh dẫn · 2 – Dây đai · 3 – Bánh bị dẫn.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE — NHẬN BIẾT BỘ PHẬN: TAY QUAY – CON TRƯỢT ============ -->
+<section class="slide" data-sec="Nhận biết bộ phận">
+  <div class="topbar"><span class="chip">PHẦN 3 · NHẬN BIẾT BỘ PHẬN</span><div class="progress"><i></i></div><span class="scorechip">1,5 điểm · 6 ý</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Gọi tên các bộ phận của cơ cấu tay quay – con trượt</h2>
+    <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:6px;align-items:center">
+      <div class="card soft" style="padding:10px">
+        <svg viewBox="0 0 460 260" style="width:100%;height:auto;display:block" role="img" aria-label="Sơ đồ cơ cấu tay quay con trượt có đánh số">
+          <!-- rãnh trượt -->
+          <line x1="285" y1="100" x2="440" y2="100" stroke="#9db1c9" stroke-width="5"/>
+          <line x1="285" y1="160" x2="440" y2="160" stroke="#9db1c9" stroke-width="5"/>
+          <!-- tay quay -->
+          <circle cx="110" cy="130" r="58" fill="none" stroke="#2457a7" stroke-width="3" stroke-dasharray="7 6"/>
+          <line x1="110" y1="130" x2="152" y2="93" stroke="#2457a7" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="110" cy="130" r="7" fill="#2457a7"/>
+          <circle cx="152" cy="93" r="6" fill="#2457a7"/>
+          <!-- thanh truyền -->
+          <line x1="152" y1="93" x2="305" y2="130" stroke="#b7791f" stroke-width="8" stroke-linecap="round"/>
+          <!-- con trượt -->
+          <rect x="300" y="104" width="66" height="52" rx="6" fill="#eaf2ff" stroke="#2457a7" stroke-width="5"/>
+          <g font-family="Segoe UI, Arial" font-size="15" font-weight="800" text-anchor="middle">
+            <circle cx="110" cy="130" r="17" fill="#fff" stroke="#2457a7" stroke-width="2.5"/><text x="110" y="136" fill="#2457a7">1</text>
+            <circle cx="228" cy="104" r="17" fill="#fff" stroke="#b7791f" stroke-width="2.5"/><text x="228" y="110" fill="#b7791f">2</text>
+            <circle cx="333" cy="130" r="17" fill="#fff" stroke="#2457a7" stroke-width="2.5"/><text x="333" y="136" fill="#2457a7">3</text>
+          </g>
+          <g font-family="Segoe UI, Arial" font-size="13" fill="#5d6f86">
+            <text x="60" y="215">Trục quay</text>
+            <text x="300" y="215">Rãnh trượt</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="row"><b style="min-width:34px">1</b>
+          <select id="nb4"><option value="">-- Chọn --</option><option>Tay quay</option><option>Thanh truyền</option><option>Con trượt</option></select></div>
+        <div class="row"><b style="min-width:34px">2</b>
+          <select id="nb5"><option value="">-- Chọn --</option><option>Tay quay</option><option>Thanh truyền</option><option>Con trượt</option></select></div>
+        <div class="row"><b style="min-width:34px">3</b>
+          <select id="nb6"><option value="">-- Chọn --</option><option>Tay quay</option><option>Thanh truyền</option><option>Con trượt</option></select></div>
+        <p class="hint" style="margin-top:6px">Sơ đồ không vẽ mũi tên chuyển động.</p>
+      </div>
+    </div>
+    <div class="ans">1 – Tay quay · 2 – Thanh truyền · 3 – Con trượt.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE — VIDEO MINH HOẠ ============ -->
+<section class="slide" data-sec="Video">
+  <div class="topbar"><span class="chip">PHẦN 3 · XEM ĐỂ HIỂU</span><div class="progress"><i></i></div><span class="scorechip">Không tính điểm</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Xem cơ cấu chuyển động thật</h2>
+    <p class="hint">Bấm vào hình để phát. Cần Internet. Video chỉ để quan sát — câu hỏi vẫn nằm ở các slide sau.</p>
+    <div class="body cols" style="margin-top:10px;gap:14px">
+      <div class="videocard" data-yt="x9luqtN8FSU" style="cursor:pointer;border:1px solid #d7e0ec;border-radius:14px;overflow:hidden;background:#0f1f36;position:relative;aspect-ratio:16/9">
+        <img src="https://i.ytimg.com/vi/x9luqtN8FSU/hqdefault.jpg" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.85">
+        <div style="position:absolute;inset:0;display:grid;place-items:center">
+          <div style="width:64px;height:64px;border-radius:50%;background:#ffffffdd;display:grid;place-items:center;font-size:26px;color:#2457a7">▶</div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:#0f1f3699;color:#fff;font-size:13px;font-weight:700">
+          5 cơ cấu biến quay thành tịnh tiến
+        </div>
+      </div>
+      <div class="card soft">
+        <b>Quan sát gì?</b>
+        <div class="hint" style="font-size:15px;margin-top:6px">
+          • Tay quay quay đều → con trượt chạy thẳng.<br>
+          • Thanh truyền nối tay quay với con trượt.<br>
+          • Cùng một chuyển động quay vào, nhưng đầu ra khác nhau tuỳ cơ cấu.
+        </div>
+        <div class="hint" style="margin-top:8px">Nguồn: kênh Tự Động Hoá Toàn Cầu (YouTube).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 — ĐÚNG/SAI 1-3 ============ -->
+<section class="slide" data-sec="Đúng – Sai">
+  <div class="topbar"><span class="chip">PHẦN 4 · ĐÚNG HAY SAI (1/2)</span><div class="progress"><i></i></div><span class="scorechip">2,0 điểm · 5 ý</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Đọc kĩ rồi chọn Đúng hoặc Sai</h2>
+    <table style="margin-top:12px">
+      <tr><th style="width:62%">Nhận định</th><th style="width:19%">Đúng</th><th style="width:19%">Sai</th></tr>
+      <tr><td>1. Bộ truyền đai truyền chuyển động nhờ ma sát giữa dây đai và bánh đai.</td>
+        <td><label class="opt" style="justify-content:center"><input type="radio" name="tf1" value="d">Đúng</label></td>
+        <td><label class="opt" style="justify-content:center"><input type="radio" name="tf1" value="s">Sai</label></td></tr>
+      <tr><td>2. Bộ truyền bánh răng truyền chuyển động nhờ các răng ăn khớp.</td>
+        <td><label class="opt" style="justify-content:center"><input type="radio" name="tf2" value="d">Đúng</label></td>
+        <td><label class="opt" style="justify-content:center"><input type="radio" name="tf2" value="s">Sai</label></td></tr>
+      <tr><td>3. Truyền động đai có thể bị trượt khi lực ma sát giữa dây đai và bánh đai không đủ lớn.</td>
+        <td><label class="opt" style="justify-content:center"><input type="radio" name="tf3" value="d">Đúng</label></td>
+        <td><label class="opt" style="justify-content:center"><input type="radio" name="tf3" value="s">Sai</label></td></tr>
+    </table>
+    <div class="ans">1 – Đúng · 2 – Đúng · 3 – Đúng (khi ma sát không đủ, dây đai bị trượt nên tỉ số truyền sai lệch).</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 — ĐÚNG/SAI 4-5 ============ -->
+<section class="slide" data-sec="Đúng – Sai">
+  <div class="topbar"><span class="chip">PHẦN 4 · ĐÚNG HAY SAI (2/2)</span><div class="progress"><i></i></div><span class="scorechip">2,0 điểm · 5 ý</span></div>
+  <div class="body cols">
+    <div>
+      <table>
+        <tr><th style="width:56%">Nhận định</th><th>Đúng</th><th>Sai</th></tr>
+        <tr><td>4. Cơ cấu tay quay – con trượt biến chuyển động quay thành chuyển động tịnh tiến qua lại.</td>
+          <td><label class="opt" style="justify-content:center"><input type="radio" name="tf4" value="d">Đúng</label></td>
+          <td><label class="opt" style="justify-content:center"><input type="radio" name="tf4" value="s">Sai</label></td></tr>
+        <tr><td>5. Trong bộ truyền xích, hai đĩa xích được nối với nhau bằng dây đai.</td>
+          <td><label class="opt" style="justify-content:center"><input type="radio" name="tf5" value="d">Đúng</label></td>
+          <td><label class="opt" style="justify-content:center"><input type="radio" name="tf5" value="s">Sai</label></td></tr>
+      </table>
+      <div class="ans">4 – Đúng · 5 – Sai (nối bằng dây xích, không phải dây đai).</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="xich"><div class="fallback"><span class="ico">⛓️</span><span class="cap">Bộ truyền xích</span></div></div>
+      <div class="caption">Ảnh không có chú thích tên bộ truyền.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 — TÍNH TOÁN 1 ============ -->
+<section class="slide" data-sec="Thực hành">
+  <div class="topbar"><span class="chip">PHẦN 5 · TÍNH TỈ SỐ TRUYỀN</span><div class="progress"><i></i></div><span class="scorechip">1,0 điểm</span></div>
+  <div class="body cols">
+    <div>
+      <p class="q">Bộ truyền đai: bánh dẫn D₁ = 80 mm, bánh bị dẫn D₂ = 160 mm.</p>
+      <div class="card">
+        <div class="row">a) Tỉ số truyền i = n₁/n₂ = D₂/D₁ =
+          <input id="calc1" type="text" inputmode="decimal" placeholder="nhập số" style="width:140px">
+          <span class="hint">(ví dụ 2)</span>
+        </div>
+        <div class="row">b) Bánh bị dẫn quay
+          <select id="speed1"><option value="">-- Chọn --</option><option>nhanh gấp đôi</option><option>chậm bằng một nửa</option><option>bằng tốc độ bánh dẫn</option></select>
+          bánh dẫn.
+        </div>
+      </div>
+      <div class="ans">a) i = 160/80 = 2 · b) chậm bằng một nửa (D₂ gấp đôi D₁).</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="daydai"><div class="fallback"><span class="ico">🛞</span><span class="cap">Bánh đai – dây đai</span></div></div>
+      <div class="caption">Hình chỉ minh hoạ cặp bánh, không ghi tỉ số.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9 — TÍNH TOÁN 2 ============ -->
+<section class="slide" data-sec="Thực hành">
+  <div class="topbar"><span class="chip">PHẦN 5 · TÍNH TỈ SỐ TRUYỀN</span><div class="progress"><i></i></div><span class="scorechip">1,0 điểm</span></div>
+  <div class="body cols">
+    <div>
+      <p class="q">Bộ truyền bánh răng: bánh dẫn Z₁ = 20 răng, bánh bị dẫn Z₂ = 40 răng.</p>
+      <div class="card">
+        <div class="row">a) Tỉ số truyền i = n₁/n₂ = Z₂/Z₁ =
+          <input id="calc2" type="text" inputmode="decimal" placeholder="nhập số" style="width:140px">
+        </div>
+        <div class="row">b) Hai bánh răng ngoài ăn khớp quay
+          <select id="direction"><option value="">-- Chọn --</option><option>cùng chiều</option><option>ngược chiều</option></select>.
+        </div>
+      </div>
+      <div class="ans">a) i = 40/20 = 2 · b) ngược chiều.</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="banhrang"><div class="fallback"><span class="ico">⚙️</span><span class="cap">Cặp bánh răng</span></div></div>
+      <div class="caption">Ảnh cận cảnh răng, không thể hiện chiều quay.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10 — ĐIỀN TỪ ============ -->
+<section class="slide" data-sec="Thực hành">
+  <div class="topbar"><span class="chip">PHẦN 5 · ĐIỀN TỪ</span><div class="progress"><i></i></div><span class="scorechip">0,5 điểm</span></div>
+  <div class="body one" style="align-content:center">
+    <p class="q" style="font-size:30px">Khi tỉ số truyền i &lt; 1, bánh bị dẫn quay
+      <input id="word1" type="text" placeholder="nhanh / chậm" style="width:190px;font-size:26px">
+      hơn bánh dẫn.</p>
+    <p class="hint">Gợi ý: so sánh số vòng quay trong cùng một khoảng thời gian.</p>
+    <div class="ans" style="font-size:20px">Đáp án: nhanh.</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11 — VẬN DỤNG ============ -->
+<section class="slide" data-sec="Vận dụng">
+  <div class="topbar"><span class="chip">PHẦN 6 · VẬN DỤNG</span><div class="progress"><i></i></div><span class="scorechip">1,5 điểm</span></div>
+  <div class="body cols">
+    <div>
+      <table>
+        <tr><th style="width:58%">Ứng dụng thực tế</th><th>Cơ cấu phù hợp</th></tr>
+        <tr><td>Máy khoan bàn: truyền chuyển động từ động cơ đến mũi khoan</td>
+          <td><select id="app1"><option value="">-- Chọn --</option><option>Bộ truyền xích</option><option>Bộ truyền đai</option><option>Tay quay – con trượt</option></select></td></tr>
+        <tr><td>Máy khâu làm kim chuyển động lên xuống</td>
+          <td><select id="app2"><option value="">-- Chọn --</option><option>Bộ truyền bánh răng</option><option>Tay quay – con trượt</option><option>Bộ truyền xích</option></select></td></tr>
+        <tr><td>Truyền động giữa hai trục gần nhau nhờ các bánh có răng</td>
+          <td><select id="app3"><option value="">-- Chọn --</option><option>Bộ truyền bánh răng</option><option>Bộ truyền đai</option><option>Tay quay – thanh lắc</option></select></td></tr>
+      </table>
+      <div class="ans">1 – Bộ truyền đai · 2 – Tay quay – con trượt · 3 – Bộ truyền bánh răng.</div>
+    </div>
+    <div class="figure">
+      <div class="frame" data-img="maykhau"><div class="fallback"><span class="ico">🧵</span><span class="cap">Máy khâu</span></div></div>
+      <div class="caption">Ảnh chỉ gợi thiết bị, cơ cấu bên trong không lộ.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12 — TỰ LUẬN ============ -->
+<section class="slide" data-sec="Vận dụng">
+  <div class="topbar"><span class="chip">PHẦN 5 · TỰ LUẬN NGẮN</span><div class="progress"><i></i></div><span class="scorechip">GV nhận xét</span></div>
+  <div class="body one" style="align-content:start">
+    <h2>Kể tên một đồ dùng quanh em có bộ truyền hoặc cơ cấu biến đổi chuyển động</h2>
+    <p class="lead">Nêu: tên đồ dùng → bộ phận nào truyền/biến đổi → chuyển động vào và ra.</p>
+    <textarea id="essay" rows="5" style="width:100%;font:inherit;font-size:19px;border:2px solid #b9c7d8;border-radius:12px;padding:12px;margin-top:10px"
+      placeholder="Ví dụ: Xe đạp – đĩa xích truyền chuyển động quay sang líp qua dây xích..."></textarea>
+    <p class="hint" style="margin-top:8px">Phần này không chấm tự động. Giáo viên xem trực tiếp trên màn hình hoặc bản in.</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13 — TỔNG KẾT ============ -->
+<section class="slide" data-sec="Tổng kết">
+  <div class="topbar"><span class="chip">TỔNG KẾT</span><div class="progress"><i></i></div><span class="scorechip">10 điểm</span></div>
+  <div class="body one" style="align-content:center;text-align:center">
+    <h2 style="font-size:40px">Em đã hoàn thành phiếu học tập</h2>
+    <p class="lead">Bấm nút bên dưới để chấm điểm tự động và xem phần cần xem lại.</p>
+    <div style="margin-top:26px">
+      <button id="btnGrade" style="border:0;border-radius:14px;padding:16px 30px;font-size:21px;font-weight:800;background:var(--blue);color:#fff;cursor:pointer">
+        Chấm điểm và xem kết quả
+      </button>
+    </div>
+  </div>
+</section>
+<!-- ============ SLIDE — PHIẾU CHẤM BÀI ============ -->
+<section class="slide" data-sec="Phiếu chấm bài">
+  <div class="topbar"><span class="chip">PHIẾU CHẤM BÀI</span><div class="progress"><i></i></div><span class="scorechip">Nộp cho giáo viên</span></div>
+  <div class="body cols" style="align-items:start">
+    <div class="card" id="slipCard" style="border:2px solid #2457a7;border-radius:16px;padding:16px 18px">
+      <div style="text-align:center;border-bottom:1px dashed #c9d6e6;padding-bottom:8px;margin-bottom:10px">
+        <div style="font-size:12px;letter-spacing:1px;color:#5d6f86;font-weight:800">PHIẾU KẾT QUẢ HỌC TẬP</div>
+        <div style="font-size:17px;font-weight:900;color:#173d79;margin-top:2px">BÀI 7 · TRUYỀN VÀ BIẾN ĐỔI CHUYỂN ĐỘNG</div>
+        <div style="font-size:12px;color:#5d6f86">Công nghệ 8 · Tuần 14 - 16</div>
+      </div>
+      <table style="font-size:15px">
+        <tr><td style="width:34%;color:#5d6f86">Họ và tên</td><td><b id="slipName">—</b></td></tr>
+        <tr><td style="color:#5d6f86">Lớp</td><td><b id="slipClass">—</b></td></tr>
+        <tr><td style="color:#5d6f86">Nhóm</td><td id="slipGroup">—</td></tr>
+        <tr><td style="color:#5d6f86">Ngày làm</td><td id="slipDate">—</td></tr>
+      </table>
+      <div style="display:flex;align-items:flex-end;gap:12px;margin:10px 0 6px">
+        <div style="font-size:44px;font-weight:900;color:#173d79;line-height:1" id="slipScore">0</div>
+        <div style="font-size:16px;color:#8797ab;padding-bottom:6px">/10 điểm</div>
+        <div class="band" id="slipBand" style="margin-left:auto">—</div>
+      </div>
+      <table id="slipTable" style="font-size:13px"></table>
+      <div id="slipAdvice" style="font-size:13px;background:#f7faff;border:1px solid #dbe4f1;border-radius:10px;padding:8px 10px;margin-top:8px"></div>
+    </div>
+    <div>
+      <div class="card soft">
+        <b>Nộp bài cho thầy</b>
+        <p class="hint" style="margin:6px 0 10px">Bấm nút dưới để tạo <b>ảnh phiếu điểm</b> và gửi qua Zalo cho thầy Nông Văn Hùng · <b>0973 088 035</b>.</p>
+        <div style="display:grid;gap:8px">
+          <button id="btnZalo" style="border:0;border-radius:12px;padding:13px 16px;font-size:17px;font-weight:800;background:#0068ff;color:#fff;cursor:pointer">Gửi Zalo cho thầy</button>
+          <button id="btnCopy" style="border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#eef3f9;color:#31445e;cursor:pointer">Tải ảnh phiếu điểm</button>
+          <button onclick="window.print()" style="border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:#eef3f9;color:#31445e;cursor:pointer">In phiếu này</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Phiếu điểm gửi đi là <b>một ảnh PNG</b> (có họ tên, điểm, bảng điểm) — không phải tin nhắn chữ. Trên điện thoại, nút gửi mở bảng chia sẻ để chọn Zalo.</p>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <b style="font-size:14px">Mã số liệu cho sổ điểm</b>
+        <div id="slipCode" style="font-family:Consolas,monospace;font-size:12px;background:#f4f7fb;border-radius:8px;padding:8px;margin-top:6px;word-break:break-all">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<nav class="nav">
+  <button id="prev" aria-label="Slide trước">‹</button>
+  <span class="pos"><span id="pos">1</span>/<span id="total">14</span></span>
+  <button id="next" aria-label="Slide sau">›</button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+      <div>
+        <div class="hint" style="font-weight:700;letter-spacing:.6px">KẾT QUẢ TỰ CHẤM</div>
+        <div class="bigscore"><span id="score10">0</span><span style="font-size:26px;color:#8797ab">/10</span></div>
+        <div class="band" id="band">—</div>
+      </div>
+      <button id="closeSheet" style="border:0;background:#eef3f9;border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <div id="who" class="hint" style="margin-top:10px"></div>
+    <table class="brk" id="brk"></table>
+    <div id="advice" style="font-size:16px;background:#f7faff;border:1px solid #dbe4f1;border-radius:12px;padding:12px 14px"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button id="btnNextSlip" style="border:0;background:var(--blue);color:#fff;border-radius:11px;padding:11px 16px;font-weight:800;cursor:pointer">Tiếp theo → Phiếu chấm bài</button>
+      <button onclick="window.print()" style="border:0;background:#eef3f9;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer">In phiếu</button>
+      <button id="closeSheet2" style="border:0;background:#eef3f9;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hộp gửi ẢNH phiếu điểm -->
+<div class="overlay" id="zaloBox">
+  <div class="sheet" style="max-width:620px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="hint" style="font-weight:800;letter-spacing:.6px">GỬI PHIẾU ĐIỂM CHO GIÁO VIÊN</div>
+        <div style="font-size:15px;color:#5d6f86;margin-top:4px">Nông Văn Hùng · Zalo <b>0973 088 035</b></div>
+      </div>
+      <button id="zaloClose" style="border:0;background:#eef3f9;border-radius:10px;width:38px;height:38px;font-size:17px;cursor:pointer">✕</button>
+    </div>
+
+    <img id="slipPreview" alt="Ảnh phiếu điểm" style="width:100%;margin-top:10px;border:1px solid #dbe4f1;border-radius:12px;background:#fff">
+
+    <div id="zaloState" class="hint" style="margin-top:10px">Ảnh phiếu điểm được tạo tự động từ kết quả bài làm.</div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button id="zaloShare" style="border:0;background:#0068ff;color:#fff;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer">Gửi qua Zalo (ảnh)</button>
+      <button id="zaloDownload" style="border:0;background:var(--blue);color:#fff;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer">Tải ảnh PNG</button>
+      <button id="zaloCopy" style="border:0;background:#eef3f9;color:#31445e;border-radius:11px;padding:12px 16px;font-weight:700;cursor:pointer">Copy ảnh</button>
+    </div>
+
+    <details style="margin-top:12px">
+      <summary class="hint" style="cursor:pointer">Gửi kèm nội dung chữ (tuỳ chọn)</summary>
+      <textarea id="zaloMsg" rows="5" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #c9d6e6;border-radius:10px;padding:8px;margin-top:8px"></textarea>
+    </details>
+
+    <p class="hint" style="margin-top:10px">Trên điện thoại: bấm <b>Gửi qua Zalo (ảnh)</b> → chọn Zalo → chọn thầy → gửi. Trên máy tính: bấm <b>Tải ảnh PNG</b> rồi mở <a href="https://zalo.me/0973088035" target="_blank" rel="noopener">zalo.me/0973088035</a> để gửi ảnh.</p>
+  </div>
+</div>
+
+<script>
+/* ================= 1. Điều hướng slide + co giãn 16:9 ================= */
+const deck = document.getElementById('deck');
+const slides = [...document.querySelectorAll('.slide')];
+const total = slides.length;
+let cur = 0;
+
+function fit(){
+  const portrait = window.innerWidth <= 760 ||
+                   (window.innerHeight > window.innerWidth && window.innerWidth <= 1100);
+  document.documentElement.classList.toggle('mobile', portrait);
+  if(portrait){ deck.style.setProperty('--k','1'); return; }
+  const k = Math.min(window.innerWidth/1280, (window.innerHeight-96)/720);
+  deck.style.setProperty('--k', Math.max(0.32, k).toFixed(4));
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', ()=>setTimeout(fit,120));
+
+function show(i){
+  cur = Math.max(0, Math.min(total-1, i));
+  slides.forEach((s,n)=>s.classList.toggle('active', n===cur));
+  document.getElementById('pos').textContent = cur+1;
+  document.getElementById('total').textContent = total;
+  slides[cur].querySelector('.progress>i').style.width =
+    Math.round((cur+1)/total*100) + '%';
+  if(window.innerWidth>760) window.scrollTo(0,0);
+  localStorage.setItem('pht7_slide', cur);
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+document.getElementById('next').onclick = ()=>show(cur+1);
+document.getElementById('prev').onclick = ()=>show(cur-1);
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') {e.preventDefault(); show(cur+1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp') {e.preventDefault(); show(cur-1);}
+  if(e.key==='Home') show(0);
+  if(e.key==='End') show(total-1);
+});
+
+/* vuốt trên điện thoại */
+let tx=0, ty=0;
+document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.6){ dx<0?show(cur+1):show(cur-1); }
+}, {passive:true});
+
+/* ================= 2. Chọn đáp án ================= */
+const answers = {q1:'a', q2:'b'};
+document.querySelectorAll('.opts').forEach(box=>{
+  box.querySelectorAll('.opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      box.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+      opt.classList.add('sel');
+      box.dataset.value = opt.dataset.v;
+      save();
+    });
+  });
+});
+
+/* ================= 3. Ghép nhóm (chuột + chạm) ================= */
+let picked = null;
+const bank = document.getElementById('bank');
+const zones = [...document.querySelectorAll('.zone')];
+
+function pick(el){
+  document.querySelectorAll('.tag').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel'); picked = el;
+}
+document.querySelectorAll('.tag').forEach(tag=>{
+  tag.addEventListener('dragstart', e=>{ picked=tag; e.dataTransfer.setData('text/plain', tag.dataset.id); });
+  tag.addEventListener('click', e=>{ e.stopPropagation(); pick(tag); });
+});
+zones.forEach(z=>{
+  z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('over'); });
+  z.addEventListener('dragleave', ()=>z.classList.remove('over'));
+  z.addEventListener('drop', e=>{ e.preventDefault(); z.classList.remove('over');
+    const el=document.querySelector('.tag[data-id="'+e.dataTransfer.getData('text/plain')+'"]');
+    if(el){ z.appendChild(el); save(); } });
+  z.addEventListener('click', ()=>{ if(picked){ z.appendChild(picked); picked.classList.remove('sel'); picked=null; save(); } });
+});
+bank.addEventListener('dragover', e=>e.preventDefault());
+bank.addEventListener('drop', e=>{ e.preventDefault();
+  const el=document.querySelector('.tag[data-id="'+e.dataTransfer.getData('text/plain')+'"]');
+  if(el){ bank.appendChild(el); save(); } });
+bank.addEventListener('click', ()=>{ if(picked){ bank.appendChild(picked); picked.classList.remove('sel'); picked=null; save(); } });
+
+/* ================= 4. Lưu / khôi phục ================= */
+const fields = ['student','class','group','out1','out2','calc1','speed1','calc2','direction','word1','app1','app2','app3','essay'];
+function save(){
+  const st = {answers:{}, tfs:{}, opts:{}, tags:{}, fields:{}};
+  document.querySelectorAll('.opts').forEach(b=>{ if(b.dataset.value) st.answers[b.dataset.q]=b.dataset.value; });
+  ['tf1','tf2','tf3','tf4','tf5'].forEach(n=>{
+    const c=document.querySelector('input[name="'+n+'"]:checked'); if(c) st.tfs[n]=c.value;
+  });
+  fields.forEach(id=>{ const el=document.getElementById(id); if(el && el.value) st.fields[id]=el.value; });
+  zones.forEach((z,i)=>st.tags['z'+i]=[...z.querySelectorAll('.tag')].map(t=>t.dataset.id));
+  st.tags.bank=[...bank.querySelectorAll('.tag')].map(t=>t.dataset.id);
+  localStorage.setItem('pht7', JSON.stringify(st));
+}
+document.addEventListener('input', save);
+document.addEventListener('change', save);
+
+function restore(){
+  let st; try{ st=JSON.parse(localStorage.getItem('pht7')||'{}'); }catch(e){ return; }
+  Object.entries(st.answers||{}).forEach(([q,v])=>{
+    const box=document.querySelector('.opts[data-q="'+q+'"]'); if(!box) return;
+    box.dataset.value=v;
+    box.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel', o.dataset.v===v));
+  });
+  Object.entries(st.tfs||{}).forEach(([n,v])=>{
+    const c=document.querySelector('input[name="'+n+'"][value="'+v+'"]'); if(c) c.checked=true;
+  });
+  Object.entries(st.fields||{}).forEach(([id,v])=>{ const el=document.getElementById(id); if(el) el.value=v; });
+  Object.entries(st.tags||{}).forEach(([key,ids])=>{
+    const target = key==='bank' ? bank : zones[parseInt(key.slice(1))];
+    (ids||[]).forEach(id=>{ const el=document.querySelector('.tag[data-id="'+id+'"]'); if(el&&target) target.appendChild(el); });
+  });
+}
+
+/* ================= 5. Chấm điểm thang 10 ================= */
+const TF = {tf1:'d', tf2:'d', tf3:'d', tf4:'d', tf5:'s'};
+const RUBRIC = [
+  {id:'q1',     label:'Câu 1 – bộ phận truyền động xe đạp', max:0.5 },
+  {id:'q2',     label:'Câu 2 – quạt điện',                  max:0.5 },
+  {id:'ghep',   label:'Ghép nhóm truyền / biến đổi',        max:1.0 },
+  {id:'bang',   label:'Chuyển động đầu ra (2 ý)',           max:1.0 },
+  {id:'nhanbiet', label:'Nhận biết bộ phận (6 ý)',          max:1.5 },
+  {id:'tf',     label:'Đúng – Sai (5 ý)',                   max:1.5 },
+  {id:'calc',   label:'Tính tỉ số truyền (4 ý)',            max:2.0 },
+  {id:'word',   label:'Điền từ tỉ số truyền',               max:0.5 },
+  {id:'app',    label:'Vận dụng thực tế (3 ý)',             max:1.5 }
+];
+const num = s=>parseFloat(String(s).replace(',','.').trim());
+const fmt = n=>{
+  let s = (Math.round(n*100)/100).toFixed(2).replace(/\.?0+$/,'');
+  return s.replace('.', ',');
+};
+
+function gradeNow(){
+  const got = {};
+  got.q1 = (document.querySelector('.opts[data-q="q1"]').dataset.value==='a') ? 0.5 : 0;
+  got.q2 = (document.querySelector('.opts[data-q="q2"]').dataset.value==='b') ? 0.5 : 0;
+
+  let g=0;
+  zones.forEach(z=>{
+    const want = z.dataset.accept.split(',');
+    z.querySelectorAll('.tag').forEach(t=>{ if(want.includes(t.dataset.id)) g+=0.2; });
+  });
+  got.ghep = Math.round(g*100)/100;
+
+  got.bang = (document.getElementById('out1').value==='Tịnh tiến qua lại'?0.5:0)
+           + (document.getElementById('out2').value==='Lắc'?0.5:0);
+
+  let nb = 0;
+  if(document.getElementById('nb1').value==='Bánh dẫn') nb+=0.25;
+  if(document.getElementById('nb2').value==='Dây đai') nb+=0.25;
+  if(document.getElementById('nb3').value==='Bánh bị dẫn') nb+=0.25;
+  if(document.getElementById('nb4').value==='Tay quay') nb+=0.25;
+  if(document.getElementById('nb5').value==='Thanh truyền') nb+=0.25;
+  if(document.getElementById('nb6').value==='Con trượt') nb+=0.25;
+  got.nhanbiet = Math.round(nb*100)/100;
+
+  let t=0;
+  Object.entries(TF).forEach(([n,a])=>{
+    const c=document.querySelector('input[name="'+n+'"]:checked'); if(c && c.value===a) t+=0.3;
+  });
+  got.tf = Math.round(t*100)/100;
+
+  let c=0;
+  if(Math.abs(num(document.getElementById('calc1').value)-2)<0.001) c+=0.5;
+  if(document.getElementById('speed1').value==='chậm bằng một nửa') c+=0.5;
+  if(Math.abs(num(document.getElementById('calc2').value)-2)<0.001) c+=0.5;
+  if(document.getElementById('direction').value==='ngược chiều') c+=0.5;
+  got.calc = c;
+
+  got.word = (document.getElementById('word1').value.trim().toLowerCase()==='nhanh') ? 0.5 : 0;
+
+  let a=0;
+  if(document.getElementById('app1').value==='Bộ truyền đai') a+=0.5;
+  if(document.getElementById('app2').value==='Tay quay – con trượt') a+=0.5;
+  if(document.getElementById('app3').value==='Bộ truyền bánh răng') a+=0.5;
+  got.app = a;
+
+  const sum = Object.values(got).reduce((x,y)=>x+y,0);
+  return {got, sum: Math.round(sum*100)/100};
+}
+
+function bandOf(s){
+  if(s>=9)   return {t:'Xuất sắc – đã nắm chắc và biết vận dụng', s:'Xuất sắc', c:'a'};
+  if(s>=8)   return {t:'Tốt – nắm được kiến thức trọng tâm', s:'Tốt', c:'a'};
+  if(s>=6.5) return {t:'Khá – còn vài chỗ nhầm, cần rà lại', s:'Khá', c:'b'};
+  if(s>=5)   return {t:'Đạt mức trung bình – cần luyện thêm phần tính toán', s:'Trung bình', c:'c'};
+  return          {t:'Cần hỗ trợ – nên xem lại khái niệm truyền và biến đổi', s:'Cần hỗ trợ', c:'d'};
+}
+
+function showResult(){
+  const {got,sum} = gradeNow();
+  document.getElementById('score10').textContent = fmt(sum);
+  const b = bandOf(sum);
+  const el = document.getElementById('band');
+  el.textContent = b.t; el.className = 'band '+b.c;
+
+  const who = [document.getElementById('student').value,
+               document.getElementById('class').value,
+               document.getElementById('group').value].filter(Boolean).join(' · ');
+  document.getElementById('who').textContent = who || 'Chưa nhập họ tên';
+
+  let html = '<tr><th>Nội dung</th><th>Điểm</th></tr>';
+  RUBRIC.forEach(r=>{
+    const g = got[r.id] ?? 0;
+    html += '<tr><td>'+r.label+'</td><td><b>'+fmt(g)+'</b> / '+fmt(r.max)
+          + '<div class="bar"><i style="width:'+(g/r.max*100)+'%"></i></div></td></tr>';
+  });
+  html += '<tr><td><b>Tổng</b></td><td><b>'+fmt(sum)+' / 10</b></td></tr>';
+  document.getElementById('brk').innerHTML = html;
+
+  const weak = RUBRIC.filter(r=>(got[r.id]??0) < r.max*0.5).map(r=>r.label);
+  document.getElementById('advice').innerHTML = weak.length
+    ? '<b>Nên xem lại:</b> '+weak.join('; ')+'.<br><span class="hint">Gợi ý: đọc lại phần nguyên lí truyền động và cách xác định chiều quay trước khi làm lại.</span>'
+    : '<b>Em đã làm tốt toàn bộ phần chấm tự động.</b><br><span class="hint">Hãy kiểm tra lại câu tự luận cùng giáo viên để hoàn thiện phiếu.</span>';
+
+  document.getElementById('overlay').classList.add('show');
+  fillSlip();
+}
+
+document.getElementById('btnGrade').onclick = showResult;
+document.getElementById('closeSheet').onclick = ()=>document.getElementById('overlay').classList.remove('show');
+document.getElementById('closeSheet2').onclick = ()=>document.getElementById('overlay').classList.remove('show');
+
+/* ================= 6. Công cụ trình chiếu ================= */
+document.getElementById('btnTeacher').onclick = e=>{
+  document.body.classList.toggle('teacher');
+  e.currentTarget.classList.toggle('on', document.body.classList.contains('teacher'));
+};
+document.getElementById('btnFs').onclick = ()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+  setTimeout(fit, 200);
+};
+document.getElementById('btnReset').onclick = ()=>{
+  if(!confirm('Xoá toàn bộ câu trả lời và làm lại từ đầu?')) return;
+  localStorage.removeItem('pht7');
+  document.querySelectorAll('.opts').forEach(b=>{ b.dataset.value=''; b.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel')); });
+  document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);
+  document.querySelectorAll('input[type=text],textarea').forEach(x=>x.value='');
+  document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);
+  document.querySelectorAll('.tag').forEach(t=>{ t.classList.remove('sel','ok','no'); bank.appendChild(t); });
+  document.getElementById('overlay').classList.remove('show');
+  show(0);
+};
+
+/* ================= 6b. Phiếu chấm bài + gửi Zalo ================= */
+const ZALO_PHONE = '0973088035';
+
+function todayStr(){
+  const d = new Date();
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+}
+function studentInfo(){
+  return {
+    name: (document.getElementById('student').value || '').trim() || 'Chưa nhập họ tên',
+    cls : (document.getElementById('class').value || '').trim() || '—',
+    grp : (document.getElementById('group').value || '').trim() || '—'
+  };
+}
+
+function fillSlip(){
+  const {got, sum} = gradeNow();
+  const s = studentInfo();
+  document.getElementById('slipName').textContent  = s.name;
+  document.getElementById('slipClass').textContent = s.cls;
+  document.getElementById('slipGroup').textContent = s.grp;
+  document.getElementById('slipDate').textContent  = todayStr();
+  document.getElementById('slipScore').textContent = fmt(sum);
+
+  const b = bandOf(sum);
+  const bandEl = document.getElementById('slipBand');
+  bandEl.textContent = b.s;
+  bandEl.className = 'band ' + b.c;
+
+  let html = '<tr><th style="width:64%">Nội dung</th><th>Điểm</th></tr>';
+  RUBRIC.forEach(r=>{
+    const g = got[r.id] ?? 0;
+    html += '<tr><td>'+r.label+'</td><td><b>'+fmt(g)+'</b> / '+fmt(r.max)+'</td></tr>';
+  });
+  html += '<tr><td><b>Tổng</b></td><td><b>'+fmt(sum)+' / 10</b></td></tr>';
+  document.getElementById('slipTable').innerHTML = html;
+
+  const weak = RUBRIC.filter(r=>(got[r.id]??0) < r.max*0.5).map(r=>r.label);
+  document.getElementById('slipAdvice').innerHTML = weak.length
+    ? '<b>Cần xem lại:</b> ' + weak.join('; ') + '.'
+    : '<b>Hoàn thành tốt toàn bộ phần chấm tự động.</b>';
+
+  document.getElementById('slipCode').textContent =
+    'PHT7|'+s.name+'|'+s.cls+'|'+s.grp+'|'+sum.toFixed(2)+'|'+todayStr();
+}
+
+function buildMessage(){
+  const {got, sum} = gradeNow();
+  const s = studentInfo();
+  const weak = RUBRIC.filter(r=>(got[r.id]??0) < r.max*0.5).map(r=>r.label);
+  const detail = RUBRIC.map(r => r.label.replace(/\s*\(.*?\)\s*/,'') + ': ' + fmt(got[r.id]??0) + '/' + fmt(r.max)).join('; ');
+  return [
+    'PHIẾU HỌC TẬP - BÀI 7: TRUYỀN VÀ BIẾN ĐỔI CHUYỂN ĐỘNG (CN8)',
+    'Họ tên: ' + s.name,
+    'Lớp: ' + s.cls + ' - Nhóm: ' + s.grp,
+    'Ngày làm: ' + todayStr(),
+    'Điểm tự động: ' + fmt(sum) + '/10 (' + bandOf(sum).t + ')',
+    'Chi tiết: ' + detail,
+    weak.length ? ('Cần xem lại: ' + weak.join('; ')) : 'Không có phần yếu.',
+    'Mã sổ điểm: PHT7|' + s.name + '|' + s.cls + '|' + sum.toFixed(2)
+  ].join('\n');
+}
+
+function copyText(t){
+  const st = document.getElementById('zaloState');
+  const ok = ()=> st.innerHTML = 'Đã copy nội dung. Bấm <b>Mở Zalo</b> → dán (Ctrl+V / giữ ô nhập → Dán) → gửi.';
+  const fallback = ()=>{
+    const ta = document.getElementById('zaloMsg');
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); ok(); }
+    catch(e){ st.textContent = 'Trình duyệt chặn copy — em bôi đen nội dung trong ô rồi copy tay.'; }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(ok).catch(fallback);
+  } else { fallback(); }
+}
+
+/* ---- Vẽ phiếu điểm thành ẢNH bằng canvas (không cần thư viện ngoài) ---- */
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function wrapText(ctx,text,x,y,maxW,lh){
+  const words=String(text).split(' ');
+  let line='', yy=y;
+  for(const w of words){
+    const t = line ? line+' '+w : w;
+    if(ctx.measureText(t).width>maxW && line){ ctx.fillText(line,x,yy); yy+=lh; line=w; }
+    else line=t;
+  }
+  if(line) ctx.fillText(line,x,yy);
+  return yy;
+}
+
+function buildSlipCanvas(){
+  const {got, sum} = gradeNow();
+  const s = studentInfo();
+  const W=820, H=1015, PAD=34;
+  const c = document.createElement('canvas');
+  c.width = W*2; c.height = H*2;
+  const ctx = c.getContext('2d');
+  ctx.scale(2,2);
+  const f = (size, weight='400') => `${weight} ${size}px "Segoe UI", Arial, sans-serif`;
+
+  // nền + viền
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#2457a7'; ctx.lineWidth=4;
+  roundRect(ctx,10,10,W-20,H-20,18); ctx.stroke();
+
+  // tiêu đề
+  ctx.textAlign='center'; ctx.fillStyle='#5d6f86'; ctx.font=f(14,'800');
+  ctx.fillText('PHIẾU KẾT QUẢ HỌC TẬP', W/2, 58);
+  ctx.fillStyle='#173d79'; ctx.font=f(25,'900');
+  ctx.fillText('BÀI 7 · TRUYỀN VÀ BIẾN ĐỔI CHUYỂN ĐỘNG', W/2, 92);
+  ctx.fillStyle='#5d6f86'; ctx.font=f(14,'500');
+  ctx.fillText('Công nghệ 8 · Tuần 14 - 16', W/2, 116);
+
+  ctx.strokeStyle='#c9d6e6'; ctx.lineWidth=1; ctx.setLineDash([6,5]);
+  ctx.beginPath(); ctx.moveTo(PAD,136); ctx.lineTo(W-PAD,136); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // thông tin
+  let y=168;
+  const info=[['Họ và tên', s.name],['Lớp', s.cls],['Nhóm', s.grp],['Ngày làm', todayStr()]];
+  ctx.textAlign='left';
+  info.forEach(([k,v])=>{
+    ctx.fillStyle='#7a8aa0'; ctx.font=f(15,'500'); ctx.fillText(k, PAD, y);
+    ctx.fillStyle='#1d2b3f'; ctx.font=f(17,'800'); ctx.fillText(v, PAD+150, y);
+    ctx.strokeStyle='#eef2f8'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(PAD,y+12); ctx.lineTo(W-PAD,y+12); ctx.stroke();
+    y+=38;
+  });
+
+  // điểm lớn
+  y+=26;
+  ctx.fillStyle='#173d79'; ctx.font=f(58,'900'); ctx.textAlign='left';
+  ctx.fillText(fmt(sum), PAD, y);
+  const sw=ctx.measureText(fmt(sum)).width;
+  ctx.fillStyle='#8797ab'; ctx.font=f(19,'600');
+  ctx.fillText('/10 điểm', PAD+sw+10, y);
+
+  // chip xếp mức
+  const b=bandOf(sum);
+  const colors={a:['#e6f6ee','#0f7a48'], b:['#e8f1ff','#2457a7'], c:['#fff6e0','#b7791f'], d:['#fdecec','#b23b3b']};
+  const [bg,fg]=colors[b.c]||colors.b;
+  ctx.font=f(14,'800');
+  const tw=ctx.measureText(b.s).width+28;
+  roundRect(ctx, W-PAD-tw, y-26, tw, 32, 16);
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.fillStyle=fg; ctx.textAlign='center';
+  ctx.fillText(b.s, W-PAD-tw/2, y-4);
+
+  // bảng điểm
+  y+=34;
+  const rows=RUBRIC.map(r=>[r.label, fmt(got[r.id]??0)+' / '+fmt(r.max)]);
+  const colX=PAD, colW=W-PAD*2, rowH=40;
+  ctx.fillStyle='#eef4ff'; ctx.fillRect(colX,y,colW,rowH);
+  ctx.fillStyle='#214b89'; ctx.font=f(14,'800'); ctx.textAlign='left';
+  ctx.fillText('Nội dung', colX+12, y+26);
+  ctx.textAlign='right'; ctx.fillText('Điểm', colX+colW-12, y+26);
+  y+=rowH;
+  ctx.strokeStyle='#e3eaf5';
+  rows.forEach(([label,val])=>{
+    ctx.strokeRect(colX,y,colW,rowH);
+    ctx.fillStyle='#1d2b3f'; ctx.font=f(14,'500'); ctx.textAlign='left';
+    ctx.fillText(label, colX+12, y+26);
+    ctx.fillStyle='#1d2b3f'; ctx.font=f(14,'800'); ctx.textAlign='right';
+    ctx.fillText(val, colX+colW-12, y+26);
+    y+=rowH;
+  });
+  ctx.strokeRect(colX,y,colW,rowH);
+  ctx.fillStyle='#173d79'; ctx.font=f(15,'900'); ctx.textAlign='left';
+  ctx.fillText('Tổng', colX+12, y+26);
+  ctx.textAlign='right'; ctx.fillText(fmt(sum)+' / 10', colX+colW-12, y+26);
+  y+=rowH+26;
+
+  // nhận xét
+  const weak=RUBRIC.filter(r=>(got[r.id]??0) < r.max*0.5).map(r=>r.label);
+  const advice = weak.length ? ('Cần xem lại: '+weak.join('; ')+'.') : 'Hoàn thành tốt toàn bộ phần chấm tự động.';
+  ctx.font=f(14,'500');
+  const lines=Math.ceil(advice.length/78)+1;
+  const boxH=22+lines*20;
+  roundRect(ctx, PAD, y, W-PAD*2, boxH, 10);
+  ctx.fillStyle='#f7faff'; ctx.fill(); ctx.strokeStyle='#dbe4f1'; ctx.stroke();
+  ctx.fillStyle='#33465f'; ctx.textAlign='left';
+  wrapText(ctx, advice, PAD+12, y+26, W-PAD*2-24, 20);
+
+  // chân phiếu
+  ctx.fillStyle='#7a8aa0'; ctx.font=f(13,'600'); ctx.textAlign='left';
+  ctx.fillText('GV nhận phiếu và nhập điểm: Nông Văn Hùng · 0973 088 035', PAD, H-46);
+  ctx.textAlign='right';
+  ctx.fillText('Mã: PHT7|'+s.cls+'|'+sum.toFixed(2), W-PAD, H-46);
+
+  return c;
+}
+
+function slipFileName(){
+  const s=studentInfo();
+  const safe=(s.name+' '+s.cls).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+  return 'phieu-diem-'+safe+'.png';
+}
+
+function canvasBlob(c){
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+
+function downloadBlob(blob, name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+/* ---- Hộp gửi: ảnh phiếu điểm ---- */
+async function openZaloBox(){
+  const c = buildSlipCanvas();
+  document.getElementById('slipPreview').src = c.toDataURL('image/png');
+  document.getElementById('zaloBox').classList.add('show');
+  document.getElementById('zaloMsg').value = buildMessage();
+  document.getElementById('zaloState').textContent =
+    'Ảnh phiếu điểm đã tạo. Bấm “Gửi qua Zalo” để chia sẻ ảnh, hoặc “Tải ảnh” rồi gửi tay.';
+}
+
+document.getElementById('btnZalo').onclick = openZaloBox;
+
+document.getElementById('btnCopy').onclick = async ()=>{
+  const c = buildSlipCanvas();
+  document.getElementById('slipPreview').src = c.toDataURL('image/png');
+  document.getElementById('zaloBox').classList.add('show');
+  const blob = await canvasBlob(c);
+  downloadBlob(blob, slipFileName());
+  document.getElementById('zaloState').textContent = 'Đã tải ảnh phiếu điểm về máy.';
+};
+
+document.getElementById('zaloShare').onclick = async ()=>{
+  const c = buildSlipCanvas();
+  const blob = await canvasBlob(c);
+  const file = new File([blob], slipFileName(), {type:'image/png'});
+  const st = document.getElementById('zaloState');
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try{
+      await navigator.share({ files:[file], title:'Phiếu điểm Bài 7', text:'Phiếu điểm của em' });
+      st.textContent = 'Đã mở bảng chia sẻ — chọn Zalo và gửi cho thầy.';
+    }catch(e){ st.textContent = 'Đã huỷ chia sẻ.'; }
+  } else {
+    downloadBlob(blob, slipFileName());
+    window.open('https://zalo.me/'+ZALO_PHONE, '_blank');
+    st.textContent = 'Máy không hỗ trợ chia sẻ trực tiếp: ảnh đã tải về, hãy mở Zalo và gửi ảnh đó.';
+  }
+};
+
+document.getElementById('zaloDownload').onclick = async ()=>{
+  const blob = await canvasBlob(buildSlipCanvas());
+  downloadBlob(blob, slipFileName());
+  document.getElementById('zaloState').textContent = 'Đã tải ảnh phiếu điểm.';
+};
+
+document.getElementById('zaloCopy').onclick = async ()=>{
+  const st = document.getElementById('zaloState');
+  try{
+    const blob = await canvasBlob(buildSlipCanvas());
+    await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+    st.textContent = 'Đã copy ẢNH phiếu điểm — dán vào Zalo.';
+  }catch(e){
+    st.textContent = 'Trình duyệt không cho copy ảnh — dùng “Tải ảnh” rồi gửi.';
+  }
+};
+
+document.getElementById('zaloClose').onclick = ()=> document.getElementById('zaloBox').classList.remove('show');
+
+document.getElementById('btnNextSlip').onclick = ()=>{
+  document.getElementById('overlay').classList.remove('show');
+  fillSlip();
+  show(total - 1);
+};
+
+/* ================= 7. Video: bấm để phát (không tự tải khi mở) ================= */
+document.querySelectorAll('.videocard[data-yt]').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    const id = card.dataset.yt;
+    card.innerHTML = '<iframe style="width:100%;height:100%;border:0" '
+      + 'src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" '
+      + 'title="Video minh hoạ" allow="accelerometer;autoplay;encrypted-media;picture-in-picture" '
+      + 'allowfullscreen></iframe>';
+  });
+});
+
+/* ================= 8. Khởi động ================= */
+/* Chế độ tự kiểm: mở #demo10 để điền đáp án đúng và xem kết quả mẫu 10/10 */
+function fillCorrect(){
+  const set=(q,v)=>{
+    const box=document.querySelector('.opts[data-q="'+q+'"]');
+    box.dataset.value=v;
+    box.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel', o.dataset.v===v));
+  };
+  set('q1','a'); set('q2','b');
+  ['belt','chain','gear'].forEach(id=>zones[0].appendChild(document.querySelector('.tag[data-id="'+id+'"]')));
+  ['slider','rocker'].forEach(id=>zones[1].appendChild(document.querySelector('.tag[data-id="'+id+'"]')));
+  document.getElementById('out1').value='Tịnh tiến qua lại';
+  document.getElementById('out2').value='Lắc';
+  Object.entries(TF).forEach(([n,v])=>{
+    const c=document.querySelector('input[name="'+n+'"][value="'+v+'"]'); if(c) c.checked=true;
+  });
+  document.getElementById('calc1').value='2';
+  document.getElementById('speed1').value='chậm bằng một nửa';
+  document.getElementById('calc2').value='2';
+  document.getElementById('direction').value='ngược chiều';
+  document.getElementById('word1').value='nhanh';
+  document.getElementById('app1').value='Bộ truyền đai';
+  document.getElementById('app2').value='Tay quay – con trượt';
+  document.getElementById('app3').value='Bộ truyền bánh răng';
+  document.getElementById('nb1').value='Bánh dẫn';
+  document.getElementById('nb2').value='Dây đai';
+  document.getElementById('nb3').value='Bánh bị dẫn';
+  document.getElementById('nb4').value='Tay quay';
+  document.getElementById('nb5').value='Thanh truyền';
+  document.getElementById('nb6').value='Con trượt';
+}
+
+fit(); restore();
+/* Cho phép mở thẳng một slide: #4 hoặc #result (dùng khi trình chiếu / kiểm thử) */
+const _hash = location.hash.replace('#', '');
+if (_hash === 'demo10') { fillCorrect(); show(total - 1); setTimeout(showResult, 80); }
+else if (_hash === 'phieu') { show(total - 1); setTimeout(fillSlip, 60); }
+else if (_hash === 'zalo') { show(total - 1); setTimeout(openZaloBox, 80); }
+else if (_hash === 'result') { show(total - 1); setTimeout(showResult, 80); }
+else show(_hash && !isNaN(+_hash) ? (+_hash) - 1 : Number(localStorage.getItem('pht7_slide') || 0));
+
+/* Ảnh: dùng assets/<key>.jpg nếu có, không thì giữ khung minh hoạ mặc định */
+document.querySelectorAll('.frame[data-img]').forEach(f=>{
+  const key = f.dataset.img;
+  const img = new Image();
+  const exts = ['jpg','jpeg','png','webp'];
+  let i = 0;
+  img.onload = ()=>{ f.innerHTML=''; img.alt='Hình minh hoạ'; f.appendChild(img); };
+  img.onerror = ()=>{ if(++i < exts.length) img.src = 'assets/'+key+'.'+exts[i]; };
+  img.src = 'assets/'+key+'.'+exts[0];
+});
+</script>
+</body>
+</html>

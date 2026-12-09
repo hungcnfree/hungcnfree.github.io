@@ -644,6 +644,126 @@
       transform: scale(1.05);
     }
 
+
+    /* Version, Updated, Direct URL & Secondary Action Buttons */
+    .card-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 8px;
+    }
+    .ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(29, 78, 216, 0.1);
+      color: #1d4ed8;
+      border: 1px solid rgba(29, 78, 216, 0.22);
+    }
+    [data-theme="dark"] .ver-pill {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+    }
+    [data-theme="dark"] .badge-pill {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+    .updated-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-left: auto;
+    }
+    .card-url-row {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px dashed var(--card-border);
+      font-size: 12px;
+      font-family: Consolas, ui-monospace, monospace;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-url-row a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .card-url-row a:hover {
+      color: var(--brand-primary);
+      text-decoration: underline;
+    }
+    .card-sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .dl-pptx-btn {
+      flex: 1 1 auto;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ea580c, #d97706);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.22);
+    }
+    .dl-pptx-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .extra-link-btn {
+      flex: 0 1 auto;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(236, 72, 153, 0.12);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      color: #be185d;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    [data-theme="dark"] .extra-link-btn {
+      background: rgba(244, 114, 182, 0.16);
+      color: #f9a8d4;
+    }
+    .extra-link-btn:hover {
+      background: rgba(236, 72, 153, 0.2);
+      transform: translateY(-1px);
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -854,7 +974,7 @@
 
       <!-- Quick Stats -->
       <div class="stats-row">
-        <div class="stat-chip">🚀 <span class="num" id="totalCountDisplay">7</span> Dự án tương tác</div>
+        <div class="stat-chip">🚀 <span class="num" id="totalCountDisplay">10</span> Dự án tương tác</div>
         <div class="stat-chip">📚 <span class="num">Khối 8 & 9</span> Chuẩn SGK</div>
         <div class="stat-chip">🤝 <span class="num">Cộng đồng</span> Học tập & Chia sẻ</div>
       </div>
@@ -884,9 +1004,9 @@
           <div class="filter-label">🎓 Khối học:</div>
           <div class="pills-container" id="gradePills">
             <button class="pill-btn active" data-grade="all">Tất cả</button>
-            <button class="pill-btn" data-grade="8">Lớp 8 (4)</button>
+            <button class="pill-btn" data-grade="8">Lớp 8 (6)</button>
             <button class="pill-btn" data-grade="9">Lớp 9 (2)</button>
-            <button class="pill-btn" data-grade="gv">Giáo viên (1)</button>
+            <button class="pill-btn" data-grade="gv">Giáo viên (2)</button>
           </div>
         </div>
 
@@ -907,7 +1027,7 @@
 
       <!-- Summary & Reset -->
       <div class="status-summary">
-        <span id="resultCountText">Đang hiển thị 7 dự án</span>
+        <span id="resultCountText">Đang hiển thị 10 dự án</span>
         <button id="resetFilterBtn" class="reset-btn">↺ Đặt lại bộ lọc</button>
       </div>
 
@@ -937,7 +1057,7 @@
       </div>
 
       <div class="footer-copy">
-        Bản quyền nội dung học liệu © <span id="currentYear"></span> · Thầy Nông Văn Hùng · <em>"Ta chia sẻ Ai cùng tiến bước"</em>
+        © <span id="currentYear"></span> Thầy Nông Văn Hùng &amp; Cộng đồng AI Giáo dục Đồng Nai · <em>"Ta chia sẻ Ai cùng tiến bước"</em>
       </div>
     </div>
   </footer>
@@ -950,123 +1070,242 @@
     // Inlined fallback data ensuring 100% functionality even when offline (file:///)
     const FALLBACK_PROJECTS = [
       {
-        "id": "lbg-dongnai",
-        "name": "Trợ Lý Giáo Viên - Workspace",
-        "lesson": "Cộng đồng Giáo viên Đồng Nai · v6.1.0",
-        "grade": "gv",
-        "category": "Công cụ tiện ích",
-        "icon": "🌻",
-        "badge": "v6.1.0 · KHGĐ 2 Bước & Lịch 4 Tab",
-        "color": "#10b981",
-        "desc": "Ứng dụng desktop & tiện ích cho giáo viên Đồng Nai: kiểm định Kế hoạch giáo dục (KHGĐ) 2 bước & tự sửa PPCT, lịch dạy 4 tab (Tuần hiện tại, Tuần sau, Học kỳ, Cả năm), xuất PDF 1 chạm và thao tác cổng dữ liệu trực tuyến.",
-        "path": "https://hungcnfree.github.io/lbg-dongnai/",
-        "tags": ["csdl", "lịch báo giảng", "kế hoạch giáo dục", "tự động hóa", "giáo viên", "đồng nai", "telerik", "1-click", "excel"]
+            "id": "b7cn8",
+            "name": "Truyền và biến đổi chuyển động – Bài giảng PowerPoint tương tác & TTS",
+            "lesson": "Bài 7 · Công nghệ 8 (Tuần 14–16)",
+            "grade": "8",
+            "category": "Bài giảng E-learning",
+            "icon": "⚙️",
+            "badge": "Mới nhất · Chuẩn YCCĐ SGK",
+            "version": "HTML5 v2.0 · PPTX v9",
+            "updated": "09/12/2026",
+            "color": "#1d4ed8",
+            "desc": "Bài giảng E-learning 13 slide cảm hứng PowerPoint tương tác 16:9 (F5 từng bước, khung Ghi vở, bút Laser, phân nhịp Tiết 14–16), 4 mô phỏng SVG, 17 thoại CIT Voice Studio, Phiếu học tập tương tác thang 10 gửi Zalo và đính kèm file PowerPoint v9 (52 slide · 34 audio TTS) tải trực tiếp.",
+            "path": "https://hungcnfree.github.io/b7cn8/",
+            "pptxUrl": "https://hungcnfree.github.io/b7cn8/downloads/b7_truyen_va_bien_doi_chuyen_dong_audio_v9.pptx",
+            "pptxLabel": "📥 Tải PPTX v9",
+            "extraUrl": "https://hungcnfree.github.io/b7cn8/phieu-tuong-tac/Phieu_tuong_tac_Bai7_CN8_16x9.html",
+            "extraLabel": "📝 Phiếu 16:9",
+            "tags": [
+                  "truyền chuyển động",
+                  "biến đổi chuyển động",
+                  "truyền động đai",
+                  "bánh răng",
+                  "truyền động xích",
+                  "tay quay con trượt",
+                  "tay quay thanh lắc",
+                  "tỉ số truyền",
+                  "powerpoint v9",
+                  "tts",
+                  "phiếu tương tác",
+                  "kết nối tri thức",
+                  "e-learning",
+                  "lớp 8"
+            ]
       },
       {
-        "id": "b6cn8",
-        "name": "Vật liệu cơ khí – Thí nghiệm ảo & 10 Ải thử thách",
-        "lesson": "Bài 6 · Công nghệ 8",
-        "grade": "8",
-        "category": "Bài giảng E-learning",
-        "icon": "⚙️",
-        "badge": "Mới nhất · Chuẩn SGK",
-        "color": "#0284c7",
-        "desc": "Bài giảng E-learning 12 slide chuẩn SGK Kết nối tri thức. Giọng đọc phòng thu CIT Voice Studio Thầy Quốc Tuấn, Trúc Ly, Adam Bựa; thí nghiệm ảo SVG uốn/đập/dẫn điện/mài tia lửa và 10 ải trắc nghiệm phản biện thông minh.",
-        "path": "https://hungcnfree.github.io/b6cn8/",
-        "tags": ["vật liệu cơ khí", "kim loại", "phi kim loại", "gang", "thép", "chất dẻo", "cao su", "thí nghiệm ảo", "kết nối tri thức", "e-learning", "lớp 8"]
+            "id": "lbg-dongnai",
+            "name": "Trợ Lý Giáo Viên - Workspace",
+            "lesson": "Cộng đồng Giáo viên Đồng Nai",
+            "grade": "gv",
+            "category": "Công cụ tiện ích",
+            "icon": "🌻",
+            "badge": "KHGĐ 2 Bước & Lịch 4 Tab",
+            "version": "v6.1.0",
+            "updated": "08/12/2026",
+            "color": "#10b981",
+            "desc": "Ứng dụng desktop & tiện ích cho giáo viên: kiểm định Kế hoạch giáo dục (KHGĐ) 2 bước & tự sửa PPCT, lịch dạy 4 tab (Tuần hiện tại, Tuần sau, Học kỳ, Cả năm), xuất PDF 1 chạm và thao tác cổng dữ liệu trực tuyến.",
+            "path": "https://hungcnfree.github.io/lbg-dongnai/",
+            "tags": [
+                  "csdl",
+                  "lịch báo giảng",
+                  "kế hoạch giáo dục",
+                  "tự động hóa",
+                  "giáo viên",
+                  "đồng nai",
+                  "telerik",
+                  "1-click",
+                  "excel"
+            ]
       },
       {
-        "id": "b5cn8",
-        "name": "Bản vẽ nhà – Nhiệm vụ Thợ nhện",
-        "lesson": "Bài 5 · Công nghệ 8",
-        "grade": "8",
-        "category": "Bài giảng E-learning",
-        "icon": "🕷️",
-        "badge": "Chuẩn SGK",
-        "color": "#0ea5e9",
-        "desc": "Bài giảng E-learning 15 slide chuẩn SGK Kết nối tri thức. Học sinh đồng hành cùng Thợ nhện giải mã các ký hiệu quy ước và thực hành đọc bản vẽ nhà hoàn chỉnh.",
-        "path": "https://hungcnfree.github.io/b5cn8/",
-        "tags": ["bản vẽ nhà", "thợ nhện", "kết nối tri thức", "e-learning", "lớp 8", "slide"]
+            "id": "b6cn8",
+            "name": "Vật liệu cơ khí – Thí nghiệm ảo & 10 Ải thử thách",
+            "lesson": "Bài 6 · Công nghệ 8",
+            "grade": "8",
+            "category": "Bài giảng E-learning",
+            "icon": "🔩",
+            "badge": "Chuẩn SGK · TTS",
+            "version": "v1.2",
+            "updated": "01/12/2026",
+            "color": "#0284c7",
+            "desc": "Bài giảng E-learning 12 slide chuẩn SGK Kết nối tri thức. Giọng đọc phòng thu CIT Voice Studio; thí nghiệm ảo SVG uốn/đập/dẫn điện/mài tia lửa và 10 ải trắc nghiệm phản biện thông minh.",
+            "path": "https://hungcnfree.github.io/b6cn8/",
+            "tags": [
+                  "vật liệu cơ khí",
+                  "kim loại",
+                  "phi kim loại",
+                  "gang",
+                  "thép",
+                  "chất dẻo",
+                  "cao su",
+                  "thí nghiệm ảo",
+                  "kết nối tri thức",
+                  "e-learning",
+                  "lớp 8"
+            ]
       },
       {
-        "id": "b4cn8",
-        "name": "Kỹ sư lắp ráp tập sự – Bản vẽ lắp",
-        "lesson": "Bài 4 · Công nghệ 8",
-        "grade": "8",
-        "category": "Trò chơi học tập",
-        "icon": "🛠️",
-        "badge": "Game tương tác",
-        "color": "#10b981",
-        "desc": "Trò chơi nhập vai kỹ sư cơ khí tập sự; giúp học sinh nắm vững quy trình đọc bản vẽ lắp và thao tác thứ tự tháo – lắp cụm chi tiết cơ khí trực quan.",
-        "path": "https://hungcnfree.github.io/b4cn8/",
-        "tags": ["bản vẽ lắp", "kỹ sư tập sự", "cơ khí", "lắp ráp", "trò chơi", "lớp 8"]
+            "id": "b5cn8",
+            "name": "Bản vẽ nhà – Nhiệm vụ Thợ nhện",
+            "lesson": "Bài 5 · Công nghệ 8",
+            "grade": "8",
+            "category": "Bài giảng E-learning",
+            "icon": "🕷️",
+            "badge": "Chuẩn SGK",
+            "version": "v1.1",
+            "updated": "18/11/2026",
+            "color": "#0ea5e9",
+            "desc": "Bài giảng E-learning 15 slide chuẩn SGK Kết nối tri thức. Học sinh đồng hành cùng Thợ nhện giải mã các ký hiệu quy ước và thực hành đọc bản vẽ nhà hoàn chỉnh.",
+            "path": "https://hungcnfree.github.io/b5cn8/",
+            "tags": [
+                  "bản vẽ nhà",
+                  "thợ nhện",
+                  "kết nối tri thức",
+                  "e-learning",
+                  "lớp 8",
+                  "slide"
+            ]
       },
       {
-        "id": "b3cn8",
-        "name": "Thợ cơ khí tập sự – Bản vẽ chi tiết",
-        "lesson": "Bài 3 · Công nghệ 8",
-        "grade": "8",
-        "category": "Trò chơi học tập",
-        "icon": "📐",
-        "badge": "Thực hành ảo",
-        "color": "#f59e0b",
-        "desc": "Thử thách nhập vai thợ cơ khí tìm hiểu 4 nội dung cốt lõi của bản vẽ chi tiết: khung tên, hình biểu diễn, kích thước và yêu cầu kỹ thuật gia công.",
-        "path": "https://hungcnfree.github.io/b3cn8/",
-        "tags": ["bản vẽ chi tiết", "thợ cơ khí", "kích thước", "khung tên", "lớp 8"]
+            "id": "b4cn8",
+            "name": "Kỹ sư lắp ráp tập sự – Bản vẽ lắp",
+            "lesson": "Bài 4 · Công nghệ 8",
+            "grade": "8",
+            "category": "Trò chơi học tập",
+            "icon": "🛠️",
+            "badge": "Game tương tác",
+            "version": "v1.0",
+            "updated": "13/11/2026",
+            "color": "#10b981",
+            "desc": "Trò chơi nhập vai kỹ sư cơ khí tập sự; giúp học sinh nắm vững quy trình đọc bản vẽ lắp và thao tác thứ tự tháo – lắp cụm chi tiết cơ khí trực quan.",
+            "path": "https://hungcnfree.github.io/b4cn8/",
+            "tags": [
+                  "bản vẽ lắp",
+                  "kỹ sư tập sự",
+                  "cơ khí",
+                  "lắp ráp",
+                  "trò chơi",
+                  "lớp 8"
+            ]
       },
       {
-        "id": "b2_cn8",
-        "name": "Viewer 3D – Hình chiếu vuông góc",
-        "lesson": "Bài 2 · Công nghệ 8",
-        "grade": "8",
-        "category": "Viewer 3D & Mô phỏng",
-        "icon": "🧊",
-        "badge": "Mô hình 3D",
-        "color": "#8b5cf6",
-        "desc": "Mô hình vật thể 3D đa chiều tương tác trực tiếp; giúp học sinh dễ dàng quan sát, liên hệ và đối chiếu các hướng chiếu đứng, bằng và cạnh trong không gian.",
-        "path": "https://hungcnfree.github.io/b2_cn8/",
-        "tags": ["hình chiếu", "3D", "vẽ kỹ thuật", "hình chiếu đứng", "lớp 8"]
+            "id": "b3cn8",
+            "name": "Thợ cơ khí tập sự – Bản vẽ chi tiết",
+            "lesson": "Bài 3 · Công nghệ 8",
+            "grade": "8",
+            "category": "Trò chơi học tập",
+            "icon": "📐",
+            "badge": "Thực hành ảo",
+            "version": "v1.0",
+            "updated": "13/11/2026",
+            "color": "#f59e0b",
+            "desc": "Thử thách nhập vai thợ cơ khí tìm hiểu 4 nội dung cốt lõi của bản vẽ chi tiết: khung tên, hình biểu diễn, kích thước và yêu cầu kỹ thuật gia công.",
+            "path": "https://hungcnfree.github.io/b3cn8/",
+            "tags": [
+                  "bản vẽ chi tiết",
+                  "thợ cơ khí",
+                  "kích thước",
+                  "khung tên",
+                  "lớp 8"
+            ]
       },
       {
-        "id": "b3cn9",
-        "name": "Thí nghiệm ảo – Thiết kế mạng điện",
-        "lesson": "Bài 3 · Công nghệ 9",
-        "grade": "9",
-        "category": "Thí nghiệm ảo",
-        "icon": "💡",
-        "badge": "Mô phỏng điện",
-        "color": "#ec4899",
-        "desc": "Phòng thực hành ảo vẽ sơ đồ và chạy thử nghiệm mạng điện gia đình: aptomat, cầu chì, công tắc, bóng đèn; mô phỏng bật/tắt và kiểm tra an toàn điện.",
-        "path": "https://hungcnfree.github.io/b3cn9/",
-        "tags": ["mạch điện", "thí nghiệm ảo", "sơ đồ nguyên lý", "an toàn điện", "lớp 9"]
+            "id": "b2_cn8",
+            "name": "Viewer 3D – Hình chiếu vuông góc",
+            "lesson": "Bài 2 · Công nghệ 8",
+            "grade": "8",
+            "category": "Viewer 3D & Mô phỏng",
+            "icon": "🧊",
+            "badge": "Mô hình 3D",
+            "version": "v1.0",
+            "updated": "13/11/2026",
+            "color": "#8b5cf6",
+            "desc": "Mô hình vật thể 3D đa chiều tương tác trực tiếp; giúp học sinh dễ dàng quan sát, liên hệ và đối chiếu các hướng chiếu đứng, bằng và cạnh trong không gian.",
+            "path": "https://hungcnfree.github.io/b2_cn8/",
+            "tags": [
+                  "hình chiếu",
+                  "3D",
+                  "vẽ kỹ thuật",
+                  "hình chiếu đứng",
+                  "lớp 8"
+            ]
       },
       {
-        "id": "b5cn9",
-        "name": "Tính toán chi phí mạng điện trong nhà",
-        "lesson": "Bài 5 · Công nghệ 9",
-        "grade": "9",
-        "category": "Bài giảng E-learning",
-        "icon": "⚡",
-        "badge": "Bảng tính thông minh",
-        "color": "#3b82f6",
-        "desc": "Bài giảng điện tử sư phạm kèm bảng tính tự động; học sinh tự lựa chọn danh mục thiết bị, điền đơn giá thị trường và lập dự toán chi phí lắp đặt mạng điện.",
-        "path": "https://hungcnfree.github.io/b5cn9/",
-        "tags": ["chi phí mạng điện", "dự toán", "bảng tính", "e-learning", "lớp 9"]
+            "id": "b3cn9",
+            "name": "Thí nghiệm ảo – Thiết kế mạng điện",
+            "lesson": "Bài 3 · Công nghệ 9",
+            "grade": "9",
+            "category": "Thí nghiệm ảo",
+            "icon": "💡",
+            "badge": "Mô phỏng điện",
+            "version": "v1.0",
+            "updated": "13/11/2026",
+            "color": "#ec4899",
+            "desc": "Phòng thực hành ảo vẽ sơ đồ và chạy thử nghiệm mạng điện gia đình: aptomat, cầu chì, công tắc, bóng đèn; mô phỏng bật/tắt và kiểm tra an toàn điện.",
+            "path": "https://hungcnfree.github.io/b3cn9/",
+            "tags": [
+                  "mạch điện",
+                  "thí nghiệm ảo",
+                  "sơ đồ nguyên lý",
+                  "an toàn điện",
+                  "lớp 9"
+            ]
       },
       {
-        "id": "chamtracnghiem",
-        "name": "Chấm trắc nghiệm bằng Camera",
-        "lesson": "Công nghệ 6, 7, 8, 9",
-        "grade": "gv",
-        "category": "Công cụ tiện ích",
-        "icon": "📷",
-        "badge": "Tiện ích số",
-        "color": "#6366f1",
-        "desc": "Tiện ích thông minh dành cho giáo viên và học sinh; quét và chấm phiếu thi trắc nghiệm trực tiếp qua camera máy tính hoặc điện thoại, tính điểm siêu tốc.",
-        "path": "https://hungcnfree.github.io/chamtracnghiem/",
-        "tags": ["chấm bài", "camera", "trắc nghiệm", "giáo viên", "tiện ích", "thông minh"]
+            "id": "b5cn9",
+            "name": "Tính toán chi phí mạng điện trong nhà",
+            "lesson": "Bài 5 · Công nghệ 9",
+            "grade": "9",
+            "category": "Bài giảng E-learning",
+            "icon": "⚡",
+            "badge": "Bảng tính thông minh",
+            "version": "v1.0",
+            "updated": "13/11/2026",
+            "color": "#3b82f6",
+            "desc": "Bài giảng điện tử sư phạm kèm bảng tính tự động; học sinh tự lựa chọn danh mục thiết bị, điền đơn giá thị trường và lập dự toán chi phí lắp đặt mạng điện.",
+            "path": "https://hungcnfree.github.io/b5cn9/",
+            "tags": [
+                  "chi phí mạng điện",
+                  "dự toán",
+                  "bảng tính",
+                  "e-learning",
+                  "lớp 9"
+            ]
+      },
+      {
+            "id": "chamtracnghiem",
+            "name": "Chấm trắc nghiệm bằng Camera",
+            "lesson": "Công nghệ 6, 7, 8, 9",
+            "grade": "gv",
+            "category": "Công cụ tiện ích",
+            "icon": "📷",
+            "badge": "Tiện ích số",
+            "version": "v1.0",
+            "updated": "13/11/2026",
+            "color": "#6366f1",
+            "desc": "Tiện ích thông minh dành cho giáo viên và học sinh; quét và chấm phiếu thi trắc nghiệm trực tiếp qua camera máy tính hoặc điện thoại, tính điểm siêu tốc.",
+            "path": "https://hungcnfree.github.io/chamtracnghiem/",
+            "tags": [
+                  "chấm bài",
+                  "camera",
+                  "trắc nghiệm",
+                  "giáo viên",
+                  "tiện ích",
+                  "thông minh"
+            ]
       }
-    ];
+];
 
     let projects = [...FALLBACK_PROJECTS];
     let selectedGrade = 'all';
@@ -1082,10 +1321,25 @@
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const toast = document.getElementById('toast');
 
-    // Load projects.json if available
+    // Đồng bộ tự động mọi con số thống kê và bộ lọc theo dữ liệu thực tế
+    function updateDynamicCounts() {
+      const totalEl = document.getElementById('totalCountDisplay');
+      if (totalEl) totalEl.textContent = projects.length;
+      const g8 = projects.filter(p => p.grade === '8').length;
+      const g9 = projects.filter(p => p.grade === '9').length;
+      const gv = projects.filter(p => p.grade === 'gv').length;
+      const b8 = document.querySelector('#gradePills [data-grade="8"]');
+      const b9 = document.querySelector('#gradePills [data-grade="9"]');
+      const bgv = document.querySelector('#gradePills [data-grade="gv"]');
+      if (b8) b8.textContent = `Lớp 8 (${g8})`;
+      if (b9) b9.textContent = `Lớp 9 (${g9})`;
+      if (bgv) bgv.textContent = `Giáo viên (${gv})`;
+    }
+
+    // Load projects.json (luôn ưu tiên bản mới nhất không dùng cache cũ)
     async function loadProjectsData() {
       try {
-        const res = await fetch('projects.json');
+        const res = await fetch('projects.json?v=' + Date.now(), { cache: 'no-cache' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
@@ -1095,6 +1349,7 @@
       } catch (e) {
         console.log('Using fallback local projects data.');
       }
+      updateDynamicCounts();
       renderCards();
     }
 
@@ -1164,7 +1419,20 @@
               <div class="card-body">
                 <div class="lesson-tag">${item.lesson}</div>
                 <h2 class="card-title">${item.name}</h2>
+                <div class="card-meta-strip">
+                  ${item.version ? `<span class="ver-pill">🔖 ${item.version}</span>` : ''}
+                  ${item.badge ? `<span class="badge-pill">${item.badge}</span>` : ''}
+                  ${item.updated ? `<span class="updated-pill">🕒 ${item.updated}</span>` : ''}
+                </div>
                 <p class="card-desc">${item.desc}</p>
+                <div class="card-url-row" title="${item.path}">
+                  🔗 <a href="${item.path}" target="_blank" rel="noopener noreferrer">${item.path.replace(/^https?:\/\//, '')}</a>
+                </div>
+                ${(item.pptxUrl || item.extraUrl) ? `
+                <div class="card-sub-actions">
+                  ${item.pptxUrl ? `<a href="${item.pptxUrl}" download class="dl-pptx-btn" title="Tải trực tiếp file PowerPoint bản mới nhất">${item.pptxLabel || '📥 Tải PPTX'}</a>` : ''}
+                  ${item.extraUrl ? `<a href="${item.extraUrl}" target="_blank" rel="noopener noreferrer" class="extra-link-btn" title="Mở học liệu bổ trợ">${item.extraLabel || '📝 Học liệu kèm'}</a>` : ''}
+                </div>` : ''}
               </div>
             </div>
 
@@ -1173,7 +1441,7 @@
                 <span>Vào học ngay</span>
                 <span>➔</span>
               </a>
-              <button class="share-btn" onclick="copyProjectLink('${item.path}', '${item.name}')" title="Sao chép link chia sẻ">
+              <button class="share-btn" onclick="copyProjectLink('${item.path}', '${item.name.replace(/'/g, "\\'")}')" title="Sao chép link chia sẻ">
                 🔗
               </button>
             </div>

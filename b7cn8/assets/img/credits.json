@@ -1,0 +1,79 @@
+{
+  "xedap": {
+    "file": "xedap.jpg",
+    "caption": "Xe đạp trên đường phố",
+    "license": "CC0",
+    "author": "Syced",
+    "page": "https://commons.wikimedia.org/wiki/File%3ABicycle_lane_in_Hyderabad_Hitec_City%2C_autorickshaw_parked_on_it.jpg"
+  },
+  "quat": {
+    "file": "quat.jpg",
+    "caption": "Quạt điện trong phòng",
+    "license": "CC BY 2.0",
+    "author": "Sharon Hahn Darlin",
+    "page": "https://commons.wikimedia.org/wiki/File%3ABancroft_Hotel%2C_Berkeley%2C_California_-_Room_with_ceiling_fan.jpg"
+  },
+  "tayquay": {
+    "file": "tayquay.jpg",
+    "caption": "Máy móc trong xưởng",
+    "license": "CC BY 2.0",
+    "author": "Shixart1985",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachine_tools_are_busy_in_a_factory_giving_shape_to_materials_in_a_factory.jpg"
+  },
+  "xich": {
+    "file": "xich.jpg",
+    "caption": "Bánh sau xe đạp",
+    "license": "No restrictions",
+    "author": "Internet Archive Book Images",
+    "page": "https://commons.wikimedia.org/wiki/File%3AThe_Wheel_and_cycling_trade_review_%281889%29_%2814749391836%29.jpg"
+  },
+  "daydai": {
+    "file": "daydai.jpg",
+    "caption": "Bộ truyền bánh đai – dây đai",
+    "license": "Public domain",
+    "author": "",
+    "page": "https://commons.wikimedia.org/wiki/File%3AGeneral_view_of_heavy-timber_roof_trussing_in_machine_shop_showing_line_shaft_and_belt_drive_pulley_systems_that_powered_machinery._-_Hacienda_Mercedita_Foundry%2C_Sabanetas%2C_Ponce_HAER_PR%2C6-SABA%2C1A-1.tif"
+  },
+  "banhrang": {
+    "file": "banhrang.jpg",
+    "caption": "Cặp bánh răng ăn khớp",
+    "license": "CC BY-SA 4.0",
+    "author": "A7N8X",
+    "page": "https://commons.wikimedia.org/wiki/File%3ACambio_innesti_frontali.jpg"
+  },
+  "maykhau": {
+    "file": "maykhau.jpg",
+    "caption": "Máy khâu",
+    "license": "CC BY-SA 4.0",
+    "author": "Tadeáš Bednarz",
+    "page": "https://commons.wikimedia.org/wiki/File%3AWoman_sewing_a_face_mask_with_a_Singer_machine_09.jpg"
+  },
+  "nguoidapxe": {
+    "file": "nguoidapxe.jpg",
+    "caption": "Người đạp xe trên phố",
+    "license": "Public domain",
+    "author": "WrS.tm.pl",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMicromobility_in_Warsaw._A_person_riding_a_bicycle_on_M%C5%82ynarska_Street.jpg"
+  },
+  "gatnuoc": {
+    "file": "gatnuoc.jpg",
+    "caption": "Cần gạt nước kính ô tô",
+    "license": "CC BY 2.0",
+    "author": "Shixart1985",
+    "page": "https://commons.wikimedia.org/wiki/File%3AWipers_clear_rain_from_a_blue_car_as_droplets_cling_to_the_windshield_in_a_green_environment.jpg"
+  },
+  "maykhoan": {
+    "file": "maykhoan.jpg",
+    "caption": "Máy khoan bàn trong xưởng",
+    "license": "CC0",
+    "author": "Adi Goldstein adigold1",
+    "page": "https://commons.wikimedia.org/wiki/File%3AThe_Workshop_%28Unsplash%29.jpg"
+  },
+  "dongco": {
+    "file": "dongco.jpg",
+    "caption": "Động cơ điện nhỏ",
+    "license": "CC BY 4.0",
+    "author": "Trougnouf",
+    "page": "https://commons.wikimedia.org/wiki/File%3ACyclonudista_2018_DSCF6599.jpg"
+  }
+}
