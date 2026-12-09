@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>8A5 - Điểm danh</title>
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -13,6 +15,8 @@
       color: #1e293b;
     }
     .hht-card { box-shadow: 0 6px 20px -6px rgba(244, 63, 94, 0.14); }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spin { display: inline-block; animation: spinSlow 0.8s linear infinite; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -24,12 +28,14 @@
         </span>
         <div>
           <h1 class="text-xl font-extrabold tracking-tight leading-none">8A5</h1>
-          <span class="text-[11px] font-medium text-amber-100">Cập nhật trực tiếp</span>
+          <span id="syncStatusSub" class="text-[11px] font-medium text-amber-100">Cập nhật trực tiếp</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
         <span id="updatedAtLabel" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/20">Đang tải...</span>
-        <button id="refreshBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-rose-600 hover:bg-orange-50 cursor-pointer">Làm mới</button>
+        <button id="refreshBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-rose-600 hover:bg-orange-50 cursor-pointer flex items-center gap-1 disabled:opacity-60">
+          <span id="refreshIcon">↻</span><span>Làm mới</span>
+        </button>
       </div>
     </div>
   </header>
@@ -78,12 +84,53 @@
 
   <script>
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxQq4VNfUgWxBQ6Lu59H59rfuDeRjoNUSbeTtF0CR1mNDZpLef96fdzcsf9_QvRSo82xw/exec';
+    const STORAGE_KEY = '8A5_2627_ATTENDANCE_CACHE_V1';
+    const AUTO_SYNC_INTERVAL_MS = 180000; // Tự đồng bộ nền mỗi 3 phút
+
     let appData = null;
     let activeTab = 'today';
     let chartInstance = null;
+    let isFetching = false;
+    let lastSyncTs = 0;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function removeDiacritics(str) {
       return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+    }
+
+    function setSyncState(syncing, note) {
+      const btn = document.getElementById('refreshBtn');
+      const icon = document.getElementById('refreshIcon');
+      const sub = document.getElementById('syncStatusSub');
+      btn.disabled = syncing;
+      icon.classList.toggle('spin', syncing);
+      if (note) {
+        sub.textContent = note;
+      } else {
+        sub.textContent = syncing ? 'Đang đồng bộ mới...' : 'Cập nhật trực tiếp';
+      }
+    }
+
+    function readLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeLocalCache(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
     }
 
     function renderSessionBlock(label, list) {
@@ -95,7 +142,7 @@
       }
       const rows = list.map((item, i) => {
         const isK = item.type === 'K';
-        return `<div class="flex items-center justify-between py-2.5 px-3 rounded-2xl border ${isK ? 'bg-rose-50 border-rose-200' : 'bg-orange-50/50 border-orange-100'}"><span class="text-sm font-semibold text-slate-800">${i + 1}. ${item.name}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isK ? 'bg-rose-600 text-white' : 'bg-teal-100 text-teal-800'}">${isK ? 'Không phép' : 'Có phép'}</span></div>`;
+        return `<div class="flex items-center justify-between py-2.5 px-3 rounded-2xl border ${isK ? 'bg-rose-50 border-rose-200' : 'bg-orange-50/50 border-orange-100'}"><span class="text-sm font-semibold text-slate-800">${i + 1}. ${escapeHtml(item.name)}</span><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isK ? 'bg-rose-600 text-white' : 'bg-teal-100 text-teal-800'}">${isK ? 'Không phép' : 'Có phép'}</span></div>`;
       }).join('');
       return `<div><div class="text-xs font-bold text-orange-700 mb-2">${label} (${list.length} vắng)</div><div class="space-y-2">${rows}</div></div>`;
     }
@@ -118,6 +165,7 @@
     }
 
     function renderMonthChart(stats) {
+      if (typeof Chart === 'undefined') return;
       const ctx = document.getElementById('monthChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
       chartInstance = new Chart(ctx, {
@@ -145,7 +193,7 @@
       const container = document.getElementById('monthList');
       container.innerHTML = filtered.length === 0
         ? '<div class="py-6 text-center text-xs text-slate-400">Không có dữ liệu phù hợp.</div>'
-        : filtered.map(s => `<div class="py-3 flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-sm font-bold text-slate-800">${s.name}</div><div class="text-xs text-slate-500 mt-0.5">${s.details.join(' • ')}</div></div><div class="shrink-0 flex items-center gap-1"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">${s.P} P</span>${s.K > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">${s.K} K</span>` : ''}</div></div>`).join('');
+        : filtered.map(s => `<div class="py-3 flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-sm font-bold text-slate-800">${escapeHtml(s.name)}</div><div class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.details.join(' • '))}</div></div><div class="shrink-0 flex items-center gap-1"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">${s.P} P</span>${s.K > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">${s.K} K</span>` : ''}</div></div>`).join('');
     }
 
     function renderAll(data) {
@@ -166,28 +214,46 @@
       if (activeTab === 'month') renderMonthChart(stats);
     }
 
-    function renderError(msg) {
-      document.getElementById('updatedAtLabel').textContent = 'Lỗi tải dữ liệu';
-      document.getElementById('todayContent').innerHTML = `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">${msg}</div>`;
+    function handleFetchSuccess(data) {
+      isFetching = false;
+      lastSyncTs = Date.now();
+      writeLocalCache(data);
+      renderAll(data);
+      setSyncState(false, 'Đã đồng bộ trực tiếp');
     }
 
-    function fetchData() {
-      document.getElementById('updatedAtLabel').textContent = 'Đang tải...';
+    function handleFetchError(msg) {
+      isFetching = false;
+      if (appData) {
+        setSyncState(false, 'Đang hiển thị bản lưu gần nhất');
+      } else {
+        setSyncState(false, 'Lỗi kết nối');
+        document.getElementById('updatedAtLabel').textContent = 'Lỗi tải dữ liệu';
+        document.getElementById('todayContent').innerHTML = `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">${escapeHtml(msg)}</div>`;
+      }
+    }
+
+    function fetchData(forceRefresh) {
+      if (isFetching) return;
+      isFetching = true;
+      setSyncState(true, forceRefresh ? 'Đang lấy dữ liệu mới nhất...' : 'Đang đồng bộ nền...');
+
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
-          .withSuccessHandler(renderAll)
-          .withFailureHandler(err => renderError(err && err.message ? err.message : 'Không thể tải dữ liệu từ Google Sheets.'))
-          .getAttendanceData();
+          .withSuccessHandler(handleFetchSuccess)
+          .withFailureHandler(err => handleFetchError(err && err.message ? err.message : 'Không thể tải dữ liệu từ Google Sheets.'))
+          .getAttendanceData(Boolean(forceRefresh));
       } else if (APPS_SCRIPT_API_URL) {
-        fetch(APPS_SCRIPT_API_URL + '?api=1')
+        const url = APPS_SCRIPT_API_URL + '?api=1' + (forceRefresh ? '&nocache=1' : '') + '&_t=' + Date.now();
+        fetch(url, { cache: 'no-store' })
           .then(res => {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
           })
-          .then(renderAll)
-          .catch(err => renderError('Không thể đồng bộ dữ liệu: ' + err.message));
+          .then(handleFetchSuccess)
+          .catch(err => handleFetchError('Không thể đồng bộ dữ liệu: ' + err.message));
       } else {
-        renderError('Chưa cấu hình đường dẫn Google Apps Script API.');
+        handleFetchError('Chưa cấu hình đường dẫn Google Apps Script API.');
       }
     }
 
@@ -208,8 +274,28 @@
     document.getElementById('searchInput').addEventListener('input', () => {
       if (appData) renderMonthList(computeMonthStats());
     });
-    document.getElementById('refreshBtn').addEventListener('click', fetchData);
-    window.addEventListener('DOMContentLoaded', fetchData);
+
+    // Bấm Làm mới -> ép đọc trực tiếp từ Google Sheets (bỏ qua cache)
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchData(true));
+
+    // Tự đồng bộ khi quay lại tab nếu đã quá 60 giây
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastSyncTs > 60000) {
+        fetchData(false);
+      }
+    });
+
+    // Tự đồng bộ nền định kỳ khi trang đang mở
+    setInterval(() => {
+      if (document.visibilityState === 'visible') fetchData(false);
+    }, AUTO_SYNC_INTERVAL_MS);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Hiển thị tức thì dữ liệu cache cũ (< 50ms) trong lúc âm thầm đồng bộ dữ liệu mới
+      const cached = readLocalCache();
+      if (cached) renderAll(cached);
+      fetchData(false);
+    });
   </script>
 </body>
 </html>

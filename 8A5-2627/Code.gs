@@ -1,4 +1,6 @@
 const SPREADSHEET_ID = '1-wMsFTXo8yBPkjuQQFuytSv5GXQW_v3IZxbujzsX18U';
+const CACHE_KEY = 'ATTENDANCE_8A5_V2';
+const CACHE_TTL_SECONDS = 90;
 
 const ROSTER_8A5 = [
   "Nguyễn Thị Quỳnh Anh", "Chu Gia Bảo", "Điểu Thị Bích", "Nguyễn Thanh Bo",
@@ -17,7 +19,8 @@ const ROSTER_8A5 = [
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.api === '1') {
-    const data = getAttendanceData();
+    const forceRefresh = e.parameter.nocache === '1';
+    const data = getAttendanceData(forceRefresh);
     return ContentService
       .createTextOutput(JSON.stringify(data))
       .setMimeType(ContentService.MimeType.JSON);
@@ -92,7 +95,19 @@ function pad2_(n) {
   return n < 10 ? '0' + n : String(n);
 }
 
-function getAttendanceData() {
+function getAttendanceData(forceRefresh) {
+  const cache = CacheService.getScriptCache();
+  if (!forceRefresh) {
+    const cachedJson = cache.get(CACHE_KEY);
+    if (cachedJson) {
+      try {
+        return JSON.parse(cachedJson);
+      } catch (err) {
+        // Bỏ qua cache lỗi và đọc lại từ Sheet
+      }
+    }
+  }
+
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheets = ss.getSheets();
   const tz = 'Asia/Ho_Chi_Minh';
@@ -106,22 +121,31 @@ function getAttendanceData() {
   const dayMap = {};
   const monthRecords = [];
 
-  sheets.forEach(sheet => {
+  for (let i = 0; i < sheets.length; i++) {
+    const sheet = sheets[i];
     const name = sheet.getName().trim();
     const m = name.match(/^(\d{1,2})[.,/\-](\d{1,2})$/);
-    if (!m) return;
+    if (!m) continue;
+
     const d = parseInt(m[1], 10);
     const mo = parseInt(m[2], 10);
     const dateKey = pad2_(d) + '/' + pad2_(mo);
 
-    const values = sheet.getDataRange().getValues();
-    const row = values.find(r => String(r[1] || '').trim().toUpperCase() === '8A5');
-    if (!row) return;
+    // Tối ưu: chỉ đọc những tab thuộc tháng hiện tại, hôm nay hoặc hôm qua
+    if (mo !== curMonth && dateKey !== todayKey && dateKey !== yestKey) continue;
 
-    const mCount = row[3];
-    const mText = row[4];
-    const aCount = row[5];
-    const aText = row[6];
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 1) continue;
+
+    // Chỉ đọc đúng 6 cột B:G thay vì toàn bộ sheet
+    const values = sheet.getRange(1, 2, lastRow, 6).getValues();
+    const row = values.find(r => String(r[0] || '').trim().toUpperCase() === '8A5');
+    if (!row) continue;
+
+    const mCount = row[2];
+    const mText = row[3];
+    const aCount = row[4];
+    const aText = row[5];
 
     const morning = (mCount === '' || mCount === null) && !String(mText || '').trim()
       ? null
@@ -133,15 +157,30 @@ function getAttendanceData() {
     dayMap[dateKey] = { date: dateKey, morning, afternoon };
 
     if (mo === curMonth) {
-      if (morning && morning.length > 0) monthRecords.push({ date: dateKey, session: 'Sáng', items: morning });
-      if (afternoon && afternoon.length > 0) monthRecords.push({ date: dateKey, session: 'Chiều', items: afternoon });
+      if (morning && morning.length > 0) {
+        monthRecords.push({ day: d, sessionOrder: 1, date: dateKey, session: 'Sáng', items: morning });
+      }
+      if (afternoon && afternoon.length > 0) {
+        monthRecords.push({ day: d, sessionOrder: 2, date: dateKey, session: 'Chiều', items: afternoon });
+      }
     }
-  });
+  }
 
-  return {
+  // Sắp xếp chuẩn theo thứ tự ngày tăng dần trong tháng
+  monthRecords.sort((a, b) => (a.day - b.day) || (a.sessionOrder - b.sessionOrder));
+
+  const payload = {
     updatedAt: Utilities.formatDate(now, tz, 'HH:mm - dd/MM/yyyy'),
     today: dayMap[todayKey] || { date: todayKey, morning: null, afternoon: null },
     yesterday: dayMap[yestKey] || { date: yestKey, morning: null, afternoon: null },
-    monthRecords: monthRecords
+    monthRecords: monthRecords.map(r => ({ date: r.date, session: r.session, items: r.items }))
   };
+
+  try {
+    cache.put(CACHE_KEY, JSON.stringify(payload), CACHE_TTL_SECONDS);
+  } catch (err) {
+    // Bỏ qua nếu vượt giới hạn kích thước cache
+  }
+
+  return payload;
 }
