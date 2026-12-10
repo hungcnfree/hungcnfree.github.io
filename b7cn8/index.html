@@ -1278,14 +1278,15 @@ body.device-pc .s8-big-list li {
   line-height: 1.45 !important;
 }
 body.device-pc .s15-prob-text {
-  font-size: clamp(25px, 1.92vw, 31.5px) !important;
-  line-height: 1.42 !important;
+  font-size: clamp(20.5px, 1.54vw, 25px) !important;
+  line-height: 1.35 !important;
   font-weight: 780;
 }
 body.device-pc .s15-inp {
-  height: 56px !important;
-  font-size: 27px !important;
+  height: 46px !important;
+  font-size: 22px !important;
   font-weight: 900 !important;
+  min-width: 0 !important;
 }
 body.device-pc .fig-cap {
   font-size: clamp(16.5px, 1.2vw, 19.5px);
@@ -1586,6 +1587,113 @@ body.device-pc .fig-cap {
 .audio-read-btn:hover {
   background: #DBEAFE;
   transform: translateY(-1px);
+}
+
+.qz-img-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 15px 5px 7px;
+  border-radius: 14px;
+  border: 2px solid #0D9488;
+  background: linear-gradient(135deg, #FFFFFF, #ECFEFF);
+  color: #0F766E;
+  font-size: 17.5px;
+  font-weight: 850;
+  cursor: zoom-in;
+  box-shadow: 0 5px 14px rgba(13, 148, 136, 0.16);
+  transition: 0.16s ease;
+}
+.qz-img-label:hover {
+  transform: translateY(-2px);
+  background: #CCFBF1;
+}
+.qz-img-label img {
+  width: 48px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid #5EEAD4;
+  background: #FFFFFF;
+}
+
+/* ============ SLIDE 17: 5-STAR LESSON RATING & 5-ITEM SELF-ASSESSMENT (ĐƯỢC / CHƯA ĐƯỢC) ============ */
+.star-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #FFFBEB;
+  border: 1.5px solid #FCD34D;
+  border-radius: 12px;
+  padding: 4px 10px;
+  flex-wrap: nowrap;
+}
+.star-btn {
+  background: transparent;
+  border: 0;
+  padding: 0 1px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: #CBD5E1;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+.star-btn.lit {
+  color: #F59E0B;
+  text-shadow: 0 2px 8px rgba(245, 158, 11, 0.38);
+}
+.star-btn:hover {
+  transform: scale(1.18);
+}
+
+.self-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #FFFFFF;
+  border: 1.5px solid #BFDBFE;
+  border-radius: 12px;
+  padding: 5px 9px;
+}
+.self-check-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.8px;
+  font-weight: 760;
+  color: #1E293B;
+  line-height: 1.22;
+  padding: 2.5px 3px;
+  border-bottom: 1px dashed #E2E8F0;
+}
+.self-check-item:last-child { border-bottom: 0; }
+.sc-toggle-grp {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sc-pill-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: 0.14s ease;
+}
+.sc-pill-btn.active-ok {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  color: #15803D;
+}
+.sc-pill-btn.active-no {
+  background: #FEF2F2;
+  border-color: #EF4444;
+  color: #B91C1C;
 }
 
 /* ============ SLIDE 6 COLORFUL MULTI-CARD PROS & CONS DRAG-AND-DROP POP-UP ============ */
@@ -1987,7 +2095,7 @@ body.device-mobile,
                 <div>
                   <div class="kicker-row">
                     <span class="sec-pill tone-sky">CÔNG NGHỆ 8 · KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</span>
-                    <span class="sec-pill tone-mint" id="device-mode-pill">CHẾ ĐỘ PC / TV LỚP HỌC</span>
+                    <span class="sec-pill tone-mint" id="device-mode-pill">CHƯƠNG II · CƠ KHÍ</span>
                   </div>
                   <h1 class="hero-h1" style="font-size:clamp(31px,2.7vw,43px)">BÀI 7: TRUYỀN VÀ BIẾN ĐỔI CHUYỂN ĐỘNG</h1>
                 </div>
@@ -1996,7 +2104,7 @@ body.device-mobile,
                 <div class="panel" style="background:#FFFFFF;border:2px solid #3B82F6;padding:12px 16px;gap:8px">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                     <span class="sec-pill tone-sky" style="font-size:14px">GHI DANH HỌC SINH LẤY ĐIỂM BÀI HỌC (THANG 10)</span>
-                    <span id="s1-reg-status" style="font-size:15px;font-weight:850;color:#0F766E">Chọn Lớp &amp; Họ tên để tự động lưu Google Sheets</span>
+                    <span id="s1-reg-status" style="font-size:15px;font-weight:850;color:#0F766E">Chọn Lớp &amp; Họ tên để gửi điểm về cho Thầy</span>
                   </div>
                   <div style="display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center">
                     <select id="s1-class-sel" class="big-inp" style="height:44px;font-size:17px;padding:0 10px" aria-label="Chọn lớp học"></select>
@@ -2051,7 +2159,7 @@ body.device-mobile,
             <svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>
             <span>Lời dẫn &amp; Gợi mở GV</span>
           </div>
-          <div class="tb-text">Chào mừng các em đến với <em>Bài 7: Truyền và biến đổi chuyển động</em>! Hãy chọn <em>Lớp và Họ tên</em> ở khung bên trái để hệ thống tự động chấm điểm thông minh thang 10 và gửi về Google Sheets của Thầy!</div>
+          <div class="tb-text">Chào mừng các em đến với <em>Bài 7: Truyền và biến đổi chuyển động</em>! Hãy chọn <em>Lớp và Họ tên</em> ở khung bên trái để hệ thống chấm điểm thông minh thang 10 và gửi điểm đạt được về cho Thầy!</div>
           <button type="button" class="tb-play-btn" onclick="playTeacherClip('s01', this)" aria-label="Phát thuyết minh slide 1">
             <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
             <span>Thuyết minh</span>
@@ -2565,7 +2673,7 @@ body.device-mobile,
               <h2>1. Cơ cấu tay quay – con trượt: Label 3D &amp; Dán nhãn Hình 7.4a – 7.4b</h2>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <button type="button" class="icon-3d-trigger" onclick="openModel3DPopup('slider_74a', 'Hoạt họa 3D: Cơ cấu tay quay – con trượt Hình 7.4a (Rãnh trượt chữ U rõ nét)')">
+              <button type="button" class="icon-3d-trigger" onclick="openModel3DPopup('slider_74a', 'Hoạt họa 3D: Cơ cấu tay quay – con trượt (Hình 7.4a SGK)')">
                 <img src="assets/img/h7_4a_3d_label.jpg" alt="Label 3D Hình 7.4a">
                 <span>Mở 3D Hình 7.4a</span>
               </button>
@@ -2708,7 +2816,7 @@ body.device-mobile,
                 </div>
 
                 <div class="panel" style="background:#FFFFFF;border:2px dashed #8B5CF6;padding:13px 18px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                  <div style="font-size:19.5px;font-weight:850;color:#4C1D95">Trả lời câu hỏi Kiểm tra nhanh (có MC đọc) để qua màn:</div>
+                  <div style="font-size:19.5px;font-weight:850;color:#4C1D95">Hoàn thành câu hỏi Kiểm tra nhanh để qua màn:</div>
                   <button type="button" class="btn-lg btn-amber" style="min-height:48px;font-size:17.5px" onclick="openGateQuiz(11)">
                     <span>Mở Kiểm tra nhanh</span>
                   </button>
@@ -2732,38 +2840,47 @@ body.device-mobile,
         </div>
       </section>
 
-      <!-- ==================== SLIDE 12: 2. TAY QUAY - THANH LẮC (CẤU TẠO, HÌNH ỨNG DỤNG & BÀI TẬP DÁN NHÃN ỨNG DỤNG) ==================== -->
+      <!-- ==================== SLIDE 12: 2. TAY QUAY - THANH LẮC (CẤU TẠO, NGUYÊN LÍ, ỨNG DỤNG CHUẨN SGK + LABEL 3D THU NHỎ + DÁN NHÃN) ==================== -->
       <section class="slide" data-slide="12" data-part="3" data-sec="PHẦN 3 · MỤC II.2" data-color="lavender">
         <div class="slide-card">
           <div class="slide-head">
             <div>
-              <div class="kicker-row"><span class="sec-pill tone-lavender">II.2 CƠ CẤU TAY QUAY – THANH LẮC (+0,9 ĐIỂM DÁN NHÃN ỨNG DỤNG)</span></div>
-              <h2>2. Cơ cấu tay quay – thanh lắc: Cấu tạo &amp; Bài tập Dán nhãn Ứng dụng</h2>
+              <div class="kicker-row"><span class="sec-pill tone-lavender">II.2 CƠ CẤU TAY QUAY – THANH LẮC (+0,9 ĐIỂM)</span></div>
+              <h2>2. Cơ cấu tay quay – thanh lắc: Cấu tạo – Nguyên lí – Ứng dụng</h2>
             </div>
+            <button type="button" class="icon-3d-trigger" onclick="openModel3DPopup('rocker', 'Hoạt họa 3D: Cơ cấu tay quay – thanh lắc (Hình 7.5a SGK)')" title="Bấm mở Pop-up Hoạt họa 3D Cơ cấu tay quay – thanh lắc">
+              <img src="assets/img/icon_3d_rocker.png" alt="Label 3D Hình 7.5a">
+              <span>Label 3D Hình 7.5a</span>
+            </button>
           </div>
           <div class="slide-body">
-            <div class="cols-2 w45">
-              <div class="panel tone-lavender" style="justify-content:space-between;padding:14px 18px;gap:10px">
-                <ul class="core-list" style="gap:6px">
-                  <li><b>4 bộ phận:</b> <b>Tay quay <i>AB</i></b> · <b>Thanh truyền <i>BC</i></b> · <b>Thanh lắc <i>CD</i></b> · <b>Giá đỡ <i>AD</i></b> (khớp quay).</li>
-                  <li><b>Ứng dụng:</b> Bàn đạp máy khâu (Hình 7.5b), cần gạt mưa ô tô, máy dệt, xe tự đẩy.</li>
+            <div class="cols-2 w52">
+              <div class="panel tone-lavender" style="justify-content:space-between;padding:13px 16px;gap:8px">
+                <ul class="core-list" style="gap:5px">
+                  <li><b>1. Cấu tạo:</b> Gồm <b>Tay quay <i>AB</i></b>, <b>Thanh truyền <i>BC</i></b>, <b>Thanh lắc <i>CD</i></b> và <b>Giá đỡ <i>AD</i></b> nối với nhau bằng <b>khớp quay</b>.</li>
+                  <li><b>2. Nguyên lí:</b> Tay quay <i>AB</i> quay tròn quanh <i>A</i>, qua <i>BC</i> làm thanh lắc <i>CD</i> lắc qua lại quanh <i>D</i> (<b>Quay ⇄ Lắc</b>).</li>
+                  <li><b>3. Ứng dụng:</b> Máy khâu đạp chân (Hình 7.5b), cần gạt mưa ô tô, máy dệt, xe tự đẩy.</li>
                 </ul>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0">
-                  <div class="fig-card">
-                    <img src="assets/img/h7_5b_clean.png" alt="Hình 7.5b SGK Cơ cấu bàn đạp máy khâu (1, 2, 3)" class="zoomable">
-                    <div class="fig-cap">Hình 7.5b SGK: Máy khâu đạp chân (1, 2, 3).</div>
+                <div style="display:grid;grid-template-columns:0.95fr 1fr 1fr;gap:8px;flex:1;min-height:0">
+                  <div class="fig-card" onclick="openModel3DPopup('rocker', 'Hoạt họa 3D: Cơ cấu tay quay – thanh lắc (Hình 7.5a SGK)')" style="cursor:pointer;border:2px solid #0D9488;background:#F0FDFA;padding:6px" title="Bấm xem Hoạt họa 3D Tay quay – thanh lắc">
+                    <img src="assets/img/icon_3d_rocker.png" alt="Label 3D Hình 7.5a Tay quay thanh lắc" style="cursor:pointer">
+                    <div class="fig-cap"><b style="color:#0F766E">▶ Label 3D 7.5a</b></div>
                   </div>
-                  <div class="fig-card app-photo">
+                  <div class="fig-card" style="padding:6px">
+                    <img src="assets/img/h7_5b_clean.png" alt="Hình 7.5b SGK Cơ cấu bàn đạp máy khâu (1, 2, 3)" class="zoomable">
+                    <div class="fig-cap">Hình 7.5b: Máy khâu (1, 2, 3)</div>
+                  </div>
+                  <div class="fig-card app-photo" style="padding:6px">
                     <img src="assets/img/gatnuoc.jpg" alt="Ứng dụng cần gạt mưa kính ô tô" class="zoomable">
-                    <div class="fig-cap">Cần gạt mưa kính chắn gió ô tô.</div>
+                    <div class="fig-cap">Cần gạt mưa ô tô</div>
                   </div>
                 </div>
               </div>
 
-              <div class="panel soft" style="justify-content:space-between;padding:14px 18px;gap:10px;border:2px solid #A78BFA">
+              <div class="panel soft" style="justify-content:space-between;padding:13px 16px;gap:8px;border:2px solid #A78BFA">
                 <div>
-                  <div style="font-size:20.5px;font-weight:900;color:#4C1D95">Bài tập Kéo – Thả Dán Nhãn Ứng Dụng (+0,9đ)</div>
-                  <div style="font-size:16.5px;color:var(--muted);font-weight:700;margin-top:2px">Kéo (hoặc chạm) nhãn màu thả vào đúng bộ phận trên Hình 7.5b và Cần gạt mưa:</div>
+                  <div style="font-size:20px;font-weight:900;color:#4C1D95">Bài tập Kéo – Thả Dán Nhãn Ứng Dụng (+0,9đ)</div>
+                  <div style="font-size:16px;color:var(--muted);font-weight:700;margin-top:2px">Kéo (hoặc chạm) nhãn màu thả vào đúng vị trí trên Hình 7.5b và Cần gạt mưa:</div>
                 </div>
 
                 <div class="dnd-bank" id="bank-s12">
@@ -2773,21 +2890,21 @@ body.device-mobile,
                   <span class="dnd-chip s6-tone-4" draggable="true" data-group="s12" data-val="Thanh lắc gạt mưa (Quay → Lắc)">Thanh lắc gạt mưa (Quay → Lắc)</span>
                 </div>
 
-                <div class="dnd-slots-grid" style="grid-template-columns:1fr">
-                  <div class="dnd-slot" data-group="s12" data-slot="1" data-want="Thanh lắc (Bàn đạp)"><span>Chi tiết (1) Máy khâu:</span><b class="slot-val">Kéo thả nhãn...</b></div>
-                  <div class="dnd-slot" data-group="s12" data-slot="2" data-want="Thanh truyền"><span>Chi tiết (2) Máy khâu:</span><b class="slot-val">Kéo thả nhãn...</b></div>
-                  <div class="dnd-slot" data-group="s12" data-slot="3" data-want="Tay quay (Vô lăng dẫn)"><span>Chi tiết (3) Máy khâu:</span><b class="slot-val">Kéo thả nhãn...</b></div>
-                  <div class="dnd-slot" data-group="s12" data-slot="4" data-want="Thanh lắc gạt mưa (Quay → Lắc)"><span>Cần gạt mưa kính ô tô:</span><b class="slot-val">Kéo thả nhãn...</b></div>
+                <div class="dnd-slots-grid" style="grid-template-columns:repeat(2,1fr);gap:6px">
+                  <div class="dnd-slot" style="min-height:42px;padding:6px 10px;font-size:15.5px" data-group="s12" data-slot="1" data-want="Thanh lắc (Bàn đạp)"><span>(1) Máy khâu:</span><b class="slot-val">Kéo thả...</b></div>
+                  <div class="dnd-slot" style="min-height:42px;padding:6px 10px;font-size:15.5px" data-group="s12" data-slot="2" data-want="Thanh truyền"><span>(2) Máy khâu:</span><b class="slot-val">Kéo thả...</b></div>
+                  <div class="dnd-slot" style="min-height:42px;padding:6px 10px;font-size:15.5px" data-group="s12" data-slot="3" data-want="Tay quay (Vô lăng dẫn)"><span>(3) Máy khâu:</span><b class="slot-val">Kéo thả...</b></div>
+                  <div class="dnd-slot" style="min-height:42px;padding:6px 10px;font-size:15.5px" data-group="s12" data-slot="4" data-want="Thanh lắc gạt mưa (Quay → Lắc)"><span>Cần gạt mưa:</span><b class="slot-val">Kéo thả...</b></div>
                 </div>
 
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                  <button type="button" class="btn-lg btn-mint" style="min-height:46px;padding:8px 16px;font-size:17px" onclick="verifyS12Labeling()">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="btn-lg btn-mint" style="min-height:42px;padding:6px 15px;font-size:16.5px" onclick="verifyS12Labeling()">
                     <span>Kiểm tra dán nhãn ứng dụng</span>
                   </button>
-                  <button type="button" class="btn-lg btn-outline" style="min-height:46px;padding:8px 14px;font-size:16px" onclick="resetDndGroup('s12')">
+                  <button type="button" class="btn-lg btn-outline" style="min-height:42px;padding:6px 13px;font-size:15.5px" onclick="resetDndGroup('s12')">
                     <span>Làm lại</span>
                   </button>
-                  <div class="fb-banner" id="fb-s12-dnd" style="flex:1;margin:0;padding:8px 12px;font-size:16.5px"></div>
+                  <div class="fb-banner" id="fb-s12-dnd" style="flex:1;margin:0;padding:6px 10px;font-size:15.5px"></div>
                 </div>
               </div>
             </div>
@@ -2798,7 +2915,7 @@ body.device-mobile,
             <svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>
             <span>Lời dẫn &amp; Gợi mở GV</span>
           </div>
-          <div class="tb-text">Trên máy khâu đạp chân (Hình 7.5b) và cần gạt mưa ô tô: các em hãy kéo thả đúng vai trò <em>Tay quay, Thanh truyền, Thanh lắc</em> cho cả 4 vị trí ứng dụng nhé!</div>
+          <div class="tb-text">Các em có thể bấm vào <em>Label 3D Hình 7.5a</em> để quan sát hoạt họa 3D cơ cấu tay quay – thanh lắc, sau đó kéo thả đúng vai trò các bộ phận trên máy khâu và cần gạt mưa ô tô nhé!</div>
           <button type="button" class="tb-play-btn" onclick="playTeacherClip('s10', this)" aria-label="Phát thuyết minh slide 12">
             <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
             <span>Thuyết minh</span>
@@ -2926,35 +3043,37 @@ body.device-mobile,
         </div>
       </section>
 
-      <!-- ==================== SLIDE 14: BÀI TẬP 1 - 2 ICON MỞ POP-UP NHẬN DIỆN CỠ LỚN 1.5X ==================== -->
+      <!-- ==================== SLIDE 14: BÀI TẬP 1 - 2 ICON MỞ POP-UP NHẬN DIỆN (HÌNH ẢNH TO GẤP ĐÔI, BỎ CHỮ THỪA) ==================== -->
       <section class="slide" data-slide="14" data-part="4" data-sec="PHẦN 4 · LUYỆN TẬP 1" data-color="pink">
         <div class="slide-card">
           <div class="slide-head">
             <div>
-              <div class="kicker-row"><span class="sec-pill tone-pink">PHẦN 4 · BÀI TẬP NHẬN DIỆN QUA POP-UP CỠ LỚN (+0,9 ĐIỂM)</span></div>
-              <h2>Bài tập 1: Bấm vào từng Icon để mở thử thách nhận diện bộ phận</h2>
+              <div class="kicker-row"><span class="sec-pill tone-pink">PHẦN 4 · BÀI TẬP NHẬN DIỆN BỘ PHẬN (+0,9 ĐIỂM)</span></div>
+              <h2>Bài tập 1: Bấm vào từng nhãn để nhận diện bộ phận cơ khí</h2>
             </div>
           </div>
           <div class="slide-body">
             <div class="cols-2">
-              <div class="label-3d-card" id="s14-card-belt" onclick="openRecognizeModal('belt')" style="border-color:#14B8A6;background:linear-gradient(180deg,#F0FDFA 0%,#FFFFFF 100%);padding:22px">
-                <span class="sec-pill tone-mint" id="s14-status-belt" style="font-size:16px">THỬ THÁCH 1 · CHƯA HOÀN THÀNH (+0,45Đ)</span>
-                <img class="label-thumb" src="assets/img/truyen_dong_dai_3d_tinh.jpg" alt="Icon Nhận diện Bộ truyền động đai" style="max-height:185px">
-                <div>
-                  <div style="font-size:clamp(25px,1.95vw,31px);font-weight:900;color:#0F766E">Icon 1: Nhận diện Bộ truyền động đai</div>
-                  <div style="font-size:18.5px;color:var(--muted);font-weight:750;margin-top:4px">Cửa sổ Pop-up cỡ lớn 1,5x · Gọi tên Bánh dẫn – Dây đai – Bánh bị dẫn</div>
+              <div class="label-3d-card" id="s14-card-belt" onclick="openRecognizeModal('belt')" style="border-color:#14B8A6;background:linear-gradient(180deg,#F0FDFA 0%,#FFFFFF 100%);padding:10px 16px;gap:8px">
+                <div style="flex:1;min-height:0;width:100%;background:#FFFFFF;border:1.5px solid #99F6E4;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px">
+                  <img src="assets/img/truyen_dong_dai_3d_tinh.jpg" alt="Nhận diện Bộ truyền động đai" style="width:100%;height:100%;max-height:285px;object-fit:contain;transform:scale(1.15)">
                 </div>
-                <span class="label-3d-pill">Bấm mở Pop-up Bộ truyền động đai</span>
+                <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span class="sec-pill tone-mint" id="s14-status-belt" style="font-size:14.5px">THỬ THÁCH 1 · +0,45Đ</span>
+                  <div style="font-size:clamp(21px,1.65vw,26px);font-weight:900;color:#0F766E">1. Bộ truyền động đai</div>
+                  <span class="label-3d-pill" style="padding:6px 14px;font-size:15.5px">▶ Mở bài tập</span>
+                </div>
               </div>
 
-              <div class="label-3d-card" id="s14-card-slider" onclick="openRecognizeModal('slider')" style="border-color:#8B5CF6;background:linear-gradient(180deg,#F5F3FF 0%,#FFFFFF 100%);padding:22px">
-                <span class="sec-pill tone-lavender" id="s14-status-slider" style="font-size:16px">THỬ THÁCH 2 · CHƯA HOÀN THÀNH (+0,45Đ)</span>
-                <img class="label-thumb" src="assets/img/h7_4a_3d_label.jpg" alt="Icon Nhận diện Cơ cấu tay quay con trượt" style="max-height:185px">
-                <div>
-                  <div style="font-size:clamp(25px,1.95vw,31px);font-weight:900;color:#5B21B6">Icon 2: Nhận diện Tay quay – con trượt</div>
-                  <div style="font-size:18.5px;color:var(--muted);font-weight:750;margin-top:4px">Cửa sổ Pop-up cỡ lớn 1,5x · Gọi tên Tay quay – Thanh truyền – Con trượt</div>
+              <div class="label-3d-card" id="s14-card-slider" onclick="openRecognizeModal('slider')" style="border-color:#8B5CF6;background:linear-gradient(180deg,#F5F3FF 0%,#FFFFFF 100%);padding:10px 16px;gap:8px">
+                <div style="flex:1;min-height:0;width:100%;background:#FFFFFF;border:1.5px solid #DDD6FE;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px">
+                  <img src="assets/img/h7_4a_3d_label.jpg" alt="Nhận diện Cơ cấu biến đổi chuyển động" style="width:100%;height:100%;max-height:285px;object-fit:contain;transform:scale(1.15)">
                 </div>
-                <span class="label-3d-pill" style="background:linear-gradient(135deg,#7C3AED,#5B21B6)">Bấm mở Pop-up Tay quay – con trượt</span>
+                <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span class="sec-pill tone-lavender" id="s14-status-slider" style="font-size:14.5px">THỬ THÁCH 2 · +0,45Đ</span>
+                  <div style="font-size:clamp(21px,1.65vw,26px);font-weight:900;color:#5B21B6">2. Tay quay – con trượt</div>
+                  <span class="label-3d-pill" style="padding:6px 14px;font-size:15.5px;background:linear-gradient(135deg,#7C3AED,#5B21B6)">▶ Mở bài tập</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2964,7 +3083,7 @@ body.device-mobile,
             <svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>
             <span>Lời dẫn &amp; Gợi mở GV</span>
           </div>
-          <div class="tb-text">Bấm vào <em>Icon 1 (Bộ truyền động đai)</em>: cửa sổ Pop-up lớn có MC đọc đề sẽ hiện ra; khi chọn đúng hệ thống khen ngợi và chuyển tiếp sang <em>Icon 2 (Tay quay – con trượt)</em>!</div>
+          <div class="tb-text">Bấm vào <em>1. Bộ truyền động đai</em> để làm thử thách nhận diện đầu tiên; khi trả lời đúng, hệ thống khen ngợi và tự động chuyển tiếp sang thử thách thứ hai!</div>
           <button type="button" class="tb-play-btn" onclick="playTeacherClip('s04', this)" aria-label="Phát thuyết minh slide 14">
             <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
             <span>Thuyết minh</span>
@@ -2982,79 +3101,78 @@ body.device-mobile,
               <div class="kicker-row"><span class="sec-pill tone-amber">PHẦN 4 · ĐỀ BÀI ĐỒNG BỘ 100% XƯỞNG 3D (+0,45 ĐIỂM)</span></div>
               <h2>Bài tập 2: Tính tỉ số truyền <i>i</i> &amp; Kiểm chứng trên Hoạt họa 3D</h2>
             </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-lg btn-mint" style="font-size:17px;min-height:44px;padding:6px 16px" onclick="checkRatioMath()">
+                <span>Kiểm tra đáp số để qua Slide</span>
+              </button>
+              <button type="button" class="btn-lg btn-outline" style="font-size:16px;min-height:44px;padding:6px 14px" onclick="resetRatioMath()">
+                <span>Làm lại</span>
+              </button>
+            </div>
           </div>
-          <div class="slide-body">
+          <div class="slide-body" style="gap:8px">
             <div class="cols-3">
               <!-- Bài toán 1 -->
-              <div class="panel tone-sky" style="justify-content:space-between;padding:18px 20px">
+              <div class="panel tone-sky" style="justify-content:space-between;padding:12px 15px;min-width:0">
                 <div>
-                  <span class="sec-pill tone-sky" style="margin-bottom:10px;font-size:16px">Bài toán 1 · Xích xe đạp</span>
+                  <span class="sec-pill tone-sky" style="margin-bottom:6px;font-size:14.5px">Bài toán 1 · Xích xe đạp</span>
                   <p class="core-p s15-prob-text">
                     Đĩa xích dẫn có <b><i>Z</i><sub>1</sub> = 30 răng</b>, đĩa líp có <b><i>Z</i><sub>2</sub> = 12 răng</b>. Tính tỉ số truyền <b><i>i</i> = <i>Z</i><sub>2</sub> / <i>Z</i><sub>1</sub></b>:
                   </p>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:10px">
-                  <div style="display:flex;align-items:center;gap:10px">
-                    <b style="font-size:31px;color:#1E3A8A"><i>i</i> =</b>
-                    <input type="text" class="big-inp s15-inp" id="math-1" placeholder="Nhập số (0,4)" style="flex:1">
+                <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <b style="font-size:24px;color:#1E3A8A;white-space:nowrap"><i>i</i> =</b>
+                    <input type="text" class="big-inp s15-inp" id="math-1" placeholder="Mẫu: 0,4" style="flex:1;min-width:0;width:100%">
                   </div>
-                  <button type="button" class="icon-3d-trigger" style="width:100%;justify-content:center;font-size:18px" onclick="openModel3DPopup('chain&z1=30&z2=12', 'Kiểm chứng 3D Bài toán 1: Xích Z₁ = 30 răng, Z₂ = 12 răng')">
-                    <img src="assets/img/icon_3d_chain.png" alt="">
+                  <button type="button" class="icon-3d-trigger" style="width:100%;justify-content:center;font-size:15.5px;padding:5px 10px" onclick="openModel3DPopup('chain&z1=30&z2=12', 'Kiểm chứng 3D Bài toán 1: Xích Z₁ = 30 răng, Z₂ = 12 răng')">
+                    <img src="assets/img/icon_3d_chain.png" alt="" style="width:34px;height:30px">
                     <span>Xem 3D (Z₁=30, Z₂=12)</span>
                   </button>
                 </div>
               </div>
 
               <!-- Bài toán 2 -->
-              <div class="panel tone-mint" style="justify-content:space-between;padding:18px 20px">
+              <div class="panel tone-mint" style="justify-content:space-between;padding:12px 15px;min-width:0">
                 <div>
-                  <span class="sec-pill tone-mint" style="margin-bottom:10px;font-size:16px">Bài toán 2 · Tốc độ đai</span>
+                  <span class="sec-pill tone-mint" style="margin-bottom:6px;font-size:14.5px">Bài toán 2 · Tốc độ đai</span>
                   <p class="core-p s15-prob-text">
                     Bánh đai dẫn quay <b><i>n</i><sub>1</sub> = 30 vòng/phút</b>, bánh bị dẫn quay <b><i>n</i><sub>2</sub> = 20 vòng/phút</b>. Tính <b><i>i</i> = <i>n</i><sub>1</sub> / <i>n</i><sub>2</sub></b>:
                   </p>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:10px">
-                  <div style="display:flex;align-items:center;gap:10px">
-                    <b style="font-size:31px;color:#0F766E"><i>i</i> =</b>
-                    <input type="text" class="big-inp s15-inp" id="math-2" placeholder="Nhập số (1,5)" style="flex:1">
+                <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <b style="font-size:24px;color:#0F766E;white-space:nowrap"><i>i</i> =</b>
+                    <input type="text" class="big-inp s15-inp" id="math-2" placeholder="Nhập kết quả..." style="flex:1;min-width:0;width:100%">
                   </div>
-                  <button type="button" class="icon-3d-trigger" style="width:100%;justify-content:center;font-size:18px" onclick="openModel3DPopup('belt&d1=40&d2=60&rpm1=30', 'Kiểm chứng 3D Bài toán 2: Truyền đai n₁ = 30 v/p, n₂ = 20 v/p')">
-                    <img src="assets/img/icon_3d_belt.png" alt="">
+                  <button type="button" class="icon-3d-trigger" style="width:100%;justify-content:center;font-size:15.5px;padding:5px 10px" onclick="openModel3DPopup('belt&d1=40&d2=60&rpm1=30', 'Kiểm chứng 3D Bài toán 2: Truyền đai n₁ = 30 v/p, n₂ = 20 v/p')">
+                    <img src="assets/img/icon_3d_belt.png" alt="" style="width:34px;height:30px">
                     <span>Xem 3D (n₁=30, n₂=20)</span>
                   </button>
                 </div>
               </div>
 
               <!-- Bài toán 3 -->
-              <div class="panel tone-amber" style="justify-content:space-between;padding:18px 20px">
+              <div class="panel tone-amber" style="justify-content:space-between;padding:12px 15px;min-width:0">
                 <div>
-                  <span class="sec-pill tone-amber" style="margin-bottom:10px;font-size:16px">Bài toán 3 · Đường kính đai</span>
+                  <span class="sec-pill tone-amber" style="margin-bottom:6px;font-size:14.5px">Bài toán 3 · Đường kính đai</span>
                   <p class="core-p s15-prob-text">
                     Bánh đai dẫn có <b><i>D</i><sub>1</sub> = 40 mm</b>, bánh bị dẫn có <b><i>D</i><sub>2</sub> = 80 mm</b>. Tính <b><i>i</i> = <i>D</i><sub>2</sub> / <i>D</i><sub>1</sub></b>:
                   </p>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:10px">
-                  <div style="display:flex;align-items:center;gap:10px">
-                    <b style="font-size:31px;color:#92400E"><i>i</i> =</b>
-                    <input type="text" class="big-inp s15-inp" id="math-3" placeholder="Nhập số (2)" style="flex:1">
+                <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <b style="font-size:24px;color:#92400E;white-space:nowrap"><i>i</i> =</b>
+                    <input type="text" class="big-inp s15-inp" id="math-3" placeholder="Nhập kết quả..." style="flex:1;min-width:0;width:100%">
                   </div>
-                  <button type="button" class="icon-3d-trigger" style="width:100%;justify-content:center;font-size:18px" onclick="openModel3DPopup('belt&d1=40&d2=80&rpm1=20', 'Kiểm chứng 3D Bài toán 3: Truyền đai D₁ = 40 mm, D₂ = 80 mm')">
-                    <img src="assets/img/icon_3d_belt.png" alt="">
+                  <button type="button" class="icon-3d-trigger" style="width:100%;justify-content:center;font-size:15.5px;padding:5px 10px" onclick="openModel3DPopup('belt&d1=40&d2=80&rpm1=20', 'Kiểm chứng 3D Bài toán 3: Truyền đai D₁ = 40 mm, D₂ = 80 mm')">
+                    <img src="assets/img/icon_3d_belt.png" alt="" style="width:34px;height:30px">
                     <span>Xem 3D (D₁=40, D₂=80)</span>
                   </button>
                 </div>
               </div>
             </div>
-
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-              <button type="button" class="btn-lg btn-mint" style="font-size:19px;min-height:50px" onclick="checkRatioMath()">
-                <span>Kiểm tra đáp số 3 bài toán</span>
-              </button>
-              <button type="button" class="btn-lg btn-outline" style="font-size:18px;min-height:50px" onclick="fillRatioSample()">
-                <span>Hiện lời giải mẫu trên TV</span>
-              </button>
-              <div class="fb-banner" id="fb-math" style="flex:1;margin:0;font-size:19px"></div>
-            </div>
+            <div class="fb-banner" id="fb-math" style="margin:0;padding:6px 12px;font-size:16.5px"></div>
           </div>
           
         <div class="teacher-bar" data-audio="s11">
@@ -3062,7 +3180,7 @@ body.device-mobile,
             <svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>
             <span>Lời dẫn &amp; Gợi mở GV</span>
           </div>
-          <div class="tb-text">Cả 3 bài toán đều được phóng chữ lớn rõ nét và khớp chính xác thông số trong <em>Xưởng Cơ Khí 3D</em>! Sau khi nhập kết quả, bấm ngay <em>Xem 3D</em> để kiểm chứng!</div>
+          <div class="tb-text">Cả 3 bài toán đều khớp chính xác thông số trong <em>Xưởng Cơ Khí 3D</em>! Sau khi nhập kết quả, bấm ngay <em>Xem 3D</em> bên dưới mỗi bài để kiểm chứng!</div>
           <button type="button" class="tb-play-btn" onclick="playTeacherClip('s11', this)" aria-label="Phát thuyết minh slide 15">
             <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
             <span>Thuyết minh</span>
@@ -3077,7 +3195,7 @@ body.device-mobile,
         <div class="slide-card">
           <div class="slide-head">
             <div>
-              <div class="kicker-row"><span class="sec-pill tone-pink">PHẦN 4 · TRẮC NGHIỆM CÓ MC ĐỌC &amp; TỰ ĐỘNG LƯU GOOGLE SHEETS (+0,45 ĐIỂM)</span></div>
+              <div class="kicker-row"><span class="sec-pill tone-pink">PHẦN 4 · TRẮC NGHIỆM TƯƠNG TÁC (+0,45 ĐIỂM)</span></div>
               <h2>Bài tập 3: Trắc nghiệm tương tác trên màn hình lớn (6 Câu)</h2>
             </div>
             <button type="button" class="audio-read-btn" style="min-height:46px;padding:8px 18px;font-size:17.5px" onclick="playCurrentQuizQuestion()">
@@ -3085,18 +3203,24 @@ body.device-mobile,
             </button>
           </div>
           <div class="slide-body">
-            <div class="panel tone-pink" style="flex:1;justify-content:space-between;padding:20px 26px" id="quiz-arena">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                <span class="sec-pill tone-pink" id="qz-progress" style="font-size:19px;padding:8px 16px">Câu 1 / 6</span>
-                <span class="sec-pill tone-mint" id="qz-score" style="font-size:19px;padding:8px 16px">Đã hoàn thành: 0 / 6 câu</span>
+            <div class="panel tone-pink" style="flex:1;justify-content:space-between;padding:11px 22px;gap:6px" id="quiz-arena">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <span class="sec-pill tone-pink" id="qz-progress" style="font-size:16.5px;padding:5px 14px">Câu 1 / 6</span>
+                  <button type="button" class="qz-img-label" id="qz-img-btn" style="padding:3px 12px 3px 6px;font-size:16px" onclick="openCurrentQuizImagePopup()" title="Bấm mở cửa sổ Pop-up hình ảnh minh họa cho câu hỏi">
+                    <img id="qz-img-thumb" src="assets/img/icon_3d_rocker.png" alt="Hình minh họa câu hỏi" style="width:42px;height:32px">
+                    <span id="qz-img-lbl">Xem hình Câu 1</span>
+                  </button>
+                </div>
+                <span class="sec-pill tone-mint" id="qz-score" style="font-size:16.5px;padding:5px 14px">Đã hoàn thành: 0 / 6 câu</span>
               </div>
-              <div id="qz-question" style="font-size:clamp(28px,2.35vw,39px);font-weight:900;color:var(--ink-strong);line-height:1.34"></div>
-              <div id="qz-options" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                <div class="fb-banner" id="qz-feedback" style="flex:1;margin:0;font-size:20px"></div>
-                <div style="display:flex;gap:10px">
-                  <button type="button" class="btn-lg btn-outline" id="qz-prev" onclick="stepQuiz(-1)" style="min-height:50px;padding:8px 18px;font-size:18px">← Câu trước</button>
-                  <button type="button" class="btn-lg btn-blue" id="qz-next" onclick="stepQuiz(1)" style="min-height:50px;padding:8px 20px;font-size:18px">Câu tiếp theo →</button>
+              <div id="qz-question" style="font-size:clamp(25px,2.04vw,33px);font-weight:900;color:var(--ink-strong);line-height:1.25"></div>
+              <div id="qz-options" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div class="fb-banner" id="qz-feedback" style="flex:1;margin:0;padding:6px 12px;font-size:17px"></div>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn-lg btn-outline" id="qz-prev" onclick="stepQuiz(-1)" style="min-height:40px;padding:5px 15px;font-size:16px">← Câu trước</button>
+                  <button type="button" class="btn-lg btn-blue" id="qz-next" onclick="stepQuiz(1)" style="min-height:40px;padding:5px 16px;font-size:16px">Câu tiếp theo →</button>
                 </div>
               </div>
             </div>
@@ -3107,7 +3231,7 @@ body.device-mobile,
             <svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>
             <span>Lời dẫn &amp; Gợi mở GV</span>
           </div>
-          <div class="tb-text">Lắng nghe MC đọc từng câu hỏi: nếu chọn sai, thẻ đáp án sai sẽ biến mất và điểm tích lũy giảm nhẹ; hoàn thành đủ 6 câu để gửi điểm tự động về Google Sheets ở Slide 17!</div>
+          <div class="tb-text">Lắng nghe MC đọc từng câu hỏi và bấm <em>Xem hình</em> khi cần quan sát trực quan; hoàn thành đủ 6 câu để sang Slide 17 tự đánh giá và gửi điểm đạt được về cho Thầy!</div>
           <button type="button" class="tb-play-btn" onclick="playTeacherClip('s12', this)" aria-label="Phát thuyết minh slide 16">
             <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
             <span>Thuyết minh</span>
@@ -3117,79 +3241,70 @@ body.device-mobile,
         </div>
       </section>
 
-      <!-- ==================== SLIDE 17: ĐÁNH GIÁ KẾT LUẬN ĐIỂM BÀI HỌC THANG 10 & GỬI GOOGLE SHEETS + XƯỞNG 3D CỬA SỔ MỚI ==================== -->
+      <!-- ==================== SLIDE 17: TỔNG KẾT ĐIỂM, TỰ ĐÁNH GIÁ 5 MỤC (ĐƯỢC / CHƯA ĐƯỢC), ĐÁNH GIÁ 5 SAO, TRANH CHÚC MỪNG & GỬI ĐIỂM VỀ CHO THẦY ==================== -->
       <section class="slide" data-slide="17" data-part="4" data-sec="PHẦN 4 · TỔNG KẾT ĐIỂM" data-color="sky">
         <div class="slide-card">
           <div class="slide-head">
             <div>
-              <div class="kicker-row"><span class="sec-pill tone-sky">TỔNG KẾT &amp; CHẤM ĐIỂM THÔNG MINH THANG 10 (ĐỒNG BỘ GOOGLE SHEETS)</span></div>
-              <h2>Kết quả học tập E-learning của em &amp; Thực hành Xưởng 3D</h2>
+              <div class="kicker-row"><span class="sec-pill tone-sky">TỔNG KẾT BÀI HỌC · TỰ ĐÁNH GIÁ &amp; GỬI ĐIỂM ĐẠT ĐƯỢC VỀ CHO THẦY</span></div>
+              <h2>Chúc mừng hoàn thành Bài 7 &amp; Tự đánh giá kết quả học tập</h2>
+            </div>
+            <div id="s17-quick-reg" style="display:flex;align-items:center;gap:6px">
+              <select id="s17-class-sel" class="big-inp" style="height:36px;width:128px;font-size:14px;padding:0 8px" aria-label="Chọn lớp tại Slide 17"></select>
+              <select id="s17-name-sel" class="big-inp" style="height:36px;width:235px;font-size:14px;padding:0 8px" aria-label="Chọn họ tên tại Slide 17"></select>
             </div>
           </div>
           <div class="slide-body">
             <div class="cols-2 w55">
-              <div class="panel tone-sky" style="border-width:2.5px;border-color:#2563EB;justify-content:space-between;padding:13px 18px;gap:8px">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap">
-                  <div style="flex:1;min-width:0">
-                    <div style="font-size:13.5px;font-weight:850;color:#1D4ED8">HỌC SINH ĐANG HỌC</div>
-                    <div id="s17-student-lbl" style="font-size:clamp(19px,1.45vw,23px);font-weight:900;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chưa chọn tên HS (Chọn Lớp &amp; Họ tên bên dưới)</div>
+              <!-- Cột trái: Điểm đạt được + Tự đánh giá 5 mục (Được / Chưa được) + Đánh giá bài học 5 Sao + Nút Gửi điểm về cho Thầy (KHÔNG HIỂN THỊ FILE SHEETS) -->
+              <div class="panel tone-sky" style="border-width:2.5px;border-color:#2563EB;justify-content:space-between;padding:9px 14px;gap:5px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:12px;padding:5px 10px">
+                  <div style="min-width:0;flex:1">
+                    <div id="s17-student-lbl" style="font-size:15.5px;font-weight:900;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chưa chọn tên HS</div>
+                    <div style="font-size:12px;font-weight:800;color:#475569;display:flex;gap:8px;flex-wrap:wrap">
+                      <span>Chính xác: <b id="s17-acc-score" style="color:#0F766E">0,0 / 9,0đ</b> (<span id="s17-done-tasks">0 / 10</span>)</span>
+                      <span>· Tốc độ: <b id="s17-time-bonus" style="color:#D97706">+0,0 / 1,0đ</b> (<span id="s17-elapsed">00:00</span>)</span>
+                      <span>· <b id="s17-rank" style="color:#6D28D9">Đang làm</b> (<span id="s17-sync-badge" style="color:#15803D">Tự động gửi</span>)</span>
+                    </div>
                   </div>
-                  <div style="flex-shrink:0;background:#FFFFFF;border:2.5px solid #2563EB;border-radius:15px;padding:6px 15px;text-align:center;box-shadow:0 6px 16px rgba(37,99,235,0.14)">
-                    <div style="font-size:12px;font-weight:900;color:#475569">TỔNG ĐIỂM BÀI HỌC</div>
-                    <div id="s17-final-score" style="font-size:clamp(25px,2.05vw,34px);font-weight:900;color:#1D4ED8;line-height:1.1">0,0 / 10</div>
-                  </div>
-                </div>
-
-                <div id="s17-quick-reg" style="display:grid;grid-template-columns:135px 1fr;gap:8px">
-                  <select id="s17-class-sel" class="big-inp" style="height:40px;font-size:16px;padding:0 8px" aria-label="Chọn lớp tại Slide 17"></select>
-                  <select id="s17-name-sel" class="big-inp" style="height:40px;font-size:16px;padding:0 8px" aria-label="Chọn họ tên tại Slide 17"></select>
-                </div>
-
-                <div style="background:#FFFFFF;border:1.5px solid #BFDBFE;border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
-                  <div>
-                    <div style="font-size:13px;font-weight:800;color:var(--muted)">Điểm tích lũy chính xác</div>
-                    <div id="s17-acc-score" style="font-size:19px;font-weight:900;color:#0F766E">0,0 / 9,0đ</div>
-                    <div id="s17-done-tasks" style="font-size:12.5px;color:#475569;font-weight:750">0 / 10 chặng</div>
-                  </div>
-                  <div style="border-left:1px solid #E2E8F0;border-right:1px solid #E2E8F0">
-                    <div style="font-size:13px;font-weight:800;color:var(--muted)">Thưởng thời gian ngắn</div>
-                    <div id="s17-time-bonus" style="font-size:19px;font-weight:900;color:#D97706">+0,0 / 1,0đ</div>
-                    <div id="s17-elapsed" style="font-size:12.5px;color:#475569;font-weight:750">00:00</div>
-                  </div>
-                  <div>
-                    <div style="font-size:13px;font-weight:800;color:var(--muted)">Xếp loại &amp; Trừ sai</div>
-                    <div id="s17-rank" style="font-size:18.5px;font-weight:900;color:#6D28D9">Đang làm bài</div>
-                    <div id="s17-sync-badge" style="font-size:12.5px;color:#15803D;font-weight:800">Tự động lưu Sheets</div>
+                  <div style="flex-shrink:0;background:#EFF6FF;border:2px solid #2563EB;border-radius:11px;padding:3px 12px;text-align:center">
+                    <div style="font-size:10px;font-weight:900;color:#1D4ED8">ĐIỂM BÀI HỌC</div>
+                    <div id="s17-final-score" style="font-size:21px;font-weight:900;color:#1E3A8A;line-height:1.1">0,0 / 10</div>
                   </div>
                 </div>
 
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <button type="button" class="btn-lg btn-blue" style="flex:1;min-height:46px;padding:8px 14px;font-size:17.5px" onclick="submitElearningScore(true)">
-                    <span>Gửi điểm Bài học về Google Sheets</span>
+                <!-- 5 DÒNG TỰ ĐÁNH GIÁ TIẾP THU SAU BÀI HỌC (ĐƯỢC / CHƯA ĐƯỢC) -->
+                <div class="self-check-list" id="s17-self-checks"></div>
+
+                <!-- ĐÁNH GIÁ CHẤT LƯỢNG BÀI HỌC TỐI ĐA 5 SAO + NÚT GỬI ĐIỂM VỀ CHO THẦY -->
+                <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:6px;align-items:stretch">
+                  <div class="star-rate-row">
+                    <span style="font-size:13px;font-weight:900;color:#92400E;white-space:nowrap">Đánh giá bài:</span>
+                    <div id="s17-stars-wrap" style="display:inline-flex;align-items:center;gap:1px" role="radiogroup" aria-label="Đánh giá chất lượng bài học từ 1 đến 5 sao"></div>
+                    <span id="s17-star-lbl" style="font-size:12px;font-weight:850;color:#B45309;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">5/5 sao</span>
+                  </div>
+                  <button type="button" class="btn-lg btn-blue" style="width:100%;min-height:40px;padding:5px 12px;font-size:15.5px" onclick="submitElearningScore(true)">
+                    <span>Gửi điểm đạt được của bài học về cho Thầy</span>
                   </button>
-                  <a href="https://docs.google.com/spreadsheets/d/1F8FVKT0SmiOlhuCo8QCEkdchZquBri7T9lR3p95a26Q/edit" target="_blank" rel="noopener" class="btn-lg btn-outline" style="min-height:46px;padding:8px 14px;font-size:16px;text-decoration:none">
-                    <span>Xem Bảng điểm Sheets</span>
-                  </a>
                 </div>
-                <div class="fb-banner" id="fb-s17-submit" style="margin:0;padding:6px 10px;font-size:15px"></div>
+                <div class="fb-banner" id="fb-s17-submit" style="margin:0;padding:4px 9px;font-size:13.5px"></div>
               </div>
 
-              <div style="display:flex;flex-direction:column;gap:10px;justify-content:space-between">
-                <div class="panel tone-mint" style="border-width:2px;border-color:#0D9488;padding:14px 18px;gap:8px">
-                  <div style="font-size:20.5px;font-weight:900;color:#0F766E">Thực hành mở rộng: Xưởng Cơ Khí Truyền Chuyển Động 3D</div>
-                  <p class="core-p" style="font-size:18px">
-                    Sau khi gửi điểm bài học E-learning về Google Sheets, các em mở <b>Xưởng Cơ Khí 3D (Cửa sổ mới)</b> để thực hành tháo lắp, đo tỉ số truyền và tự lắp ghép chế độ Sáng tạo!
-                  </p>
-                  <a href="./xuong-3d/index.html?register=1" target="_blank" rel="noopener" class="btn-lg btn-mint" style="width:100%;min-height:48px;padding:8px 16px;font-size:18px;text-decoration:none">
-                    <span>Mở Xưởng Cơ Khí Truyền Chuyển Động 3D (Cửa sổ mới)</span>
-                  </a>
+              <!-- Cột phải: BỨC HÌNH CHÚC MỪNG HỌC SINH + XƯỞNG CƠ KHÍ 3D (CỬA SỔ MỚI) + DẶN DÒ -->
+              <div style="display:flex;flex-direction:column;gap:6px;justify-content:space-between;min-height:0">
+                <div class="fig-card" style="padding:5px 8px;border:2px solid #F59E0B;background:linear-gradient(180deg,#FFFBEB 0%,#FFFFFF 100%);flex:1;min-height:0">
+                  <img src="assets/img/chuc_mung_hoan_thanh_b7.jpg" alt="Chúc mừng các em học sinh hoàn thành xuất sắc Bài 7 Truyền và biến đổi chuyển động" class="zoomable" style="width:100%;height:100%;object-fit:contain;border-radius:10px">
                 </div>
 
-                <div class="panel soft" style="padding:14px 18px;gap:8px">
-                  <div style="font-size:18px;font-weight:750;color:var(--ink)">
-                    <b>Ghi nhớ &amp; Dặn dò:</b> <i>i</i> = <i>n</i><sub>1</sub>/<i>n</i><sub>2</sub> = <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub> = <i>Z</i><sub>2</sub>/<i>Z</i><sub>1</sub> · Đọc trước <b>Bài 8: Gia công cơ khí bằng tay</b>.
+                <div class="panel soft" style="padding:8px 12px;gap:5px;flex-shrink:0;border:1.5px solid #99F6E4;background:#F0FDFA">
+                  <a href="./xuong-3d/index.html?register=1" target="_blank" rel="noopener" class="btn-lg btn-mint" style="width:100%;min-height:40px;padding:5px 12px;font-size:16px;text-decoration:none">
+                    <img src="assets/img/icon_3d_gears.png" alt="" style="width:26px;height:23px;border-radius:6px;border:1.5px solid #fff;object-fit:cover">
+                    <span>Mở Xưởng Cơ Khí Truyền Chuyển Động 3D (Cửa sổ mới)</span>
+                  </a>
+                  <div style="font-size:14px;font-weight:760;color:var(--ink);line-height:1.25">
+                    <b>Dặn dò:</b> Ghi nhớ <i>i</i> = <i>n</i><sub>1</sub>/<i>n</i><sub>2</sub> = <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub> = <i>Z</i><sub>2</sub>/<i>Z</i><sub>1</sub> · Đọc trước <b>Bài 8: Gia công cơ khí bằng tay</b>.
                   </div>
-                  <div style="border-top:1.5px dashed var(--line);padding-top:7px;font-size:15px;font-weight:750;color:var(--muted);text-align:center">
+                  <div style="border-top:1px dashed #CBD5E1;padding-top:3px;font-size:12.5px;font-weight:750;color:var(--muted);text-align:center">
                     © 2026 Thầy Nông Văn Hùng &amp; Cộng đồng AI Giáo dục Đồng Nai
                   </div>
                 </div>
@@ -3202,7 +3317,7 @@ body.device-mobile,
             <svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,80v96H104a32,32,0,1,0-32-32H64V80Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM80,144a24,24,0,1,1,24,24A24,24,0,0,1,80,144Zm136,56H159.43a64.39,64.39,0,0,0-28.83-26.16,40,40,0,1,0-53.2,0A64.39,64.39,0,0,0,48.57,200H40V56H216ZM56,96V80a8,8,0,0,1,8-8H192a8,8,0,0,1,8,8v96a8,8,0,0,1-8,8H176a8,8,0,0,1,0-16h8V88H72v8a8,8,0,0,1-16,0Z"/></svg>
             <span>Lời dẫn &amp; Gợi mở GV</span>
           </div>
-          <div class="tb-text">Chúc mừng các em đã hoàn thành Bài 7! Hãy kiểm tra tổng điểm thang 10 của mình và bấm <em>Gửi điểm Bài học về Google Sheets</em> để Thầy ghi nhận kết quả nhé!</div>
+          <div class="tb-text">Chúc mừng các em đã hoàn thành Bài 7! Hãy tự đánh giá 5 mục tiếp thu, chấm sao cho bài học và bấm <em>Gửi điểm đạt được của bài học về cho Thầy</em> nhé!</div>
           <button type="button" class="tb-play-btn" onclick="playTeacherClip('s13', this)" aria-label="Phát thuyết minh slide 17">
             <svg width="18" height="18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>
             <span>Thuyết minh</span>
@@ -3398,7 +3513,7 @@ function detectAndApplyDeviceMode() {
   document.body.classList.toggle('device-pc', !isMobile);
   const pill = document.getElementById('device-mode-pill');
   if (pill) {
-    pill.textContent = isMobile ? 'TỐI ƯU ĐIỆN THOẠI CẢM ỨNG' : 'CHẾ ĐỘ PC / TV LỚP HỌC (CHỮ LỚN)';
+    pill.textContent = 'CHƯƠNG II · CƠ KHÍ';
   }
 }
 detectAndApplyDeviceMode();
@@ -3430,10 +3545,10 @@ const TOC_TITLES = [
   ['PHẦN 3 · MỤC II.1', '1. Tay quay – con trượt: Cắt bổ 3D Động cơ & Kiểm tra nhanh', 'lavender'],
   ['PHẦN 3 · MỤC II.2', '2. Tay quay – thanh lắc: Cấu tạo & Dán nhãn ứng dụng', 'lavender'],
   ['PHẦN 3 · MỤC II.2', '2. Tay quay – thanh lắc: Hình 7.5a & 3 Câu khoanh đỏ', 'lavender'],
-  ['PHẦN 4 · LUYỆN TẬP 1', 'Bài tập 1: 2 Icon Pop-up cỡ lớn Nhận diện bộ phận', 'pink'],
-  ['PHẦN 4 · LUYỆN TẬP 2', 'Bài tập 2: Tính tỉ số truyền chữ lớn khớp Xưởng 3D', 'amber'],
-  ['PHẦN 4 · TRẮC NGHIỆM', 'Bài tập 3: 6 Câu trắc nghiệm có MC đọc & thẻ đa sắc', 'pink'],
-  ['PHẦN 4 · TỔNG KẾT', 'Đánh giá Điểm Bài học (/10), Gửi Google Sheets & Xưởng 3D', 'sky']
+  ['PHẦN 4 · LUYỆN TẬP 1', 'Bài tập 1: Nhận diện bộ phận cơ cấu cơ khí', 'pink'],
+  ['PHẦN 4 · LUYỆN TẬP 2', 'Bài tập 2: Tính tỉ số truyền & Kiểm chứng 3D', 'amber'],
+  ['PHẦN 4 · TRẮC NGHIỆM', 'Bài tập 3: 6 Câu trắc nghiệm củng cố trọng tâm', 'pink'],
+  ['PHẦN 4 · TỔNG KẾT', 'Tổng kết điểm, Tự đánh giá 5 sao & Gửi điểm về cho Thầy', 'sky']
 ];
 
 const state = {
@@ -3447,6 +3562,8 @@ const state = {
   className: localStorage.getItem('CN8_B7_CLASS') || '8A5',
   stt: Number(localStorage.getItem('CN8_B7_STT') || 0),
   studentName: localStorage.getItem('CN8_B7_NAME') || '',
+  starRating: Number(localStorage.getItem('b7_v5_stars') || 5),
+  selfChecks: JSON.parse(localStorage.getItem('b7_v5_selfchecks') || '{"1":"ok","2":"ok","3":"ok","4":"ok","5":"ok"}'),
   startTimeMs: Number(localStorage.getItem('b7_v5_start_ms') || Date.now())
 };
 if (!localStorage.getItem('b7_v5_start_ms')) {
@@ -3589,7 +3706,7 @@ function refreshScoreUI() {
   if (s1Status) {
     s1Status.textContent = state.studentName
       ? `Đã ghi danh: ${state.className} – ${state.studentName} (Đang đạt ${fmtVN(sc.total)}/10đ)`
-      : 'Chọn Lớp & Họ tên để tự động lưu Google Sheets';
+      : 'Chọn Lớp & Họ tên để gửi điểm về cho Thầy';
   }
 
   const s17Lbl = document.getElementById('s17-student-lbl');
@@ -3702,16 +3819,69 @@ function confirmStudentStart() {
   goSlide(2);
 }
 
+const SELF_CHECK_ITEMS = [
+  { id: '1', txt: '1. Phân biệt được truyền động ma sát (đai) và ăn khớp (bánh răng, xích)' },
+  { id: '2', txt: '2. Tính được tỉ số truyền i = n₁/n₂ = D₂/D₁ = Z₂/Z₁' },
+  { id: '3', txt: '3. Nêu được cấu tạo, nguyên lí cơ cấu tay quay – con trượt' },
+  { id: '4', txt: '4. Nêu được cấu tạo, nguyên lí cơ cấu tay quay – thanh lắc' },
+  { id: '5', txt: '5. Nhận biết được các cơ cấu truyền & biến đổi chuyển động thực tế' }
+];
+
+const STAR_LABELS = {
+  1: '1 / 5 sao · Cần cố gắng thêm',
+  2: '2 / 5 sao · Tạm ổn',
+  3: '3 / 5 sao · Bài học dễ hiểu',
+  4: '4 / 5 sao · Bài học hay & trực quan!',
+  5: '5 / 5 sao · Rất hấp dẫn & dễ hiểu!'
+};
+
+function renderS17SelfAssessment() {
+  const listEl = document.getElementById('s17-self-checks');
+  if (listEl) {
+    listEl.innerHTML = SELF_CHECK_ITEMS.map(it => {
+      const v = state.selfChecks[it.id] || 'ok';
+      return `<div class="self-check-item">
+        <span>${it.txt}</span>
+        <span class="sc-toggle-grp">
+          <button type="button" class="sc-pill-btn ${v === 'ok' ? 'active-ok' : ''}" onclick="setSelfCheck('${it.id}','ok')">Được</button>
+          <button type="button" class="sc-pill-btn ${v === 'no' ? 'active-no' : ''}" onclick="setSelfCheck('${it.id}','no')">Chưa được</button>
+        </span>
+      </div>`;
+    }).join('');
+  }
+  const starsWrap = document.getElementById('s17-stars-wrap');
+  if (starsWrap) {
+    starsWrap.innerHTML = [1, 2, 3, 4, 5].map(n =>
+      `<button type="button" class="star-btn ${n <= state.starRating ? 'lit' : ''}" onclick="setLessonStars(${n})" aria-label="${n} sao">★</button>`
+    ).join('');
+  }
+  const starLbl = document.getElementById('s17-star-lbl');
+  if (starLbl) starLbl.textContent = STAR_LABELS[state.starRating] || STAR_LABELS[5];
+}
+
+function setSelfCheck(id, val) {
+  state.selfChecks[id] = val;
+  localStorage.setItem('b7_v5_selfchecks', JSON.stringify(state.selfChecks));
+  renderS17SelfAssessment();
+}
+
+function setLessonStars(n) {
+  state.starRating = Math.max(1, Math.min(5, Number(n) || 5));
+  localStorage.setItem('b7_v5_stars', String(state.starRating));
+  renderS17SelfAssessment();
+}
+
 function submitElearningScore(manualClick = false) {
   const fb = document.getElementById('fb-s17-submit');
   if (!state.className || !state.studentName) {
     if (manualClick && fb) {
       fb.className = 'fb-banner show bad';
-      fb.textContent = 'Em hãy chọn đúng Lớp và Họ tên học sinh ở khung bên trên trước khi gửi điểm về Google Sheets!';
+      fb.textContent = 'Em hãy chọn đúng Lớp và Họ tên học sinh ở khung bên trên trước khi gửi điểm đạt được về cho Thầy!';
     }
     return;
   }
   const sc = computeLessonScore();
+  const okItems = SELF_CHECK_ITEMS.filter(it => (state.selfChecks[it.id] || 'ok') === 'ok').length;
   const payload = {
     className: state.className,
     stt: state.stt,
@@ -3723,13 +3893,13 @@ function submitElearningScore(manualClick = false) {
     q2: sc.q2,
     q3: sc.q3,
     q4: sc.q4,
-    q5: 0,
+    q5: state.starRating,
     spreadsheetId: GSHEET_ID,
-    lesson: LESSON_SOURCE_TAG
+    lesson: `Bài 7 E-learning (${state.starRating}★ · Đạt ${okItems}/5 mục)`
   };
   if (manualClick && fb) {
     fb.className = 'fb-banner show ok';
-    fb.textContent = `Đang đồng bộ điểm ${fmtVN(sc.total)}/10 của ${state.className} – ${state.studentName} lên Google Sheets...`;
+    fb.textContent = `Đang gửi điểm đạt được (${fmtVN(sc.total)}/10 · ${state.starRating} sao · Đạt ${okItems}/5 mục) của ${state.className} – ${state.studentName} về cho Thầy...`;
   }
   fetch(`${CLOUD_SCORE_API}/api/score`, {
     method: 'POST',
@@ -3738,10 +3908,10 @@ function submitElearningScore(manualClick = false) {
   }).then(r => r.json()).then(res => {
     const syncBadge = document.getElementById('s17-sync-badge');
     if (res && res.ok) {
-      if (syncBadge) syncBadge.textContent = `✓ Đã lưu Sheets (${fmtVN(sc.total)}đ)`;
+      if (syncBadge) syncBadge.textContent = `✓ Đã gửi về cho Thầy (${fmtVN(sc.total)}đ)`;
       if (manualClick && fb) {
         fb.className = 'fb-banner show ok';
-        fb.textContent = `Đã gửi thành công điểm ${fmtVN(sc.total)} / 10 của ${state.className} – ${state.studentName} về Bảng điểm Google Sheets của Thầy Hùng!`;
+        fb.textContent = `Đã gửi thành công điểm đạt được ${fmtVN(sc.total)} / 10 và đánh giá ${state.starRating} sao của ${state.className} – ${state.studentName} về cho Thầy!`;
         burstConfetti();
         playClip('ok1');
       }
@@ -3749,7 +3919,7 @@ function submitElearningScore(manualClick = false) {
   }).catch(() => {
     if (manualClick && fb) {
       fb.className = 'fb-banner show bad';
-      fb.textContent = 'Không kết nối được máy chủ điểm. Em hãy kiểm tra mạng Internet và bấm gửi lại nhé!';
+      fb.textContent = 'Không kết nối được máy chủ. Em hãy kiểm tra mạng Internet và bấm gửi lại điểm về cho Thầy nhé!';
     }
   });
 }
@@ -4323,6 +4493,15 @@ function checkSlideGateBeforeAdvance(targetSlide) {
     playCurrentS13Question(true);
     return false;
   }
+  if (cur === 15 && !state.tasks.s15_math) {
+    const fb = document.getElementById('fb-math');
+    if (fb) {
+      fb.className = 'fb-banner show bad';
+      fb.textContent = 'Cần nhập và kiểm tra ĐÚNG cả 3 bài toán tỉ số truyền trước khi chuyển sang Slide 16!';
+    }
+    playClip('q_s15_bad');
+    return false;
+  }
   return true;
 }
 
@@ -4343,8 +4522,8 @@ const NOTEBOOK_SGK = {
   13: { tag: 'II.2 Nguyên lí Tay quay – thanh lắc', items: ['Biến đổi <b>chuyển động quay tròn ⇄ chuyển động lắc qua lại</b>.'] },
   14: { tag: 'Phần 4 · Nhận diện bộ phận', items: ['Bộ truyền đai: Bánh dẫn – Dây đai – Bánh bị dẫn. Tay quay con trượt: Tay quay – Thanh truyền – Con trượt.'] },
   15: { tag: 'Phần 4 · Tính tỉ số truyền', items: ['Xích Z₁=30, Z₂=12 → i = 0,4 · Đai n₁=30, n₂=20 → i = 1,5 · Đai D₁=40, D₂=80 → i = 2.'] },
-  16: { tag: 'Phần 4 · Trắc nghiệm', items: ['Hoàn thành 6 câu hỏi trắc nghiệm trọng tâm Bài 7 (đồng bộ điểm trực tiếp lên Google Sheets).'] },
-  17: { tag: 'Phần 4 · Tổng kết & Lưu điểm', items: ['Kiểm tra điểm bài học thang 10 trên Google Sheets và đọc trước <b>Bài 8: Gia công cơ khí bằng tay</b>.'] }
+  16: { tag: 'Phần 4 · Trắc nghiệm', items: ['Hoàn thành 6 câu hỏi trắc nghiệm trọng tâm Bài 7 (mỗi câu có nhãn mở Pop-up hình minh họa).'] },
+  17: { tag: 'Phần 4 · Tổng kết & Tự đánh giá', items: ['Tự đánh giá 5 mục tiếp thu (Được / Chưa được), chấm sao bài học, gửi điểm đạt được về cho Thầy và đọc trước <b>Bài 8: Gia công cơ khí bằng tay</b>.'] }
 };
 
 function renderNotebook() {
@@ -4416,6 +4595,8 @@ function goSlide(n, silentAudio = false, bypassGate = false) {
   updateNavUI();
   refreshScoreUI();
   if (cur === 17) submitElearningScore(false);
+  const curBody = slides[cur - 1]?.querySelector('.slide-body');
+  if (curBody) curBody.scrollTop = 0;
   if (document.body.classList.contains('notebook-open')) renderNotebook();
   if (document.body.classList.contains('device-mobile')) window.scrollTo({ top: 0, behavior: 'smooth' });
   history.replaceState(null, '', '#s' + cur);
@@ -4968,17 +5149,20 @@ function checkRatioMath() {
   }
 }
 
-function fillRatioSample() {
-  document.getElementById('math-1').value = '0,4';
-  document.getElementById('math-2').value = '1,5';
-  document.getElementById('math-3').value = '2';
-  checkRatioMath();
+function resetRatioMath() {
+  ['math-1', 'math-2', 'math-3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('ok', 'bad'); }
+  });
+  const fb = document.getElementById('fb-math');
+  if (fb) { fb.className = 'fb-banner'; fb.textContent = ''; }
 }
 
 // Slide 16: Trắc nghiệm 6 câu (Chữ lớn gấp đôi + MC đọc câu hỏi & đáp án + Mỗi thẻ 1 màu + Thẻ sai biến mất + Trừ nhẹ điểm khi sai)
 const QUIZ_BANK = [
   {
     qClip: 'q_s16_1', okClip: 'q_s16_1_ok', badClip: 'q_s16_1_bad',
+    img: 'assets/img/icon_3d_rocker.png', imgCap: 'Minh họa Câu 1: Cơ cấu tay quay – thanh lắc',
     q: 'Câu 1. Cấu tạo của cơ cấu tay quay – thanh lắc KHÔNG có bộ phận nào sau đây?',
     opts: ['Con trượt', 'Thanh truyền', 'Tay quay', 'Giá đỡ'],
     ans: 0,
@@ -4987,6 +5171,7 @@ const QUIZ_BANK = [
   },
   {
     qClip: 'q_s16_2', okClip: 'q_s16_2_ok', badClip: 'q_s16_2_bad',
+    img: 'assets/img/truyen_dong_dai_3d_tinh.jpg', imgCap: 'Minh họa Câu 2: Bộ truyền động đai và dây đai',
     q: 'Câu 2. Dây đai trong bộ truyền động đai thường được làm bằng chất liệu gì?',
     opts: ['Da thuộc', 'Vải dệt nhiều lớp', 'Vải đúc với cao su', 'Cả 3 chất liệu trên đều đúng'],
     ans: 3,
@@ -4995,6 +5180,7 @@ const QUIZ_BANK = [
   },
   {
     qClip: 'q_s16_3', okClip: 'q_s16_3_ok', badClip: 'q_s16_3_bad',
+    img: 'assets/img/preview_3d_gears.png', imgCap: 'Minh họa Câu 3: Truyền động giữa hai trục đặt gần nhau',
     q: 'Câu 3. Để truyền chuyển động quay giữa các trục đặt gần nhau với tỉ số truyền chính xác, ta dùng cơ cấu nào?',
     opts: ['Bộ truyền động xích', 'Bộ truyền động đai', 'Bộ truyền động bánh răng', 'Cơ cấu tay quay – thanh lắc'],
     ans: 2,
@@ -5003,6 +5189,7 @@ const QUIZ_BANK = [
   },
   {
     qClip: 'q_s16_4', okClip: 'q_s16_4_ok', badClip: 'q_s16_4_bad',
+    img: 'assets/img/preview_3d_chain.png', imgCap: 'Minh họa Câu 4: Bộ truyền động xích xe đạp (Z₁ = 30 răng, Z₂ = 12 răng)',
     q: 'Câu 4. Đĩa xích xe đạp trong Xưởng 3D có Z₁ = 30 răng, đĩa líp có Z₂ = 12 răng. Tỉ số truyền i bằng:',
     opts: ['i = 2,5', 'i = 0,4', 'i = 2', 'i = 1,5'],
     ans: 1,
@@ -5011,6 +5198,7 @@ const QUIZ_BANK = [
   },
   {
     qClip: 'q_s16_5', okClip: 'q_s16_5_ok', badClip: 'q_s16_5_bad',
+    img: 'assets/img/h7_2_dai.png', imgCap: 'Minh họa Câu 5: Quan hệ tỉ số truyền i = n₁ / n₂',
     q: 'Câu 5. Khi tỉ số truyền i < 1, bánh bị dẫn quay như thế nào so với bánh dẫn?',
     opts: ['Quay nhanh hơn bánh dẫn', 'Quay chậm hơn bánh dẫn', 'Quay bằng tốc độ bánh dẫn', 'Đứng yên'],
     ans: 0,
@@ -5019,6 +5207,7 @@ const QUIZ_BANK = [
   },
   {
     qClip: 'q_s16_6', okClip: 'q_s16_6_ok', badClip: 'q_s16_6_bad',
+    img: 'assets/img/ud_may_khau_dai_v2.jpg', imgCap: 'Minh họa Câu 6: Chuyển động lên xuống của kim máy khâu',
     q: 'Câu 6. Trong máy khâu, cơ cấu nào biến chuyển động quay thành chuyển động tịnh tiến lên xuống của kim máy khâu?',
     opts: ['Bộ truyền động xích', 'Bộ truyền động bánh răng', 'Cơ cấu tay quay – con trượt', 'Bộ truyền động đai'],
     ans: 2,
@@ -5055,10 +5244,22 @@ function recomputeS16Points() {
   submitElearningScore(false);
 }
 
+function openCurrentQuizImagePopup() {
+  const item = QUIZ_BANK[qIdx];
+  if (!item || !item.img) return;
+  document.getElementById('lb-img').src = item.img;
+  document.getElementById('lb-cap').textContent = item.imgCap || item.q;
+  document.getElementById('modal-lb').classList.add('open');
+}
+
 function renderQuizCard() {
   const item = QUIZ_BANK[qIdx];
   const keys = ['A', 'B', 'C', 'D'];
   document.getElementById('qz-progress').textContent = `Câu ${qIdx + 1} / ${QUIZ_BANK.length}`;
+  const imgThumb = document.getElementById('qz-img-thumb');
+  const imgLbl = document.getElementById('qz-img-lbl');
+  if (imgThumb && item.img) imgThumb.src = item.img;
+  if (imgLbl) imgLbl.textContent = `Xem hình Câu ${qIdx + 1}`;
   const solvedCount = qSolved.filter(Boolean).length;
   document.getElementById('qz-score').textContent = `Đã hoàn thành: ${solvedCount} / ${QUIZ_BANK.length} câu`;
   document.getElementById('qz-question').textContent = item.q;
@@ -5069,9 +5270,9 @@ function renderQuizCard() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'opt-choice ' + TONE_CLASSES[idx % 4];
-    btn.style.fontSize = 'clamp(22px, 1.78vw, 28px)';
-    btn.style.minHeight = '70px';
-    btn.style.padding = '14px 20px';
+    btn.style.fontSize = 'clamp(20.5px, 1.66vw, 26px)';
+    btn.style.minHeight = '58px';
+    btn.style.padding = '10px 16px';
     if (qEliminated[qIdx].has(idx)) {
       btn.classList.add('eliminated-opt');
       btn.disabled = true;
@@ -5079,7 +5280,7 @@ function renderQuizCard() {
     if (qSolved[qIdx] && idx === item.ans) {
       btn.classList.add('ok');
     }
-    btn.innerHTML = `<span class="opt-key" style="width:40px;height:40px;font-size:20px">${keys[idx]}</span><span>${txt}</span>`;
+    btn.innerHTML = `<span class="opt-key" style="width:36px;height:36px;font-size:19px">${keys[idx]}</span><span>${txt}</span>`;
     btn.onclick = () => selectQuizOpt(idx, btn);
     box.appendChild(btn);
   });
@@ -5134,6 +5335,7 @@ initRosterDropdowns();
 initDragAndDropSystem();
 bindS6DropZones();
 renderS13Step(false);
+renderS17SelfAssessment();
 updateMuteIcon();
 setTopbarVisible(state.showTopbar);
 setTeacherVisible(state.showTeacher);

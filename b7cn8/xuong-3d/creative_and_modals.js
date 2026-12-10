@@ -1246,17 +1246,11 @@
         <div style="font-size:13.5px; font-weight:800; color:#166534;">
           ${STUDENT_STATE.studentName
             ? `Học sinh: <b>${STUDENT_STATE.className} – ${STUDENT_STATE.studentName}</b> · Điểm chuẩn: <b>${sc.base}/10đ</b> · Thưởng: <b>+${sc.bonus}đ</b>`
-            : 'Hãy chọn Lớp và Họ tên ở trên để hệ thống tự động ghi điểm của em vào Sổ điểm!'}
+            : 'Hãy chọn Lớp và Họ tên ở trên để gửi điểm thực hành về cho Thầy!'}
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <a href="${GSHEET_URL}" target="_blank" rel="noopener" class="mini-btn" style="font-size:11.5px; padding:5px 10px;">
-            <span>Mở Google Sheets Điểm</span>
-          </a>
-          <a href="${CLOUD_SCORE_API}/" target="_blank" rel="noopener" class="mini-btn" style="font-size:11.5px; padding:5px 10px;">
-            <span>Sổ Điểm Trực Tuyến</span>
-          </a>
-          <button type="button" class="mini-btn" id="btn-export-class-csv" style="font-size:11.5px; padding:5px 10px;">
-            <span>Tải CSV Bảng điểm Lớp</span>
+          <button type="button" class="mini-btn" id="btn-send-score-teacher" style="font-size:12.5px; padding:6px 14px; background:#2563EB; color:#FFFFFF; border-color:#1D4ED8; font-weight:800;">
+            <span>Gửi điểm đạt được về cho Thầy</span>
           </button>
         </div>
       </div>
@@ -1311,7 +1305,7 @@
       syncScoreToCloudAndSheets();
       renderQuestModalBody();
       if (window.CN8_APP) {
-        window.CN8_APP.showAssemblyToast(`Đã ghi danh: ${cVal} – ${fullName}! Điểm thực hành tự động lưu lên Google Sheets.`, 'success');
+        window.CN8_APP.showAssemblyToast(`Đã ghi danh: ${cVal} – ${fullName}! Điểm thực hành sẽ tự động gửi về cho Thầy.`, 'success');
       }
       setTimeout(() => {
         if (STUDENT_STATE.questModalEl) STUDENT_STATE.questModalEl.classList.remove('open');
@@ -1325,9 +1319,17 @@
       });
     });
 
-    body.querySelector('#btn-export-class-csv').addEventListener('click', () => {
-      window.open(`${CLOUD_SCORE_API}/api/scores.csv?bom=1`, '_blank', 'noopener');
-    });
+    const btnSendTeacher = body.querySelector('#btn-send-score-teacher');
+    if (btnSendTeacher) {
+      btnSendTeacher.addEventListener('click', () => {
+        if (!STUDENT_STATE.studentName) {
+          if (window.CN8_APP) window.CN8_APP.showAssemblyToast('Em hãy chọn đúng Lớp và Họ tên ở trên trước khi gửi điểm về cho Thầy!', 'warn');
+          return;
+        }
+        syncScoreToCloudAndSheets();
+        if (window.CN8_APP) window.CN8_APP.showAssemblyToast(`Đã gửi điểm đạt được của ${STUDENT_STATE.className} – ${STUDENT_STATE.studentName} về cho Thầy!`, 'success');
+      });
+    }
   }
 
   function initQuestAndWalletSystem() {
