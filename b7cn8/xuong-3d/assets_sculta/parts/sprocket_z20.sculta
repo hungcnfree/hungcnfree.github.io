@@ -1,0 +1,9 @@
+units("mm")
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+than_banh = gear(20, module=3.0, h=4.2, pressure_angle=25, bore=4.8, z0=2.9)
+  | cut(cyl(6.2, 12.0, segs=24), at=ring(5, 17.5, 2.1))
+  | mat("kim_loai_banh", color=(0.85, 0.88, 0.92), metallic=0.84, roughness=0.24)
+may_o = pipe(7.5, 4.8, 10.0) | align_z0(0.0)
+  | mat("thep_may_o", color=(0.72, 0.76, 0.82), metallic=0.88, roughness=0.25)
+chot_danh_dau = cyl(1.7, 2.0, segs=18, at=(24.5, 0, 7.2))
+  | mat("dau_trang", color=(0.98, 0.99, 1.0), metallic=0.15, roughness=0.25)

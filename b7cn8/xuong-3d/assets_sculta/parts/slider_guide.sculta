@@ -1,0 +1,7 @@
+units("mm")
+thanh_ray_1 = box(130.0, 5.0, 12.0, at=(0, 15.0, 4.0)) | bevel(vertical, 1.5, segs=2)
+  | mat("xam_ray_1", color=(0.34, 0.39, 0.47), metallic=0.60, roughness=0.40)
+thanh_ray_2 = box(130.0, 5.0, 12.0, at=(0, -15.0, 4.0)) | bevel(vertical, 1.5, segs=2)
+  | mat("xam_ray_2", color=(0.34, 0.39, 0.47), metallic=0.60, roughness=0.40)
+nen_ray = box(130.0, 35.0, 3.0, at=(0, 0, -2.5))
+  | mat("xam_nen_ray", color=(0.25, 0.29, 0.36), metallic=0.55, roughness=0.45)

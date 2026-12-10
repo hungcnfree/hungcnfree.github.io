@@ -1,0 +1,48 @@
+units("mm")
+cd = 110.0
+r1 = 20.0
+r2 = 40.0
+al = acos((r1 - r2) / cd)
+m_seg = 32
+
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+def _step(i) = ((i - m_seg + 0.5) + abs(i - m_seg + 0.5)) / (2.0 * abs(i - m_seg + 0.5))
+def _th1(i) = al + (2.0 * pi - 2.0 * al) * i / (m_seg - 1)
+def _th2(i) = -al + (2.0 * al) * (i - m_seg) / (m_seg - 1)
+def _bx(i) = (1.0 - _step(i)) * (r1 * cos(_th1(i))) + _step(i) * (cd + r2 * cos(_th2(i)))
+def _by(i) = (1.0 - _step(i)) * (r1 * sin(_th1(i))) + _step(i) * (r2 * sin(_th2(i)))
+
+_bolt = cyl(3.0, 20.0, segs=24)
+_s1_hole = cyl(5.0, 20.0, segs=32)
+_s2_hole = cyl(6.0, 20.0, segs=32)
+de_gia_do = box(208.0, 104.0, 8.0, at=(64.0, 0, -5.0))
+  | bevel(vertical, 6.0, segs=3)
+  | cut(_bolt, at=[(-28.0, -40.0, -5.0), (-28.0, 40.0, -5.0), (156.0, -40.0, -5.0), (156.0, 40.0, -5.0)])
+  | cut(_s1_hole, at=(0, 0, -5.0))
+  | cut(_s2_hole, at=(cd, 0, -5.0))
+  | mat("gang_de", color=(0.22, 0.26, 0.32), metallic=0.55, roughness=0.45)
+
+truc_dan = cyl(4.75, 23.0, segs=32, z0=-8.5)
+  | mat("thep_truc_1", color=(0.82, 0.85, 0.90), metallic=0.92, roughness=0.18)
+
+truc_bi_dan = cyl(5.75, 23.0, segs=32, z0=-8.5)
+  | move(cd, 0, 0)
+  | mat("thep_truc_2", color=(0.82, 0.85, 0.90), metallic=0.92, roughness=0.18)
+
+_raw_p1 = revolve([(0, 0), (22.5, 0), (22.5, 2.0), (17.8, 4.0), (17.8, 6.0), (22.5, 8.0), (22.5, 10.0), (0, 10.0)], segs=48)
+banh_dai_dan = _raw_p1
+  | cut(cyl(5.0, 24.0, segs=32), at=(0, 0, 5.0))
+  | cut(cyl(2.0, 16.0, segs=20), at=(11.5, 0, 5.0))
+  | mat("xanh_banh_dai_dan", color=(0.12, 0.52, 0.92), metallic=0.78, roughness=0.26)
+
+_raw_p2 = revolve([(0, 0), (42.5, 0), (42.5, 2.0), (37.8, 4.0), (37.8, 6.0), (42.5, 8.0), (42.5, 10.0), (0, 10.0)], segs=48)
+banh_dai_bi_dan = _raw_p2
+  | cut(cyl(6.0, 24.0, segs=32), at=(0, 0, 5.0))
+  | cut(cyl(5.5, 18.0, segs=24), at=ring(6, 22.0, 5.0))
+  | move(cd, 0, 0)
+  | mat("vang_banh_dai_bi_dan", color=(0.94, 0.65, 0.14), metallic=0.82, roughness=0.26)
+
+_belt_path = [(_bx(i), _by(i), 5.0) for i in range(2 * m_seg)]
+_belt_prof = [(-1.9, -1.05), (2.1, -2.75), (2.1, 2.75), (-1.9, 1.05)]
+day_dai_v = sweep(_belt_prof, _belt_path, closed=true)
+  | mat("cao_su_day_dai", color=(0.14, 0.15, 0.18), metallic=0.08, roughness=0.78)

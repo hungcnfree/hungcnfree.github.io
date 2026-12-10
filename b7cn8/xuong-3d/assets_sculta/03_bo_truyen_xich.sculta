@@ -1,0 +1,77 @@
+units("mm")
+m = 3.0
+z1 = 24
+z2 = 12
+r1 = m * z1 / 2.0
+r2 = m * z2 / 2.0
+p = pi * m
+cd = 111.643115
+al = acos((r1 - r2) / cd)
+s1 = r1 * (pi - al)
+m_seg = 24
+
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+def _step(i) = ((i - m_seg + 0.5) + abs(i - m_seg + 0.5)) / (2.0 * abs(i - m_seg + 0.5))
+def _th1(i) = al + (2.0 * pi - 2.0 * al) * i / (m_seg - 1)
+def _th2(i) = -al + (2.0 * al) * (i - m_seg) / (m_seg - 1)
+def _px(i, dr) = (1.0 - _step(i)) * ((r1 + dr) * cos(_th1(i))) + _step(i) * (cd + (r2 + dr) * cos(_th2(i)))
+def _py(i, dr) = (1.0 - _step(i)) * ((r1 + dr) * sin(_th1(i))) + _step(i) * ((r2 + dr) * sin(_th2(i)))
+
+_bolt = cyl(3.0, 20.0, segs=24)
+_s1_hole = cyl(6.0, 20.0, segs=32)
+_s2_hole = cyl(5.0, 20.0, segs=32)
+de_gia_do = box(206.0, 102.0, 8.0, at=(49.0, 0, -5.0))
+  | bevel(vertical, 6.0, segs=3)
+  | cut(_bolt, at=[(-42.0, -39.0, -5.0), (-42.0, 39.0, -5.0), (140.0, -39.0, -5.0), (140.0, 39.0, -5.0)])
+  | cut(_s1_hole, at=(0, 0, -5.0))
+  | cut(_s2_hole, at=(cd, 0, -5.0))
+  | mat("gang_de", color=(0.22, 0.26, 0.32), metallic=0.55, roughness=0.45)
+
+truc_dan = cyl(5.75, 23.0, segs=32, z0=-8.5)
+  | mat("thep_truc_1", color=(0.82, 0.85, 0.90), metallic=0.92, roughness=0.18)
+
+truc_bi_dan = cyl(4.75, 23.0, segs=32, z0=-8.5)
+  | move(cd, 0, 0)
+  | mat("thep_truc_2", color=(0.82, 0.85, 0.90), metallic=0.92, roughness=0.18)
+
+dia_xich_dan = gear(24, module=3.0, h=4.2, pressure_angle=25, bore=0, z0=2.9)
+  | add(cyl(9.5, 10.0, segs=32, z0=0.0))
+  | cut(cyl(6.0, 24.0, segs=32), at=(0, 0, 5.0))
+  | cut(cyl(5.8, 14.0, segs=24), at=ring(5, 21.0, 5.0))
+  | rot(0, 0, 180.0 / 24.0)
+  | mat("xanh_dia_xich_dan", color=(0.12, 0.52, 0.92), metallic=0.80, roughness=0.25)
+
+dia_lip_bi_dan = gear(12, module=3.0, h=4.2, pressure_angle=25, bore=0, z0=2.9)
+  | add(cyl(8.0, 10.0, segs=32, z0=0.0))
+  | cut(cyl(5.0, 24.0, segs=32), at=(0, 0, 5.0))
+  | rot(0, 0, 180.0 / 12.0)
+  | move(cd, 0, 0)
+  | mat("vang_dia_lip", color=(0.94, 0.65, 0.14), metallic=0.82, roughness=0.25)
+
+_c_out = [(_px(i, 2.3), _py(i, 2.3)) for i in range(2 * m_seg)]
+_c_in = [(_px(i, -2.3), _py(i, -2.3)) for i in range(2 * m_seg)]
+
+ma_xich_tren = extrude2d(_c_out, 7.3, 8.4, holes=[_c_in])
+  | mat("thep_ma_xich_1", color=(0.28, 0.32, 0.38), metallic=0.86, roughness=0.30)
+
+ma_xich_duoi = extrude2d(_c_out, 1.6, 2.7, holes=[_c_in])
+  | mat("thep_ma_xich_2", color=(0.28, 0.32, 0.38), metallic=0.86, roughness=0.30)
+
+_pts_arc1 = [(r1 * cos(pi + i * 2.0 * pi / 24.0), r1 * sin(pi + i * 2.0 * pi / 24.0), 5.0) for i in range(-6, 7)]
+_pts_arc2 = [(cd + r2 * cos(j * 2.0 * pi / 12.0), r2 * sin(j * 2.0 * pi / 12.0), 5.0) for j in range(-2, 3)]
+_pts_bot = [(r1 * cos(al) + (k * p - s1) * sin(al), -r1 * sin(al) + (k * p - s1) * cos(al), 5.0) for k in range(7, 19)]
+_pts_top = [(r1 * cos(al) + (k * p - s1) * sin(al), r1 * sin(al) - (k * p - s1) * cos(al), 5.0) for k in range(7, 19)]
+
+_r_unit = cyl(1.9, 4.4, segs=20)
+con_lan_xich = cyl(1.9, 4.4, segs=20, at=_pts_arc1)
+  | add(_r_unit, at=_pts_arc2)
+  | add(_r_unit, at=_pts_bot)
+  | add(_r_unit, at=_pts_top)
+  | mat("thep_con_lan", color=(0.76, 0.80, 0.86), metallic=0.92, roughness=0.20)
+
+_p_unit = cyl(1.1, 8.6, segs=16)
+chot_xich = cyl(1.1, 8.6, segs=16, at=_pts_arc1)
+  | add(_p_unit, at=_pts_arc2)
+  | add(_p_unit, at=_pts_bot)
+  | add(_p_unit, at=_pts_top)
+  | mat("thep_chot_xich", color=(0.90, 0.92, 0.96), metallic=0.94, roughness=0.16)

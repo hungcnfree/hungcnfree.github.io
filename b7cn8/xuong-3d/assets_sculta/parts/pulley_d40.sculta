@@ -1,0 +1,9 @@
+units("mm")
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+_raw = revolve([(0, 0), (22.5, 0), (22.5, 2.0), (17.8, 4.0), (17.8, 6.0), (22.5, 8.0), (22.5, 10.0), (0, 10.0)], segs=48)
+than_banh = _raw
+  | cut(cyl(4.8, 24.0, segs=32), at=(0, 0, 5.0))
+
+  | mat("kim_loai_banh", color=(0.85, 0.88, 0.92), metallic=0.82, roughness=0.26)
+chot_danh_dau = cyl(1.8, 2.2, segs=20, at=(14.5, 0, 9.5))
+  | mat("dau_trang", color=(0.98, 0.99, 1.0), metallic=0.15, roughness=0.25)

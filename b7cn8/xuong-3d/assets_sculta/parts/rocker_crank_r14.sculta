@@ -1,0 +1,12 @@
+units("mm")
+_hub = cyl(9.0, 6.0, segs=32, z0=0)
+_tip = cyl(6.5, 6.0, segs=28, at=(14, 0, 3.0))
+_arm = box(14, 11.0, 6.0, at=(7, 0, 3.0))
+than_tay_quay = _hub
+  | add(_tip)
+  | add(_arm)
+  | cut(cyl(4.5, 16.0, segs=28), at=(0, 0, 3.0))
+  | mat("xanh_tay_quay", color=(0.12, 0.52, 0.92), metallic=0.80, roughness=0.25)
+
+chot_tay_quay = cyl(3.8, 14.5, segs=24, z0=0) | move(14, 0, 0)
+  | mat("thep_chot_a", color=(0.86, 0.90, 0.95), metallic=0.94, roughness=0.16)

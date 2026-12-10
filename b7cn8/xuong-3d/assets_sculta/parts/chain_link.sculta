@@ -1,0 +1,8 @@
+units("mm")
+_plate_a = cyl(3.1, 1.1, segs=20, at=(-4.71, 0, 0)) | add(cyl(3.1, 1.1, segs=20, at=(4.71, 0, 0))) | add(box(9.42, 4.4, 1.1, at=(0, 0, 0)))
+ma_xich_tren = _plate_a | move(0, 0, 2.9)
+  | mat("thep_ma_xich", color=(0.30, 0.34, 0.40), metallic=0.85, roughness=0.30)
+ma_xich_duoi = _plate_a | move(0, 0, -2.9)
+  | mat("thep_ma_xich_2", color=(0.30, 0.34, 0.40), metallic=0.85, roughness=0.30)
+con_lan_xich = cyl(2.3, 6.8, segs=20, at=(-4.71, 0, 0))
+  | mat("thep_con_lan", color=(0.78, 0.82, 0.88), metallic=0.92, roughness=0.20)

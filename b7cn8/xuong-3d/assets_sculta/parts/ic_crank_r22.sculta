@@ -1,0 +1,20 @@
+units("mm")
+# Trục chính & Bánh đà phía sau
+truc_chinh = cyl(5.0, 20.0, segs=32, at=(0, 0, -16.0))
+  | mat("thep_truc_khuyu", color=(0.82, 0.86, 0.92), metallic=0.92, roughness=0.18)
+
+banh_da = cyl(26.0, 6.0, segs=48, at=(0, 0, -24.5))
+  | cut(cyl(3.5, 12.0, segs=20), at=[(17.0, 0, -24.5), (-17.0, 0, -24.5), (0, 17.0, -24.5), (0, -17.0, -24.5)])
+  | mat("xanh_banh_da", color=(0.14, 0.50, 0.90), metallic=0.80, roughness=0.26)
+
+# Má khuỷu & Đối trọng (z = -7.5)
+_web1 = cyl(10.0, 5.0, segs=28, at=(0, 0, -7.5))
+  | add(cyl(8.5, 5.0, segs=28, at=(0, 22, -7.5)))
+  | add(box(16.0, 22, 5.0, at=(0, 11, -7.5)))
+  | add(cyl(16.0, 5.0, segs=32, at=(0, -8.0, -7.5)))
+ma_khuyu_sau = _web1
+  | mat("xanh_ma_khuyu", color=(0.16, 0.54, 0.92), metallic=0.80, roughness=0.26)
+
+# Chốt khuỷu (nằm ở (0, R, 0), nơi đầu to thanh truyền ôm vào!)
+chot_khuyu = cyl(5.0, 15.0, segs=28, at=(0, 22, -1.0))
+  | mat("thep_chot_khuyu", color=(0.88, 0.91, 0.96), metallic=0.94, roughness=0.16)

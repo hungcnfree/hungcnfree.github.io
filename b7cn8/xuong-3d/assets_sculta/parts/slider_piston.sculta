@@ -1,0 +1,7 @@
+units("mm")
+than_con_truot = box(34.0, 24.0, 16.0, at=(0, 0, 6.0))
+  | bevel(vertical, 3.0, segs=2)
+  | cut(cyl(3.6, 24.0, segs=24), at=(0, 0, 8.0))
+  | mat("cam_con_truot", color=(0.95, 0.56, 0.14), metallic=0.72, roughness=0.28)
+chot_con_truot = cyl(3.5, 22.0, segs=24, at=(0, 0, 9.0))
+  | mat("thep_chot", color=(0.86, 0.89, 0.94), metallic=0.92, roughness=0.18)

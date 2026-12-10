@@ -1,0 +1,57 @@
+units("mm")
+
+# Hộp khoang mô-tơ gạt mưa capo ô tô (y: -52..-2, x: -88..118, z: -9.5..-1.5)
+_vent_slot = box(5.5, 16.0, 2.6)
+hop_capo_moto = box(206.0, 50.5, 8.0, at=(15.0, -26.75, -5.5))
+  | bevel(vertical, 7.0, segs=3)
+  | cut(_vent_slot, at=[(-15.0 + i * 12.0, -33.0, -1.5) for i in range(5)])
+  | cut(cyl(3.0, 20.0, segs=20), at=[(-76.0, -41.0, -5.5), (106.0, -41.0, -5.5)])
+  | mat("gang_khoang_capo", color=(0.20, 0.24, 0.31), metallic=0.56, roughness=0.44)
+
+nep_mui_capo = box(186.0, 4.8, 1.4, at=(15.0, -48.8, -1.9))
+  | bevel(vertical, 2.0, segs=2)
+  | mat("nep_crom_capo", color=(0.64, 0.70, 0.78), metallic=0.85, roughness=0.25)
+
+vo_moto_dien = cyl(13.5, 5.5, segs=32, at=(-55.0, -18.0, -12.0))
+  | mat("than_moto_dien", color=(0.16, 0.38, 0.68), metallic=0.72, roughness=0.32)
+
+# Khung kính chắn gió ô tô viền đen (y: -2..108, x: -88..118, z: -5.0..-1.5)
+_win_cut = box(195.0, 100.5, 12.0, at=(15.0, 53.25, -3.25)) | bevel(vertical, 5.5, segs=3)
+khung_kinh_oto = box(206.0, 110.0, 3.5, at=(15.0, 53.0, -3.25))
+  | bevel(vertical, 9.0, segs=3)
+  | cut(_win_cut)
+  | add(box(20.0, 5.5, 3.5, at=(15.0, 101.5, -3.25)))
+  | mat("khung_den_oto", color=(0.11, 0.13, 0.16), metallic=0.24, roughness=0.62)
+
+# Tấm kính chắn gió trong mờ (z = -2.2, dày 1.2 mm -> z: -2.8..-1.6)
+kinh_chan_gio = box(194.6, 100.1, 1.2, at=(15.0, 53.25, -2.2))
+  | bevel(vertical, 5.3, segs=3)
+  | mat("kinh_oto", color=(0.56, 0.84, 0.98), alpha=0.24, metallic=0.1, roughness=0.15)
+
+# Vạch cung giới hạn vùng gạt quanh tâm O3=(55.0, -28.0) bán kính 112 mm (góc 50°..135°)
+n_arc = 28
+a0 = 50.0 * pi / 180.0
+a1 = 135.0 * pi / 180.0
+def _st(i) = ((i - n_arc + 0.5) + abs(i - n_arc + 0.5)) / (2.0 * abs(i - n_arc + 0.5))
+def _ang_o(i) = a0 + (a1 - a0) * i / (n_arc - 1)
+def _ang_i(i) = a1 - (a1 - a0) * (i - n_arc) / (n_arc - 1)
+def _ax(i) = 55.0 + (1.0 - _st(i)) * (113.1 * cos(_ang_o(i))) + _st(i) * (110.9 * cos(_ang_i(i)))
+def _ay(i) = -28.0 + (1.0 - _st(i)) * (113.1 * sin(_ang_o(i))) + _st(i) * (110.9 * sin(_ang_i(i)))
+
+_arc_poly = [(_ax(i), _ay(i)) for i in range(2 * n_arc)]
+_glass_clip = box(193.6, 99.0, 6.0, at=(15.0, 53.25, -1.4))
+vach_cung_gat = extrude2d(_arc_poly, -1.58, -1.26)
+  | add(cyl(1.35, 0.36, segs=12), at=[(55.0 + 112.0 * cos((65.0 + i * 10.0) * pi / 180.0), -28.0 + 112.0 * sin((65.0 + i * 10.0) * pi / 180.0), -1.40) for i in range(8)])
+  | intersect(_glass_clip)
+  | mat("vang_thuoc_do", color=(0.96, 0.82, 0.28), metallic=0.48, roughness=0.32)
+
+# Hai ổ trục cố định O1=(-55.0, -18.0) và O3=(55.0, -28.0)
+goi_o1 = cyl(11.0, 1.6, segs=32, at=(-55.0, -18.0, -0.8))
+  | mat("thep_goi_1", color=(0.36, 0.41, 0.50), metallic=0.68, roughness=0.35)
+truc_o1 = cyl(4.4, 21.0, segs=28, at=(-55.0, -18.0, 2.5))
+  | mat("thep_truc_o1", color=(0.84, 0.88, 0.94), metallic=0.94, roughness=0.18)
+
+goi_o3 = cyl(11.0, 1.6, segs=32, at=(55.0, -28.0, -0.8))
+  | mat("thep_goi_3", color=(0.36, 0.41, 0.50), metallic=0.68, roughness=0.35)
+truc_o3 = cyl(4.4, 21.0, segs=28, at=(55.0, -28.0, 2.5))
+  | mat("thep_truc_o3", color=(0.84, 0.88, 0.94), metallic=0.94, roughness=0.18)

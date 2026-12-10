@@ -1,0 +1,15 @@
+units("mm")
+_big_eye = cyl(9.5, 8.0, segs=32, at=(0, 0, 0))
+_small_eye = cyl(7.0, 8.0, segs=28, at=(0, 62.0, 0))
+_shank = box(8.4, 62.0, 6.4, at=(0, 31.0, 0))
+_recess1 = box(4.2, 38.0, 2.0, at=(0, 32.0, 2.8))
+_recess2 = box(4.2, 38.0, 2.0, at=(0, 32.0, -2.8))
+
+thanh_truyen = _big_eye
+  | add(_small_eye)
+  | add(_shank)
+  | cut(_recess1)
+  | cut(_recess2)
+  | cut(cyl(5.1, 14.0, segs=28), at=(0, 0, 0))
+  | cut(cyl(4.0, 14.0, segs=24), at=(0, 62.0, 0))
+  | mat("xanh_la_thanh_truyen", color=(0.16, 0.72, 0.54), metallic=0.76, roughness=0.28)

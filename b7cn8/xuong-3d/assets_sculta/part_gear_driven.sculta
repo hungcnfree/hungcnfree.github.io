@@ -1,0 +1,9 @@
+units("mm")
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+_light_hole = cyl(4.2, 16.0, segs=24)
+banh_rang_bi_dan = gear(24, module=3.0, h=10.0, bore=6.0, z0=0)
+  | cut(_light_hole, at=ring(6, 19.0, 5.0))
+  | rot(0, 0, 180 / 24)
+  | mat("vang_banh_bi_dan", color=(0.94, 0.65, 0.14), metallic=0.82, roughness=0.26)
+dau_bi_dan = cyl(2.4, 2.5, segs=20, at=(27.0, 0, 9.5))
+  | mat("dau_trang", color=(0.96, 0.98, 1.0), metallic=0.2, roughness=0.3)

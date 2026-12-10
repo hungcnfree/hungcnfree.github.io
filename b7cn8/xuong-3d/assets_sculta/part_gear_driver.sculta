@@ -1,0 +1,6 @@
+units("mm")
+_mark = cyl(2.0, 2.5, segs=20, at=(10.2, 0, 9.5))
+  | mat("dau_trang", color=(0.96, 0.98, 1.0), metallic=0.2, roughness=0.3)
+banh_rang_dan = gear(12, module=3.0, h=10.0, bore=5.0, z0=0)
+  | mat("xanh_banh_dan", color=(0.12, 0.52, 0.92), metallic=0.78, roughness=0.26)
+dau_dan = _mark

@@ -1,0 +1,30 @@
+units("mm")
+
+# Cần gạt mưa + Gân kẹp kim loại màu cam vàng nổi bật (tâm xoay (0,0), khớp nối thanh truyền (68.0, 0))
+_hub = cyl(9.5, 6.0, segs=32, z0=0)
+_joint = cyl(6.8, 6.0, segs=28, at=(68.0, 0, 3.0))
+_beam = box(68.0, 10.8, 6.0, at=(34.0, 0, 3.0))
+_wiper_rod = box(36.0, 4.0, 2.8, at=(86.0, 0, 4.4))
+_saddle = box(12.0, 5.8, 3.2, at=(102.0, 0, 2.8))
+_spine = box(48.0, 2.8, 1.7, at=(102.0, 0, 1.15))
+_claw = box(3.0, 6.0, 1.7)
+
+than_thanh_lac = _hub
+  | add(_joint)
+  | add(_beam)
+  | add(_wiper_rod)
+  | add(_saddle)
+  | add(_spine)
+  | add(_claw, at=[(80.0, 0, 1.15), (94.5, 0, 1.15), (109.5, 0, 1.15), (124.0, 0, 1.15)])
+  | cut(box(42.0, 4.2, 1.8), at=(34.0, 0, 5.4))
+  | cut(cyl(4.5, 16.0, segs=28), at=(0, 0, 3.0))
+  | mat("cam_thanh_lac", color=(0.95, 0.62, 0.14), metallic=0.82, roughness=0.25)
+
+# Chốt nối thanh truyền BẮT BUỘC giữ nguyên tại (68.0, 0), z0 = 0, cao 14.5 mm
+chot_thanh_lac = cyl(3.8, 14.5, segs=24, z0=0) | move(68.0, 0, 0)
+  | mat("thep_chot_b", color=(0.86, 0.90, 0.95), metallic=0.94, roughness=0.16)
+
+# Thanh lưỡi cao su gạt mưa màu đen than (x: 75.0..129.0, rộng 5.0 mm nổi rõ hai mép lưỡi cao su dưới gân kẹp)
+luoi_cao_su_gat = box(54.0, 5.0, 0.88, at=(102.0, 0, -0.16))
+  | add(box(54.0, 1.8, 0.65, at=(102.0, 0, -0.80)))
+  | mat("cao_su_gat", color=(0.14, 0.16, 0.20), metallic=0.06, roughness=0.75)

@@ -1,0 +1,11 @@
+units("mm")
+_eye1 = cyl(6.8, 6.0, segs=28, at=(0, 0, 9.5))
+_eye2 = cyl(6.8, 6.0, segs=28, at=(106.0, 0, 9.5))
+_bar = box(106.0, 9.0, 5.6, at=(53.0, 0, 9.5))
+
+thanh_truyen_lac = _eye1
+  | add(_eye2)
+  | add(_bar)
+  | cut(box(80.0, 4.0, 1.8), at=(53.0, 0, 11.8))
+  | cut(cyl(3.95, 14.0, segs=24), at=[(0, 0, 9.5), (106.0, 0, 9.5)])
+  | mat("xanh_la_thanh_truyen", color=(0.14, 0.72, 0.54), metallic=0.78, roughness=0.28)

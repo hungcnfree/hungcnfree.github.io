@@ -1,0 +1,100 @@
+units("mm")
+
+# 1. Cụm thân máy & xi-lanh cắt bổ (từ parts\ic_block.sculta)
+be_day = box(86.0, 16.0, 56.0, at=(0, -34.0, -4.0))
+  | bevel(vertical, 5.0, segs=2)
+  | cut(cyl(3.0, 30.0, axis=y, segs=20), at=[(-34.0, -34.0, -22.0), (34.0, -34.0, -22.0), (-34.0, -34.0, 14.0), (34.0, -34.0, 14.0)])
+  | mat("gang_than_may", color=(0.24, 0.28, 0.35), metallic=0.58, roughness=0.44)
+
+vach_sau = box(68.0, 68.0, 7.0, at=(0, 4.0, -17.5))
+  | bevel(vertical, 4.0, segs=2)
+  | cut(cyl(5.2, 20.0, segs=32), at=(0, 0, -17.5))
+  | mat("gang_vach_sau", color=(0.27, 0.32, 0.40), metallic=0.58, roughness=0.42)
+
+tru_trai = box(10.0, 30.0, 26.0, at=(-29.0, -14.0, -4.0))
+  | mat("gang_tru_1", color=(0.24, 0.28, 0.35), metallic=0.58, roughness=0.44)
+tru_phai = box(10.0, 30.0, 26.0, at=(29.0, -14.0, -4.0))
+  | mat("gang_tru_2", color=(0.24, 0.28, 0.35), metallic=0.58, roughness=0.44)
+
+_barrel = cyl(23.5, 76.0, segs=48, axis=y, at=(0, 75.0, 0))
+_bore = cyl(18.3, 86.0, segs=48, axis=y, at=(0, 74.0, 0))
+_cutaway = box(33.0, 82.0, 36.0, at=(0, 75.0, 20.0))
+
+xi_lanh_cat_bo = _barrel
+  | add(cyl(29.5, 2.4, segs=48, axis=y), at=[(0, 45.0 + i * 7.5, 0) for i in range(9)])
+  | cut(_bore)
+  | cut(_cutaway)
+  | mat("nhom_xi_lanh", color=(0.58, 0.64, 0.72), metallic=0.76, roughness=0.30)
+
+nap_may = cyl(30.0, 14.0, segs=48, axis=y, at=(0, 119.0, 0))
+  | cut(cyl(16.0, 8.0, segs=36, axis=y), at=(0, 113.0, 0))
+  | cut(box(30.0, 10.0, 36.0), at=(0, 113.0, 20.0))
+  | mat("nhom_nap_may", color=(0.44, 0.50, 0.60), metallic=0.72, roughness=0.32)
+
+ong_nap = cyl(6.5, 24.0, segs=24, axis=x, at=(-26.0, 118.0, -4.0))
+  | mat("xanh_ong_nap", color=(0.16, 0.54, 0.90), metallic=0.65, roughness=0.35)
+ong_xa = cyl(6.5, 24.0, segs=24, axis=x, at=(26.0, 118.0, -4.0))
+  | mat("do_ong_xa", color=(0.86, 0.30, 0.22), metallic=0.65, roughness=0.35)
+
+su_bugi = cyl(4.2, 18.0, segs=24, axis=y, at=(0, 134.0, 0))
+  | mat("trang_su_bugi", color=(0.95, 0.96, 0.98), metallic=0.10, roughness=0.25)
+dau_cuc_bugi = cyl(2.2, 7.0, segs=20, axis=y, at=(0, 116.0, 0))
+  | mat("vang_bugi", color=(0.98, 0.72, 0.16), metallic=0.80, roughness=0.20)
+
+# 2. Cụm trục khuỷu R = 18 ở vị trí ĐCT (chốt khuỷu tại y = 18)
+truc_chinh = cyl(5.0, 20.0, segs=32, at=(0, 0, -16.0))
+  | mat("thep_truc_khuyu", color=(0.82, 0.86, 0.92), metallic=0.92, roughness=0.18)
+
+banh_da = cyl(26.0, 6.0, segs=48, at=(0, 0, -24.5))
+  | cut(cyl(3.5, 12.0, segs=20), at=[(17.0, 0, -24.5), (-17.0, 0, -24.5), (0, 17.0, -24.5), (0, -17.0, -24.5)])
+  | mat("xanh_banh_da", color=(0.14, 0.50, 0.90), metallic=0.80, roughness=0.26)
+
+_web1 = cyl(10.0, 5.0, segs=28, at=(0, 0, -7.5))
+  | add(cyl(8.5, 5.0, segs=28, at=(0, 18.0, -7.5)))
+  | add(box(16.0, 18.0, 5.0, at=(0, 9.0, -7.5)))
+  | add(cyl(16.0, 5.0, segs=32, at=(0, -8.0, -7.5)))
+ma_khuyu_sau = _web1
+  | mat("xanh_ma_khuyu", color=(0.16, 0.54, 0.92), metallic=0.80, roughness=0.26)
+
+chot_khuyu = cyl(5.0, 15.0, segs=28, at=(0, 18.0, -1.0))
+  | mat("thep_chot_khuyu", color=(0.88, 0.91, 0.96), metallic=0.94, roughness=0.16)
+
+# 3. Thanh truyền L = 62 (nối chốt khuỷu y = 18 với chốt piston y = 80)
+_big_eye = cyl(9.5, 8.0, segs=32, at=(0, 0, 0))
+_small_eye = cyl(7.0, 8.0, segs=28, at=(0, 62.0, 0))
+_shank = box(8.4, 62.0, 6.4, at=(0, 31.0, 0))
+_recess1 = box(4.2, 38.0, 2.0, at=(0, 32.0, 2.8))
+_recess2 = box(4.2, 38.0, 2.0, at=(0, 32.0, -2.8))
+
+thanh_truyen = _big_eye
+  | add(_small_eye)
+  | add(_shank)
+  | cut(_recess1)
+  | cut(_recess2)
+  | cut(cyl(5.1, 14.0, segs=28), at=(0, 0, 0))
+  | cut(cyl(4.0, 14.0, segs=24), at=(0, 62.0, 0))
+  | move(0, 18.0, 0)
+  | mat("xanh_la_thanh_truyen", color=(0.16, 0.72, 0.54), metallic=0.76, roughness=0.28)
+
+# 4. Cụm Piston & Xéc-măng ở ĐCT (tâm chốt piston tại y = 80)
+_p_body = cyl(18.0, 28.0, segs=48, axis=y, at=(0, 4.0, 0))
+_p_groove1 = pipe(18.6, 16.5, 1.6) | rot(90, 0, 0) | move(0, 14.0, 0)
+_p_groove2 = pipe(18.6, 16.5, 1.6) | rot(90, 0, 0) | move(0, 10.5, 0)
+_p_hollow = cyl(14.2, 21.0, segs=36, axis=y, at=(0, -2.0, 0))
+_p_pin_bore = cyl(4.0, 38.0, segs=24, at=(0, 0, 0))
+
+than_piston = _p_body
+  | cut(_p_groove1)
+  | cut(_p_groove2)
+  | cut(_p_hollow)
+  | cut(_p_pin_bore)
+  | move(0, 80.0, 0)
+  | mat("cam_piston", color=(0.95, 0.62, 0.16), metallic=0.80, roughness=0.24)
+
+xec_mang_1 = pipe(18.15, 16.7, 1.3) | rot(90, 0, 0) | move(0, 94.0, 0)
+  | mat("thep_xec_mang_1", color=(0.25, 0.28, 0.32), metallic=0.90, roughness=0.22)
+xec_mang_2 = pipe(18.15, 16.7, 1.3) | rot(90, 0, 0) | move(0, 90.5, 0)
+  | mat("thep_xec_mang_2", color=(0.25, 0.28, 0.32), metallic=0.90, roughness=0.22)
+
+chot_piston = cyl(3.9, 32.0, segs=24, at=(0, 80.0, 0))
+  | mat("thep_chot_piston", color=(0.86, 0.89, 0.94), metallic=0.94, roughness=0.16)

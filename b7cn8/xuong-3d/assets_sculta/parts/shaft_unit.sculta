@@ -1,0 +1,5 @@
+units("mm")
+goi_truc = cyl(8.0, 4.0, segs=32, z0=-4.2)
+  | mat("gang_goi", color=(0.30, 0.35, 0.42), metallic=0.65, roughness=0.38)
+truc_quay = cyl(4.65, 22.0, segs=32, z0=-7.0)
+  | mat("thep_truc", color=(0.82, 0.86, 0.92), metallic=0.94, roughness=0.18)
