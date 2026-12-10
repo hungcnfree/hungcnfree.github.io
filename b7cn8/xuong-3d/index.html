@@ -3803,111 +3803,193 @@
     function buildSlider74aScene() {
       clearStage();
       const R = STATE.crankR * 1.85; // ~33.3 mm hiển thị cân đối rõ nét
-      const L = 122.0;
-      const xO = -76.0;
+      const L = 124.0;
+      const xO = -78.0;
       const yO = 0.0;
-      currentRequiredCamZ = 330;
+      currentRequiredCamZ = 310;
 
       const root74 = new THREE.Group();
       mechanismRoot.add(root74);
 
-      // (4) Giá đỡ cố định: tấm nền sáng + gối tam giác tại trục A + rãnh trượt ngang có gân gạch chéo chuẩn Hình 7.4a SGK
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.35, roughness: 0.45 });
-      const plateMat = new THREE.MeshStandardMaterial({ color: 0xF1F5F9, metalness: 0.08, roughness: 0.72 });
-      const orbitMat = new THREE.LineDashedMaterial({ color: 0x1E293B, dashSize: 6, gapSize: 4 });
+      function addCadOutline(mesh, edgeHex = 0x0F172A, thresholdDeg = 24) {
+        const edges = new THREE.EdgesGeometry(mesh.geometry, thresholdDeg);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeHex }));
+        mesh.add(line);
+        return mesh;
+      }
 
-      const backBoard = new THREE.Mesh(new THREE.BoxGeometry(274, 126, 5), plateMat);
-      backBoard.position.set(14, 0, -13);
+      // Khởi tạo góc tay quay nghiêng ~48 độ chuẩn Hình 7.4a SGK để khi mở ở trạng thái Dừng (?paused=1) thấy tách bạch hoàn toàn tam giác Tay quay AB - Thanh truyền BC
+      if (!STATE.playing && Math.abs(STATE.theta1) < 0.01) {
+        STATE.theta1 = -0.84;
+      }
+
+      // Nền khuôn đế máy màu Xanh Đen Midnight lì (matte) đối lập cực mạnh với Giá đỡ bạc sáng & nền cửa sổ
+      const baseBoardMat = new THREE.MeshStandardMaterial({ color: 0x0B1528, metalness: 0.06, roughness: 0.88 });
+      const baseTrimMat = new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.1, roughness: 0.85 });
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, metalness: 0.25, roughness: 0.35 });
+      const grooveFloorMat = new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.04, roughness: 0.95 });
+      const orbitMat = new THREE.LineDashedMaterial({ color: 0xFACC15, dashSize: 6, gapSize: 4 });
+
+      const backBoard = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(288, 134, 8), baseBoardMat), 0x475569);
+      backBoard.position.set(16, 0, -16);
       backBoard.receiveShadow = true;
       root74.add(backBoard);
 
-      // Quỹ đạo tròn nét đứt của đầu tay quay B
+      const backRim = new THREE.Mesh(new THREE.BoxGeometry(294, 140, 4), baseTrimMat);
+      backRim.position.set(16, 0, -19);
+      root74.add(backRim);
+
+      // Quỹ đạo tròn nét đứt màu vàng sáng nổi bật trên nền đế sẫm của đầu tay quay B
       const orbitPts = [];
       for (let i = 0; i <= 72; i++) {
         const a = (i / 72) * Math.PI * 2;
-        orbitPts.push(new THREE.Vector3(xO + R * Math.cos(a), yO + R * Math.sin(a), -8));
+        orbitPts.push(new THREE.Vector3(xO + R * Math.cos(a), yO + R * Math.sin(a), -11));
       }
       const orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbitPts), orbitMat);
       orbitLine.computeLineDistances();
       root74.add(orbitLine);
 
-      // Gối đỡ tam giác cố định tại A (số 4 bên trái)
+      // (4A) Gối đỡ chữ A cố định tại trục quay (sáng bạc tương phản mạnh với đế xanh đen)
       const triShape = new THREE.Shape();
-      triShape.moveTo(xO, yO);
-      triShape.lineTo(xO - 16, yO - 28);
-      triShape.lineTo(xO + 16, yO - 28);
+      triShape.moveTo(xO - 7, yO + 8);
+      triShape.lineTo(xO + 7, yO + 8);
+      triShape.lineTo(xO + 18, yO - 30);
+      triShape.lineTo(xO - 18, yO - 30);
       triShape.closePath();
-      const triMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(triShape, { depth: 10, bevelEnabled: false }), frameMat);
-      triMesh.position.z = -10;
+      const triMesh = addCadOutline(
+        new THREE.Mesh(new THREE.ExtrudeGeometry(triShape, { depth: 12, bevelEnabled: false }), frameMat),
+        0x334155
+      );
+      triMesh.position.z = -12;
       triMesh.castShadow = true;
       root74.add(triMesh);
-      const pedFoot = new THREE.Mesh(new THREE.BoxGeometry(42, 4.5, 12), frameMat);
-      pedFoot.position.set(xO, yO - 30, -5);
+
+      const pedFoot = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(48, 6, 18), frameMat), 0x334155);
+      pedFoot.position.set(xO, yO - 32, -8);
+      pedFoot.castShadow = true;
       root74.add(pedFoot);
 
-      // Rãnh dẫn hướng ngang của Giá đỡ (số 4 bên phải)
+      // (4B) Rãnh trượt chữ U / T-slot nổi khối thật rõ trên Giá đỡ (lòng rãnh sâu tối + 2 thành ray bạc + gờ ngàm + chặn đầu)
       const xMin = xO + (L - R);
       const xMax = xO + (L + R);
       const guideCx = (xMin + xMax) * 0.5;
-      const guideLen = (xMax - xMin) + 56;
-      const railTop = new THREE.Mesh(new THREE.BoxGeometry(guideLen, 6, 16), frameMat);
-      railTop.position.set(guideCx, 17, -2);
+      const guideLen = (xMax - xMin) + 64;
+
+      // Đế thân rãnh trượt bạc sáng bắt bulông lên nền đế xanh đen
+      const guideBase = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(guideLen + 8, 52, 6), frameMat), 0x334155);
+      guideBase.position.set(guideCx, 0, -10);
+      guideBase.receiveShadow = true;
+      root74.add(guideBase);
+
+      // Lòng rãnh trượt sâu tối màu để thấy rõ đường trượt của Con trượt 3
+      const grooveFloor = new THREE.Mesh(new THREE.BoxGeometry(guideLen - 4, 27, 2.5), grooveFloorMat);
+      grooveFloor.position.set(guideCx, 0, -6.2);
+      root74.add(grooveFloor);
+
+      // Thành ray dẫn hướng trên & dưới + Gờ ngàm chữ T giữ con trượt
+      const railTop = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(guideLen + 4, 8.5, 16), frameMat), 0x1E293B);
+      railTop.position.set(guideCx, 18.2, 0.5);
       railTop.castShadow = true;
       root74.add(railTop);
-      const railBot = new THREE.Mesh(new THREE.BoxGeometry(guideLen, 6, 16), frameMat);
-      railBot.position.set(guideCx, -17, -2);
+
+      const lipTop = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(guideLen + 4, 3.2, 4.2), frameMat), 0x1E293B);
+      lipTop.position.set(guideCx, 13.4, 6.8);
+      root74.add(lipTop);
+
+      const railBot = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(guideLen + 4, 8.5, 16), frameMat), 0x1E293B);
+      railBot.position.set(guideCx, -18.2, 0.5);
       railBot.castShadow = true;
       root74.add(railBot);
 
-      // (1) Tay quay AB (Xanh coban nổi bật)
+      const lipBot = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(guideLen + 4, 3.2, 4.2), frameMat), 0x1E293B);
+      lipBot.position.set(guideCx, -13.4, 6.8);
+      root74.add(lipBot);
+
+      // Vách chặn 2 đầu rãnh trượt & bulông cố định
+      [-1, 1].forEach(dir => {
+        const endStop = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(5, 45, 16), frameMat), 0x1E293B);
+        endStop.position.set(guideCx + dir * (guideLen * 0.5 + 1), 0, 0.5);
+        root74.add(endStop);
+      });
+      const boltMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.25 });
+      [-0.36, 0, 0.36].forEach(f => {
+        [20, -20].forEach(by => {
+          const bolt = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 3, 12), boltMat);
+          bolt.rotation.x = Math.PI / 2;
+          bolt.position.set(guideCx + guideLen * f, by, 9);
+          root74.add(bolt);
+        });
+      });
+
+      // (1) Tay quay AB (Xanh coban nổi bật + viền nét CAD đen sắc sảo, nằm ở tầng Z = 3 không chạm Thanh truyền)
       const crankGroup = new THREE.Group();
       crankGroup.position.set(xO, yO, 0);
-      const crankMat = new THREE.MeshStandardMaterial({ color: COLOR_DRIVER, metalness: 0.45, roughness: 0.28 });
-      const pinMat = new THREE.MeshStandardMaterial({ color: 0x0F172A, metalness: 0.6, roughness: 0.25 });
-      const crankBar = new THREE.Mesh(new THREE.BoxGeometry(R, 8.5, 8), crankMat);
-      crankBar.position.set(R * 0.5, 0, 2);
+      const crankMat = new THREE.MeshStandardMaterial({ color: 0x2563EB, metalness: 0.38, roughness: 0.28 });
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0x0F172A, metalness: 0.65, roughness: 0.22 });
+      const pinCapMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, metalness: 0.55, roughness: 0.2 });
+
+      const crankBar = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(R, 10.5, 7.5), crankMat), 0x0F172A);
+      crankBar.position.set(R * 0.5, 0, 3);
       crankBar.castShadow = true;
       crankGroup.add(crankBar);
-      const hubA = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 12, 24), crankMat);
+
+      const hubA = addCadOutline(new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 10, 28), crankMat), 0x0F172A, 35);
       hubA.rotation.x = Math.PI / 2;
-      hubA.position.z = 2;
+      hubA.position.z = 3;
       crankGroup.add(hubA);
-      const pinA = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 16, 20), pinMat);
+
+      const bossB = addCadOutline(new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 8.5, 24), crankMat), 0x0F172A, 35);
+      bossB.rotation.x = Math.PI / 2;
+      bossB.position.set(R, 0, 3);
+      crankGroup.add(bossB);
+
+      const pinA = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 18, 20), pinMat);
       pinA.rotation.x = Math.PI / 2;
       pinA.position.z = 2;
       crankGroup.add(pinA);
-      const pinB = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 16, 20), pinMat);
+
+      // Chốt khuỷu B vươn ra phía trước (Z = 3 -> Z = 18) tách hẳn tầng Tay quay và tầng Thanh truyền để không bao giờ đè trùng nhau
+      const pinB = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 18, 22), pinCapMat);
       pinB.rotation.x = Math.PI / 2;
-      pinB.position.set(R, 0, 5);
+      pinB.position.set(R, 0, 10);
       crankGroup.add(pinB);
       root74.add(crankGroup);
 
-      // (3) Con trượt C (Vàng đồng cam nổi bật trượt tịnh tiến trong rãnh)
+      // (3) Con trượt C (Khối Vàng hổ phách trượt khít trong lòng rãnh chữ U + tai chốt vươn ra tầng Z = 15)
       const sliderGroup = new THREE.Group();
-      const sliderMat = new THREE.MeshStandardMaterial({ color: COLOR_DRIVEN, metalness: 0.42, roughness: 0.3 });
-      const sliderBox = new THREE.Mesh(new THREE.BoxGeometry(38, 24, 14), sliderMat);
-      sliderBox.castShadow = true;
-      sliderGroup.add(sliderBox);
-      const pinC = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 20, 20), pinMat);
+      const sliderMat = new THREE.MeshStandardMaterial({ color: 0xF59E0B, metalness: 0.35, roughness: 0.28 });
+      const sliderBody = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(40, 24.5, 13), sliderMat), 0x78350F);
+      sliderBody.position.z = 1.5;
+      sliderBody.castShadow = true;
+      sliderGroup.add(sliderBody);
+
+      // Gờ trượt ăn khớp dưới ngàm chữ T và tai đỡ chốt C phía trước
+      const sliderLug = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(16, 15, 9), sliderMat), 0x78350F);
+      sliderLug.position.set(0, 0, 11);
+      sliderGroup.add(sliderLug);
+
+      const pinC = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 16, 22), pinCapMat);
       pinC.rotation.x = Math.PI / 2;
-      pinC.position.z = 4;
+      pinC.position.z = 13;
       sliderGroup.add(pinC);
       root74.add(sliderGroup);
 
-      // (2) Thanh truyền BC (Xanh ngọc cơ khí)
+      // (2) Thanh truyền BC (Xanh ngọc lục bảo sắc nét + viền nét CAD đen, chạy ở tầng trước Z = 15 tách biệt hoàn toàn với Tay quay ở Z = 3)
       const rodGroup = new THREE.Group();
-      const rodMat = new THREE.MeshStandardMaterial({ color: 0x0D9488, metalness: 0.45, roughness: 0.3 });
-      const rodBar = new THREE.Mesh(new THREE.BoxGeometry(L, 7.5, 7), rodMat);
-      rodBar.position.set(L * 0.5, 0, 8.5);
+      const rodMat = new THREE.MeshStandardMaterial({ color: 0x10B981, metalness: 0.36, roughness: 0.28 });
+      const rodBar = addCadOutline(new THREE.Mesh(new THREE.BoxGeometry(L - 10, 8.5, 6.5), rodMat), 0x064E3B);
+      rodBar.position.set(L * 0.5, 0, 15);
       rodBar.castShadow = true;
       rodGroup.add(rodBar);
-      const eyeB = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 8, 22), rodMat);
+
+      const eyeB = addCadOutline(new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.4, 7.2, 24), rodMat), 0x064E3B, 35);
       eyeB.rotation.x = Math.PI / 2;
-      eyeB.position.set(0, 0, 8.5);
+      eyeB.position.set(0, 0, 15);
       rodGroup.add(eyeB);
-      const eyeC = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 8, 22), rodMat);
+
+      const eyeC = addCadOutline(new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.4, 7.2, 24), rodMat), 0x064E3B, 35);
       eyeC.rotation.x = Math.PI / 2;
-      eyeC.position.set(L, 0, 8.5);
+      eyeC.position.set(L, 0, 15);
       rodGroup.add(eyeC);
       root74.add(rodGroup);
 
@@ -4753,12 +4835,12 @@
       } else if (STATE.mode === 'belt' || STATE.mode === 'chain') {
         camera.position.set(0, -60, currentRequiredCamZ);
         controls.target.set(0, 14, 0);
-      } else if (STATE.mode === 'engine' || STATE.mode === 'slider_74a') {
+      } else if (STATE.mode === 'engine') {
         camera.position.set(72, 26, 355);
         controls.target.set(0, 20, 0);
       } else if (STATE.mode === 'slider_74a') {
-        camera.position.set(14, -18, 325);
-        controls.target.set(14, 0, 0);
+        camera.position.set(-18, -82, 295);
+        controls.target.set(16, -2, 4);
       } else if (STATE.mode === 'rocker') {
         camera.position.set(0, -45, 345);
         controls.target.set(5, 22, 0);
