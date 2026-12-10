@@ -3330,17 +3330,17 @@ body.device-mobile,
         <button type="button" class="btn-lg btn-outline" style="min-height:40px;padding:4px 15px;font-size:16px" onclick="closeS6ProsConsModal()">Xem lại Slide 6</button>
       </div>
     </div>
-    <h3 style="margin:0;font-size:clamp(23px,1.9vw,30px);color:#0F172A">
-      Kéo thả (hoặc chạm chọn thẻ rồi chạm cột) phân loại đủ 6 thẻ màu vào đúng nhóm Ưu điểm và Nhược điểm của Bộ truyền động đai:
+    <h3 style="margin:0;font-size:clamp(23px,1.85vw,29px);color:#0F172A">
+      Kéo thả (hoặc chạm chọn) 4 thẻ từ khóa ngắn gọn vào nhóm Ưu điểm và Nhược điểm:
     </h3>
 
-    <div class="s6-cards-pool" id="s6-pool" data-zone="pool"></div>
+    <div class="s6-cards-pool" id="s6-pool" data-zone="pool" style="grid-template-columns:repeat(4,1fr)"></div>
 
     <div class="s6-zones-grid">
       <div class="s6-drop-zone zone-pro" id="s6-zone-pro" data-zone="pro">
         <div style="font-size:21px;font-weight:900;color:#15803D;display:flex;justify-content:space-between;align-items:center">
-          <span>NHÓM 1: ƯU ĐIỂM NỔI BẬT (4 thẻ)</span>
-          <span style="font-size:14.5px;font-weight:800;background:#DCFCE7;padding:3px 10px;border-radius:999px">Thả thẻ Ưu điểm vào đây</span>
+          <span>NHÓM 1: ƯU ĐIỂM (2 thẻ)</span>
+          <span style="font-size:14.5px;font-weight:800;background:#DCFCE7;padding:3px 10px;border-radius:999px">Thả thẻ Ưu điểm</span>
         </div>
         <div id="s6-list-pro" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
@@ -3348,7 +3348,7 @@ body.device-mobile,
       <div class="s6-drop-zone zone-con" id="s6-zone-con" data-zone="con">
         <div style="font-size:21px;font-weight:900;color:#BE123C;display:flex;justify-content:space-between;align-items:center">
           <span>NHÓM 2: NHƯỢC ĐIỂM (2 thẻ)</span>
-          <span style="font-size:14.5px;font-weight:800;background:#FFE4E6;padding:3px 10px;border-radius:999px">Thả thẻ Nhược điểm vào đây</span>
+          <span style="font-size:14.5px;font-weight:800;background:#FFE4E6;padding:3px 10px;border-radius:999px">Thả thẻ Nhược điểm</span>
         </div>
         <div id="s6-list-con" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
@@ -3357,7 +3357,7 @@ body.device-mobile,
     <div class="fb-banner" id="s6-modal-fb"></div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <button type="button" class="btn-lg btn-outline" style="min-height:46px;font-size:17px" onclick="resetS6ProsCons()">Đặt lại 6 thẻ</button>
+      <button type="button" class="btn-lg btn-outline" style="min-height:46px;font-size:17px" onclick="resetS6ProsCons()">Đặt lại 4 thẻ</button>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button type="button" class="btn-lg btn-blue" style="min-height:48px;font-size:18.5px" onclick="verifyS6ProsCons()">Kiểm tra phân loại</button>
         <button type="button" class="btn-lg btn-mint" id="s6-continue-btn" style="display:none;min-height:48px;font-size:18.5px" onclick="proceedAfterS6()">Tuyệt vời! Sang Slide 7 →</button>
@@ -4128,12 +4128,10 @@ function proceedAfterGate() {
 
 // ================= SLIDE 6: KÉO – THẢ ĐA THẺ MÀU ƯU ĐIỂM & NHƯỢC ĐIỂM BỘ TRUYỀN ĐỘNG ĐAI =================
 const S6_CARDS_DATA = [
-  { id: 'c1', txt: 'Cấu tạo đơn giản, dễ chế tạo và lắp đặt', want: 'pro', tone: 's6-tone-0' },
-  { id: 'c2', txt: 'Tỉ số truyền không ổn định do dây đai có thể bị trượt', want: 'con', tone: 's6-tone-4' },
-  { id: 'c3', txt: 'Làm việc êm, ít gây tiếng ồn khi vận hành', want: 'pro', tone: 's6-tone-1' },
-  { id: 'c4', txt: 'Truyền chuyển động hiệu quả giữa hai trục đặt xa nhau', want: 'pro', tone: 's6-tone-2' },
-  { id: 'c5', txt: 'Kích thước bộ truyền lớn hơn bánh răng cùng công suất', want: 'con', tone: 's6-tone-5' },
-  { id: 'c6', txt: 'An toàn cho máy và động cơ khi bị quá tải (nhờ trượt trơn)', want: 'pro', tone: 's6-tone-3' }
+  { id: 'c1', txt: 'Làm việc êm', want: 'pro', tone: 's6-tone-0' },
+  { id: 'c2', txt: 'Dây đai dễ trượt', want: 'con', tone: 's6-tone-4' },
+  { id: 'c3', txt: 'Truyền hai trục xa', want: 'pro', tone: 's6-tone-1' },
+  { id: 'c4', txt: 'Tỉ số kém ổn định', want: 'con', tone: 's6-tone-2' }
 ];
 let s6Placements = {}; // cardId -> 'pool' | 'pro' | 'con'
 let selectedS6CardId = null;
@@ -4177,7 +4175,7 @@ function renderS6ModalCards() {
   });
 
   if (!poolEl.children.length) {
-    poolEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748B;font-size:17px;font-weight:750;padding:8px">Đã xếp hết 6 thẻ xuống 2 nhóm bên dưới — Hãy bấm Kiểm tra phân loại!</div>';
+    poolEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748B;font-size:17px;font-weight:750;padding:8px">Đã xếp hết 4 thẻ xuống 2 nhóm — Hãy bấm Kiểm tra phân loại!</div>';
   }
 }
 
@@ -4251,7 +4249,7 @@ function verifyS6ProsCons() {
   const allOk = right === S6_CARDS_DATA.length;
   if (allOk) {
     fb.className = 'fb-banner show ok';
-    fb.textContent = 'Xuất sắc, khen ngợi em! Em đã phân loại chính xác cả 6/6 thẻ Ưu điểm và Nhược điểm của bộ truyền động đai!';
+    fb.textContent = 'Xuất sắc, khen ngợi em! Em đã phân loại chính xác cả 4/4 thẻ Ưu điểm và Nhược điểm của bộ truyền động đai!';
     playClip('q_s6_ok');
     burstConfetti();
     markDone(6);
@@ -4260,9 +4258,9 @@ function verifyS6ProsCons() {
   } else {
     recordWrongAttempt('s6_dnd');
     fb.className = 'fb-banner show bad';
-    fb.textContent = placed < 6
-      ? `Em mới xếp ${placed}/6 thẻ. Hãy kéo nốt các thẻ màu vào nhóm Ưu điểm hoặc Nhược điểm nhé!`
-      : `Đúng ${right}/6 thẻ. Em hãy chuyển các thẻ viền đỏ sang nhóm còn lại nhé!`;
+    fb.textContent = placed < 4
+      ? `Em mới xếp ${placed}/4 thẻ. Hãy kéo nốt các thẻ màu vào nhóm Ưu điểm hoặc Nhược điểm nhé!`
+      : `Đúng ${right}/4 thẻ. Em hãy chuyển thẻ viền đỏ sang nhóm còn lại nhé!`;
     playClip('q_s6_bad');
   }
 }
