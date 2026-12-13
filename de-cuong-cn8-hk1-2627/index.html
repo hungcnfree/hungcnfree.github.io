@@ -274,7 +274,41 @@
     border-radius: 16px;
     padding: 18px;
     margin-bottom: 16px;
+    transition: opacity .45s ease, transform .45s ease, max-height .45s ease;
   }
+  .q-card.vanish {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    pointer-events: none;
+  }
+  .praise-toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    background: linear-gradient(135deg, #15803d, #16a34a);
+    color: #fff;
+    padding: 13px 22px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 12px 28px rgba(21,128,61,0.38);
+    max-width: 92vw;
+    display: none;
+  }
+  .inline-fb {
+    margin-top: 10px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .inline-fb.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+  .inline-fb.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fca5a5; }
+  .opt-btn:disabled, .tf-btn:disabled { cursor: default; opacity: 0.88; }
+  .opt-btn.ans-right { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 700; }
+  .opt-btn.ans-wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
   .q-card.done-ok { border-color: #86efac; background: #f0fdf4; }
   .q-card.done-bad { border-color: #fca5a5; background: #fef2f2; }
   .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -462,6 +496,7 @@
 </div>
 
 <div id="warnToast" class="warn-toast"></div>
+<div id="praiseToast" class="praise-toast"></div>
 <div id="imgModal" class="modal-bg" onclick="this.style.display='none'"><img id="imgModalSrc" alt="Phóng lớn hình vẽ"></div>
 
 <div class="wrap">
@@ -1016,21 +1051,139 @@ function renderExamQuestions() {
   `).join('');
 }
 
+function showPraiseToast(msg) {
+  const el = document.getElementById('praiseToast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+
+const INSTANT_PRAISES = [
+  '🎉 Tuyệt vời lắm! Em trả lời chính xác rồi!',
+  '🌟 Xuất sắc! Kiến thức Công nghệ 8 của em rất chắc!',
+  '🍁 Chuẩn không cần chỉnh! Quá giỏi luôn em ơi!',
+  '🏆 Rất thông minh! Tiếp tục giữ vững phong độ nhé!'
+];
+const INSTANT_ENCOURAGES = [
+  '💪 Chưa đúng rồi, đừng nản nhé — đọc kỹ câu tiếp theo nào!',
+  '🍂 Tiếc quá, câu này chưa chính xác! Cố gắng ở câu sau nhé!'
+];
+let lastPraiseIdx = -1;
+function nextPraise() {
+  let idx = Math.floor(Math.random() * INSTANT_PRAISES.length);
+  if (idx === lastPraiseIdx) idx = (idx + 1) % INSTANT_PRAISES.length;
+  lastPraiseIdx = idx;
+  return INSTANT_PRAISES[idx];
+}
+function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function playSuccessDing() {
+  if (!settings.audioEnabled) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(660, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
+    g.gain.setValueAtTime(0.14, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.34);
+  } catch {}
+}
+
 function pickMCQ(qid, optIdx) {
+  if (examState.mcqAnswers[qid] !== undefined) return; // khóa câu sau khi đã chọn
   examState.mcqAnswers[qid] = optIdx;
+  const q = examState.mcqOrder.find(x => x.id === qid);
+  const correctIdx = q ? q.shuffledOpts.findIndex(o => o.isCorrect) : -1;
+  const isOk = optIdx === correctIdx;
+
   for (let i = 0; i < 4; i++) {
     const b = document.getElementById(`opt_${qid}_${i}`);
-    if (b) b.classList.toggle('selected', i === optIdx);
+    if (!b) continue;
+    b.disabled = true;
+    b.classList.toggle('selected', i === optIdx);
+    if (i === optIdx) b.classList.add(isOk ? 'ans-right' : 'ans-wrong');
+  }
+
+  const card = document.getElementById(`card_${qid}`);
+  if (card) {
+    const oldFb = card.querySelector('.inline-fb');
+    if (oldFb) oldFb.remove();
+    const fb = document.createElement('div');
+    fb.className = 'inline-fb ' + (isOk ? 'ok' : 'bad');
+    if (isOk) {
+      const msg = nextPraise();
+      fb.textContent = msg + (settings.showExplanation && q ? ` — ${q.exp}` : '');
+      card.appendChild(fb);
+      showPraiseToast(msg);
+      playSuccessDing();
+      // Ẩn mượt câu trả lời đúng sau 1,1 giây để trải nghiệm gọn nhẹ, không bị chán
+      setTimeout(() => {
+        if (!examState.active) return;
+        card.classList.add('vanish');
+        setTimeout(() => { card.classList.add('hidden'); }, 450);
+      }, 1100);
+    } else {
+      const msg = randomFrom(INSTANT_ENCOURAGES);
+      const rightLetter = ['A','B','C','D'][correctIdx] || '';
+      const expTxt = (settings.showExplanation && q) ? ` Đáp án đúng là ${rightLetter}. ${q.exp}` : '';
+      fb.textContent = msg + expTxt;
+      card.appendChild(fb);
+    }
   }
   updateProgress();
 }
 
 function pickTF(itemId, val) {
+  if (examState.tfAnswers[itemId] !== undefined) return; // khóa ý sau khi đã chọn
   examState.tfAnswers[itemId] = val;
   const bt = document.getElementById(`tf_${itemId}_T`);
   const bf = document.getElementById(`tf_${itemId}_F`);
-  if (bt) bt.classList.toggle('sel-true', val === true);
-  if (bf) bf.classList.toggle('sel-false', val === false);
+  if (bt) { bt.classList.toggle('sel-true', val === true); bt.disabled = true; }
+  if (bf) { bf.classList.toggle('sel-false', val === false); bf.disabled = true; }
+
+  // Kiểm tra đúng/sai cho ý vừa chọn và cả câu Đúng-Sai
+  const parentQ = examState.tfOrder.find(q => q.shuffledItems.some(it => it.id === itemId));
+  if (parentQ) {
+    const it = parentQ.shuffledItems.find(x => x.id === itemId);
+    const isOk = it && (val === it.ans);
+    if (isOk) {
+      playSuccessDing();
+      showPraiseToast('✅ Chính xác ý này rồi! Giỏi lắm em!');
+    }
+    const rowEl = bt ? bt.closest('.tf-row') : null;
+    if (rowEl) {
+      rowEl.style.background = isOk ? '#dcfce7' : '#fee2e2';
+      rowEl.style.borderColor = isOk ? '#86efac' : '#fca5a5';
+      if (!isOk && settings.showExplanation && it) {
+        const note = document.createElement('div');
+        note.style.cssText = 'width:100%;font-size:13.5px;color:#7f1d1d;margin-top:4px';
+        note.textContent = `💡 ${it.exp}`;
+        rowEl.appendChild(note);
+      }
+    }
+
+    // Nếu cả 4/4 ý của câu Đúng-Sai đều trả lời đúng -> khen rực rỡ và ẩn luôn câu đó
+    const allAnswered = parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] !== undefined);
+    const allRight = allAnswered && parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] === x.ans);
+    if (allRight) {
+      showPraiseToast(`🏆 Xuất sắc! Em làm đúng trọn vẹn 4/4 ý Câu ${parentQ.dispNum}!`);
+      const card = document.getElementById(`card_${parentQ.id}`);
+      if (card) {
+        setTimeout(() => {
+          if (!examState.active) return;
+          card.classList.add('vanish');
+          setTimeout(() => { card.classList.add('hidden'); }, 450);
+        }, 1200);
+      }
+    }
+  }
   updateProgress();
 }
 
