@@ -1102,6 +1102,7 @@ function playSuccessDing() {
 
 function pickMCQ(qid, optIdx) {
   if (examState.mcqAnswers[qid] !== undefined) return; // khóa câu sau khi đã chọn
+  stopAudio(); // tự động ngắt ngay audio đang đọc khi học sinh bấm chọn đáp án
   examState.mcqAnswers[qid] = optIdx;
   const q = examState.mcqOrder.find(x => x.id === qid);
   const correctIdx = q ? q.shuffledOpts.findIndex(o => o.isCorrect) : -1;
@@ -1151,6 +1152,7 @@ function pickMCQ(qid, optIdx) {
 
 function pickTF(itemId, val) {
   if (examState.tfAnswers[itemId] !== undefined) return; // khóa ý sau khi đã chọn
+  stopAudio(); // tự động ngắt ngay audio đang đọc khi học sinh bấm chọn Đúng/Sai
   examState.tfAnswers[itemId] = val;
   const bt = document.getElementById(`tf_${itemId}_T`);
   const bf = document.getElementById(`tf_${itemId}_F`);
