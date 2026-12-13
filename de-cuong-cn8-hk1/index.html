@@ -479,13 +479,9 @@
         <label for="selClass">Chọn lớp</label>
         <select id="selClass"></select>
       </div>
-      <div id="boxSelectName">
-        <label for="selStudent">Chọn Họ và tên</label>
-        <select id="selStudent"></select>
-      </div>
-      <div id="boxManualName" class="hidden">
-        <label for="inpManualName">Nhập Họ và tên (nếu lớp khác)</label>
-        <input id="inpManualName" type="text" placeholder="Ví dụ: Nguyễn Văn An">
+      <div id="boxManualName">
+        <label for="inpManualName">Nhập Họ và tên của em</label>
+        <input id="inpManualName" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name">
       </div>
     </div>
 
@@ -614,7 +610,6 @@
   <footer>🍁 © 2026 Thầy Nông Văn Hùng &amp; Cộng đồng AI Giáo dục Đồng Nai</footer>
 </div>
 
-<script src="student_roster.js"></script>
 <script>
 const CLOUD_SCORE_API = 'https://diem-xuong-3d-cn8.nonghungcn.workers.dev';
 const GSHEET_ID = '1F8FVKT0SmiOlhuCo8QCEkdchZquBri7T9lR3p95a26Q';
@@ -788,7 +783,7 @@ function speakTF(qid) {
   playClip(qid, fallback, `aud_${qid}`);
 }
 
-/* ==================== 1. DANH SÁCH LỚP & HỌC SINH ==================== */
+/* ==================== 1. GHI DANH LỚP & HỌ TÊN (TOÀN KHỐI 8) ==================== */
 function initRoster() {
   const selClass = document.getElementById('selClass');
   const classes = ['8A1', '8A2', '8A3', '8A4', '8A5', '8A6', '8A7'];
@@ -799,15 +794,19 @@ function initRoster() {
     selClass.appendChild(op);
   });
   const opOther = document.createElement('option');
-  opOther.value = 'KHAC'; opOther.textContent = 'Lớp khác (tự nhập lớp & tên)';
+  opOther.value = 'KHAC'; opOther.textContent = 'Lớp khác';
   selClass.appendChild(opOther);
 
   const savedCls = localStorage.getItem('CN8_DC_LAST_CLASS');
   if (savedCls && [...selClass.options].some(o => o.value === savedCls)) selClass.value = savedCls;
+  const savedName = localStorage.getItem('CN8_DC_LAST_NAME') || '';
+  if (savedName) document.getElementById('inpManualName').value = savedName;
 
   selClass.addEventListener('change', onClassChange);
-  document.getElementById('selStudent').addEventListener('change', updateAttemptStatus);
-  document.getElementById('inpManualName').addEventListener('input', updateAttemptStatus);
+  document.getElementById('inpManualName').addEventListener('input', () => {
+    localStorage.setItem('CN8_DC_LAST_NAME', document.getElementById('inpManualName').value.trim());
+    updateAttemptStatus();
+  });
   onClassChange();
   syncSettingsUI();
 }
@@ -815,52 +814,13 @@ function initRoster() {
 function onClassChange() {
   const cls = document.getElementById('selClass').value;
   localStorage.setItem('CN8_DC_LAST_CLASS', cls);
-  const boxSel = document.getElementById('boxSelectName');
-  const boxMan = document.getElementById('boxManualName');
-  const selSt = document.getElementById('selStudent');
-  const list = (window.CN8_STUDENT_ROSTER && window.CN8_STUDENT_ROSTER[cls]) || [];
-
-  if (cls === 'KHAC' || list.length === 0) {
-    boxSel.classList.add('hidden');
-    boxMan.classList.remove('hidden');
-    const lbl = boxMan.querySelector('label');
-    if (lbl) lbl.textContent = cls === 'KHAC' ? 'Nhập Lớp và Họ tên (VD: 8A8 - Nguyễn Văn An)' : `Nhập Họ và tên học sinh lớp ${cls}`;
-  } else {
-    boxSel.classList.remove('hidden');
-    boxMan.classList.add('hidden');
-    selSt.innerHTML = '<option value="">-- Chọn Họ và tên của em --</option>';
-    list.forEach(st => {
-      const op = document.createElement('option');
-      op.value = `${st.stt}|${st.name}`;
-      op.textContent = `${String(st.stt).padStart(2,'0')}. ${st.name}`;
-      selSt.appendChild(op);
-    });
-    const opMan = document.createElement('option');
-    opMan.value = '__MANUAL__';
-    opMan.textContent = '+ Tự nhập Họ và tên (nếu không có trong danh sách)';
-    selSt.appendChild(opMan);
-    const savedSt = localStorage.getItem('CN8_DC_LAST_ST_' + cls);
-    if (savedSt && [...selSt.options].some(o => o.value === savedSt)) selSt.value = savedSt;
-  }
   updateAttemptStatus();
 }
 
 function getSelectedStudent() {
   const cls = document.getElementById('selClass').value;
-  const list = (window.CN8_STUDENT_ROSTER && window.CN8_STUDENT_ROSTER[cls]) || [];
-  const selVal = document.getElementById('selStudent').value;
-  const useManual = (cls === 'KHAC' || list.length === 0 || selVal === '__MANUAL__');
-  if (selVal === '__MANUAL__') {
-    document.getElementById('boxManualName').classList.remove('hidden');
-  }
-  if (useManual) {
-    const nm = document.getElementById('inpManualName').value.trim();
-    return { className: cls === 'KHAC' ? 'Khác' : cls, stt: 0, studentName: nm };
-  }
-  if (!selVal) return { className: cls, stt: 0, studentName: '' };
-  localStorage.setItem('CN8_DC_LAST_ST_' + cls, selVal);
-  const [stt, ...rest] = selVal.split('|');
-  return { className: cls, stt: Number(stt) || 0, studentName: rest.join('|') };
+  const nm = document.getElementById('inpManualName').value.trim();
+  return { className: cls === 'KHAC' ? 'Khác' : cls, stt: 0, studentName: nm };
 }
 
 function updateAttemptStatus() {
