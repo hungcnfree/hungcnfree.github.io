@@ -6,358 +6,222 @@
 <title>Phiếu học tập tương tác — Đề cương Cuối HK1 Công nghệ 8</title>
 <style>
   :root {
-    --bg: #fdf7ee;
-    --card: #fffdf9;
-    --bark: #431407;
-    --maple: #c2410c;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --gold-soft: #fff7ed;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --navy: #0f2957;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
     --ok: #15803d;
     --ok-bg: #dcfce7;
     --bad: #b91c1c;
     --bad-bg: #fee2e2;
-    --text: #29180f;
-    --muted: #78553a;
-    --border: #ead7c0;
-    --radius: 18px;
-    --shadow: 0 10px 28px rgba(120, 53, 15, 0.10);
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dbe3ef;
+    --radius: 16px;
+    --shadow: 0 8px 28px rgba(15, 41, 87, 0.08);
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at top right, #fde6c4 0%, var(--bg) 42%, #faf0e1 100%);
+    background: linear-gradient(180deg, #eaf1fb 0%, var(--bg) 240px);
     color: var(--text);
-    font-size: 16.5px;
-    line-height: 1.6;
-    min-height: 100vh;
-    overflow-x: hidden;
+    line-height: 1.55;
   }
   body.exam-active {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-
-  /* Hiệu ứng lá thu rơi nhẹ nhàng trên nền */
-  .autumn-leaves {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .leaf {
-    position: absolute;
-    top: -10%;
-    font-size: 22px;
-    opacity: 0.24;
-    animation: fall linear infinite;
-  }
-  @keyframes fall {
-    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
-    50% { transform: translateY(50vh) translateX(28px) rotate(160deg); }
-    100% { transform: translateY(112vh) translateX(-18px) rotate(340deg); }
-  }
-  @media (prefers-reduced-motion: reduce) { .autumn-leaves { display: none; } }
-
-  .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 16px 14px 52px; }
-
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; }
   .hero {
-    background: linear-gradient(135deg, #7c2d12 0%, #c2410c 52%, #d97706 100%);
+    background: linear-gradient(135deg, #0f2957 0%, #1d4ed8 100%);
     color: #fff;
-    border-radius: 22px;
-    padding: 24px 26px;
-    box-shadow: 0 14px 32px rgba(154, 52, 18, 0.24);
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
     position: relative;
     overflow: hidden;
   }
-  .hero::after {
-    content: "🍁";
-    position: absolute;
-    right: 18px;
-    top: 10px;
-    font-size: 56px;
-    opacity: 0.18;
-    pointer-events: none;
-  }
   .hero-badge {
     display: inline-block;
-    background: rgba(255,255,255,0.22);
-    padding: 5px 13px;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 12px;
     border-radius: 999px;
-    font-size: 13.5px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
     margin-bottom: 8px;
-    letter-spacing: 0.3px;
   }
-  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.6vw, 31px); line-height: 1.25; }
-  .hero p { margin: 0; opacity: 0.96; font-size: 15.5px; }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(20px, 3.2vw, 28px); line-height: 1.25; }
+  .hero p { margin: 0; opacity: 0.92; font-size: 14.5px; }
 
   .card {
     background: var(--card);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 22px;
+    padding: 20px;
     margin-top: 16px;
     box-shadow: var(--shadow);
   }
   .card h2 {
-    margin: 0 0 14px;
-    font-size: 20px;
-    color: var(--bark);
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--navy);
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--bark); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--navy); }
   select, input[type="text"] {
     width: 100%;
-    padding: 12px 14px;
+    padding: 11px 13px;
     border: 1.5px solid var(--border);
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 15px;
     background: #fff;
     color: var(--text);
   }
-  select:focus, input[type="text"]:focus { outline: none; border-color: var(--maple); box-shadow: 0 0 0 3px rgba(194,65,12,0.16); }
-
-  /* Bảng cài đặt trên Slide 1 */
-  .settings-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .toggle-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 15px;
-    background: var(--gold-soft);
-    border: 1.5px solid #fed7aa;
-    border-radius: 14px;
-    cursor: pointer;
-  }
-  .toggle-info strong { display: block; font-size: 15.5px; color: var(--bark); }
-  .toggle-info span { display: block; font-size: 13px; color: var(--muted); }
-  .switch {
-    position: relative;
-    flex: 0 0 50px;
-    height: 28px;
-    background: #d6c5b3;
-    border-radius: 999px;
-    transition: background .2s;
-  }
-  .switch::after {
-    content: "";
-    position: absolute;
-    top: 3px; left: 3px;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    transition: transform .2s;
-  }
-  .toggle-card.on .switch { background: var(--maple); }
-  .toggle-card.on .switch::after { transform: translateX(22px); }
+  select:focus, input[type="text"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.14); }
 
   .rules-box {
-    background: #fffaf2;
-    border: 1.5px dashed #d97706;
-    border-radius: 14px;
-    padding: 15px 18px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 14px 16px;
     margin-top: 14px;
-    font-size: 15px;
+    font-size: 14px;
   }
   .rules-box ul { margin: 6px 0 0; padding-left: 20px; }
-  .rules-box li { margin-bottom: 5px; }
+  .rules-box li { margin-bottom: 4px; }
 
   .attempt-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--amber-soft);
-    color: var(--bark);
-    border: 1.5px solid #fcd34d;
-    padding: 9px 15px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 8px 14px;
     border-radius: 12px;
     font-weight: 700;
-    font-size: 15px;
-    margin-top: 14px;
+    font-size: 14px;
+    margin-top: 12px;
   }
-  .attempt-pill.full { background: var(--bad-bg); color: var(--bad); border-color: #fca5a5; }
+  .attempt-pill.full { background: var(--bad-bg); color: var(--bad); border-color: #fecaca; }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 13px 22px;
+    padding: 12px 20px;
     border: none;
-    border-radius: 13px;
-    font-size: 16px;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     transition: transform .12s, box-shadow .15s, opacity .15s;
   }
   .btn:active { transform: scale(0.98); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: linear-gradient(135deg, #c2410c, #d97706); color: #fff; box-shadow: 0 8px 20px rgba(194,65,12,0.28); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(29,78,216,0.28); }
   .btn-ok { background: var(--ok); color: #fff; }
-  .btn-outline { background: #fff; color: var(--bark); border: 1.5px solid var(--border); }
-  .btn-audio {
-    padding: 7px 13px;
-    font-size: 14px;
-    border-radius: 999px;
-    background: #fff7ed;
-    color: var(--maple);
-    border: 1.5px solid #fdba74;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn-audio.playing { background: var(--maple); color: #fff; border-color: var(--maple); }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn-warn { background: #d97706; color: #fff; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
   /* Sticky Exam Bar */
   .sticky-bar {
     position: sticky;
     top: 8px;
     z-index: 50;
-    background: rgba(67, 20, 7, 0.96);
+    background: rgba(15, 41, 87, 0.96);
     color: #fff;
-    border-radius: 16px;
-    padding: 11px 16px;
+    border-radius: 14px;
+    padding: 10px 16px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    box-shadow: 0 12px 28px rgba(67, 20, 7, 0.28);
+    box-shadow: 0 10px 26px rgba(15, 41, 87, 0.25);
     backdrop-filter: blur(8px);
     margin-top: 14px;
   }
-  .sb-item { font-size: 14.5px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-  .sb-chip { background: rgba(255,255,255,0.16); padding: 5px 11px; border-radius: 999px; }
+  .sb-item { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .sb-chip { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; }
   .sb-chip.danger { background: #dc2626; }
-  .sb-btn {
-    background: rgba(254, 243, 199, 0.22);
-    color: #fef3c7;
-    border: 1px solid rgba(254, 243, 199, 0.45);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
 
   .sec-title {
-    margin: 24px 0 12px;
-    padding: 12px 16px;
-    background: linear-gradient(90deg, #ffedd5 0%, #fef3c7 100%);
-    color: var(--bark);
-    border-left: 6px solid var(--maple);
-    border-radius: 12px;
+    margin: 22px 0 10px;
+    padding: 10px 14px;
+    background: #e0ecff;
+    color: var(--navy);
+    border-left: 5px solid var(--primary);
+    border-radius: 10px;
     font-weight: 800;
-    font-size: 17.5px;
+    font-size: 16px;
   }
 
   .q-card {
-    background: #fffdf9;
+    background: #fff;
     border: 1.5px solid var(--border);
-    border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 16px;
-    transition: opacity .45s ease, transform .45s ease, max-height .45s ease;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
   }
-  .q-card.vanish {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.97);
-    pointer-events: none;
-  }
-  .praise-toast {
-    position: fixed;
-    bottom: 22px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 999;
-    background: linear-gradient(135deg, #15803d, #16a34a);
-    color: #fff;
-    padding: 13px 22px;
-    border-radius: 999px;
-    font-weight: 800;
-    font-size: 16px;
-    box-shadow: 0 12px 28px rgba(21,128,61,0.38);
-    max-width: 92vw;
-    display: none;
-  }
-  .inline-fb {
-    margin-top: 10px;
-    padding: 9px 13px;
-    border-radius: 10px;
-    font-size: 14.5px;
-    font-weight: 600;
-  }
-  .inline-fb.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
-  .inline-fb.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fca5a5; }
-  .opt-btn:disabled, .tf-btn:disabled { cursor: default; opacity: 0.88; }
-  .opt-btn.ans-right { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 700; }
-  .opt-btn.ans-wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
   .q-card.done-ok { border-color: #86efac; background: #f0fdf4; }
   .q-card.done-bad { border-color: #fca5a5; background: #fef2f2; }
-  .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .q-num { font-weight: 800; color: var(--maple); font-size: 17px; }
-  .q-tag { font-size: 13px; color: var(--muted); background: #fef3c7; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
-  .q-text { font-size: 17.5px; font-weight: 700; margin: 0 0 12px; color: var(--text); }
+  .q-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .q-num { font-weight: 800; color: var(--primary); }
+  .q-tag { font-size: 12px; color: var(--muted); background: #f1f5f9; padding: 2px 8px; border-radius: 999px; }
+  .q-text { font-size: 15.5px; font-weight: 600; margin: 0 0 10px; }
   .q-img {
     display: block;
     max-width: 100%;
-    max-height: 310px;
-    margin: 10px auto 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
+    max-height: 290px;
+    margin: 10px auto 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
     background: #fff;
     padding: 6px;
     cursor: zoom-in;
   }
 
-  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 9px; }
   .opt-btn {
     text-align: left;
-    padding: 13px 14px;
+    padding: 11px 13px;
     border: 1.5px solid var(--border);
-    border-radius: 12px;
-    background: #fffaf3;
-    font-size: 16px;
+    border-radius: 11px;
+    background: #f8fafc;
+    font-size: 14.5px;
     cursor: pointer;
     display: flex;
-    gap: 10px;
+    gap: 9px;
     align-items: flex-start;
     color: var(--text);
     transition: all .12s;
   }
-  .opt-btn:hover { border-color: var(--maple); background: #ffedd5; }
-  .opt-btn.selected { border-color: var(--maple); background: #fed7aa; font-weight: 700; color: var(--bark); }
+  .opt-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.selected { border-color: var(--primary); background: #dbeafe; font-weight: 700; color: var(--navy); }
   .opt-letter {
-    flex: 0 0 28px;
-    height: 28px;
+    flex: 0 0 26px;
+    height: 26px;
     border-radius: 50%;
     background: #fff;
-    border: 1.5px solid #d97706;
+    border: 1.5px solid #cbd5e1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 14px;
-    color: var(--bark);
+    font-size: 13px;
   }
-  .opt-btn.selected .opt-letter { background: var(--maple); color: #fff; border-color: var(--maple); }
+  .opt-btn.selected .opt-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
 
   /* True/False table */
   .tf-row {
@@ -366,21 +230,21 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    margin-top: 9px;
-    background: #fffaf3;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-top: 8px;
+    background: #f8fafc;
   }
-  .tf-text { flex: 1 1 320px; font-size: 16px; }
+  .tf-text { flex: 1 1 320px; font-size: 14.5px; }
   .tf-btns { display: flex; gap: 8px; }
   .tf-btn {
-    padding: 9px 16px;
-    border-radius: 10px;
-    border: 1.5px solid #d6c5b3;
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1.5px solid #cbd5e1;
     background: #fff;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 13.5px;
     cursor: pointer;
   }
   .tf-btn.sel-true { background: #16a34a; color: #fff; border-color: #16a34a; }
@@ -388,68 +252,68 @@
 
   /* Result summary */
   .praise-box {
-    border-radius: 20px;
-    padding: 24px;
+    border-radius: 18px;
+    padding: 22px;
     text-align: center;
-    background: linear-gradient(135deg, #fef9c3 0%, #ffedd5 100%);
-    border: 2px solid #f59e0b;
+    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+    border: 2px solid #86efac;
   }
-  .praise-box.low { background: linear-gradient(135deg, #fee2e2 0%, #ffedd5 100%); border-color: #f87171; }
-  .score-big { font-size: clamp(40px, 8.5vw, 60px); font-weight: 900; color: var(--bark); line-height: 1.1; margin: 8px 0; }
+  .praise-box.mid { background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%); border-color: #fcd34d; }
+  .praise-box.low { background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%); border-color: #fca5a5; }
+  .score-big { font-size: clamp(38px, 8vw, 56px); font-weight: 900; color: var(--navy); line-height: 1.1; margin: 6px 0; }
   .rank-badge {
     display: inline-block;
-    padding: 7px 18px;
+    padding: 6px 16px;
     border-radius: 999px;
     font-weight: 800;
-    font-size: 16px;
-    background: var(--maple);
+    font-size: 15px;
+    background: var(--ok);
     color: #fff;
     margin-bottom: 8px;
   }
-  .praise-msg { font-size: 17px; font-weight: 600; color: var(--text); max-width: 720px; margin: 8px auto 0; }
+  .praise-msg { font-size: 16px; font-weight: 600; color: var(--text); max-width: 680px; margin: 8px auto 0; }
   .stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
     margin-top: 16px;
   }
-  .stat-box { background: #fffdf9; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px; text-align: center; }
-  .stat-box .lbl { font-size: 13px; color: var(--muted); }
-  .stat-box .val { font-size: 18px; font-weight: 800; color: var(--bark); }
+  .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat-box .lbl { font-size: 12.5px; color: var(--muted); }
+  .stat-box .val { font-size: 18px; font-weight: 800; color: var(--navy); }
 
   .sync-bar {
     margin-top: 14px;
-    padding: 12px 15px;
+    padding: 11px 14px;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
-    background: #fff7ed;
-    border: 1.5px solid #fdba74;
-    color: var(--bark);
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: var(--navy);
   }
   .sync-bar.ok { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
   .sync-bar.bad { background: var(--bad-bg); border-color: #fca5a5; color: var(--bad); }
 
-  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .chip-btn {
-    padding: 8px 15px;
+    padding: 7px 14px;
     border-radius: 999px;
     border: 1.5px solid var(--border);
     background: #fff;
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: 13.5px;
     cursor: pointer;
-    color: var(--bark);
   }
-  .chip-btn.active { background: var(--bark); color: #fff; border-color: var(--bark); }
+  .chip-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
   .exp-box {
-    margin-top: 9px;
-    padding: 10px 13px;
+    margin-top: 8px;
+    padding: 9px 12px;
     border-radius: 10px;
-    background: #fffaf2;
-    border-left: 4px solid var(--amber);
-    font-size: 15px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    font-size: 13.5px;
   }
   .badge-ok { color: var(--ok); font-weight: 800; }
   .badge-bad { color: var(--bad); font-weight: 800; }
@@ -472,7 +336,7 @@
   .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(41,24,15,0.78);
+    background: rgba(15,23,42,0.75);
     z-index: 1000;
     display: none;
     align-items: center;
@@ -481,32 +345,22 @@
   }
   .modal-bg img { max-width: 96vw; max-height: 90vh; border-radius: 12px; background: #fff; padding: 8px; }
   .hidden { display: none !important; }
-  footer { text-align: center; font-size: 13.5px; color: var(--muted); margin-top: 28px; }
-  canvas#certCanvas { width: 100%; max-width: 720px; border-radius: 14px; border: 1.5px solid var(--border); display: block; margin: 12px auto 0; }
+  footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 28px; }
+  canvas#certCanvas { width: 100%; max-width: 680px; border-radius: 12px; border: 1px solid var(--border); display: block; margin: 12px auto 0; }
 </style>
 </head>
 <body>
-<div class="autumn-leaves" aria-hidden="true">
-  <span class="leaf" style="left:6%;animation-duration:15s;animation-delay:0s">🍁</span>
-  <span class="leaf" style="left:22%;animation-duration:19s;animation-delay:3s">🍂</span>
-  <span class="leaf" style="left:41%;animation-duration:16s;animation-delay:6s">🍁</span>
-  <span class="leaf" style="left:63%;animation-duration:21s;animation-delay:2s">🍂</span>
-  <span class="leaf" style="left:82%;animation-duration:17s;animation-delay:5s">🍁</span>
-  <span class="leaf" style="left:93%;animation-duration:20s;animation-delay:8s">🍂</span>
-</div>
-
 <div id="warnToast" class="warn-toast"></div>
-<div id="praiseToast" class="praise-toast"></div>
 <div id="imgModal" class="modal-bg" onclick="this.style.display='none'"><img id="imgModalSrc" alt="Phóng lớn hình vẽ"></div>
 
 <div class="wrap">
   <div class="hero">
-    <div class="hero-badge">🍁 CÔNG NGHỆ 8 · ÔN TẬP CUỐI HỌC KÌ I · NĂM HỌC 2026 – 2027</div>
+    <div class="hero-badge">CÔNG NGHỆ 8 · ÔN TẬP CUỐI HỌC KÌ I · NĂM HỌC 2026 – 2027</div>
     <h1>Phiếu Học Tập Tương Tác — Đề Cương Cuối HK1</h1>
-    <p>Phạm vi: Bài 4 (Bản vẽ lắp), Bài 5 (Bản vẽ nhà), Bài 6 (Vật liệu cơ khí), Bài 7 (Truyền &amp; biến đổi chuyển động) · Chấm thang 10,0 · Giọng đọc nữ AI đồng nhất</p>
+    <p>Phạm vi: Bài 4 (Bản vẽ lắp), Bài 5 (Bản vẽ nhà), Bài 6 (Vật liệu cơ khí), Bài 7 (Truyền &amp; biến đổi chuyển động) · Chấm thang 10,0 · Tự động lưu điểm về Google Sheets</p>
   </div>
 
-  <!-- SLIDE 1: GHI DANH & TÙY CHỌN CÀI ĐẶT -->
+  <!-- MÀN HÌNH 1: GHI DANH & NỘI QUY -->
   <section id="sec-start" class="card">
     <h2>1. Thông tin học sinh</h2>
     <div class="grid-2">
@@ -514,70 +368,41 @@
         <label for="selClass">Chọn lớp</label>
         <select id="selClass"></select>
       </div>
-      <div id="boxManualName">
-        <label for="inpManualName">Nhập Họ và tên của em</label>
-        <input id="inpManualName" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name">
+      <div id="boxSelectName">
+        <label for="selStudent">Chọn Họ và tên</label>
+        <select id="selStudent"></select>
+      </div>
+      <div id="boxManualName" class="hidden">
+        <label for="inpManualName">Nhập Họ và tên (nếu lớp khác)</label>
+        <input id="inpManualName" type="text" placeholder="Ví dụ: Nguyễn Văn An">
       </div>
     </div>
 
-    <div id="attemptStatus" class="attempt-pill">Vui lòng chọn Lớp và Họ tên để bắt đầu.</div>
-
-    <h2 style="margin-top:20px">2. Tùy chọn cài đặt giọng đọc &amp; giải thích</h2>
-    <div class="settings-grid">
-      <div id="togAudio" class="toggle-card on" onclick="toggleSetting('audioEnabled')">
-        <div class="toggle-info">
-          <strong>🔊 Loa &amp; Giọng đọc nữ AI</strong>
-          <span>Bật / tắt toàn bộ âm thanh &amp; lời khen</span>
-        </div>
-        <div class="switch"></div>
-      </div>
-
-      <div id="togReadQ" class="toggle-card on" onclick="toggleSetting('readQuestionsEnabled')">
-        <div class="toggle-info">
-          <strong>📖 Đọc câu hỏi &amp; đáp án</strong>
-          <span>Bật / tắt nút đọc câu hỏi và các phương án</span>
-        </div>
-        <div class="switch"></div>
-      </div>
-
-      <div id="togExplain" class="toggle-card on" onclick="toggleSetting('showExplanation')">
-        <div class="toggle-info">
-          <strong>💡 Hiện phần giải thích đáp án</strong>
-          <span>Tắt nếu chỉ muốn xem nhanh đúng/sai</span>
-        </div>
-        <div class="switch"></div>
-      </div>
-    </div>
+    <div id="attemptStatus" class="attempt-pill">Chưa chọn học sinh</div>
 
     <div class="rules-box">
-      <strong>🍂 Quy định làm bài &amp; Hệ thống chống gian lận 5 lớp:</strong>
+      <strong>Quy định làm bài &amp; Hệ thống chống gian lận:</strong>
       <ul>
-        <li><strong>Thang điểm 10,0:</strong> Phần I gồm 20 câu Trắc nghiệm (5,0đ) và Phần II gồm 6 câu Đúng – Sai / 24 ý (5,0đ).</li>
-        <li><strong>Tối đa 3 lượt làm bài:</strong> Mỗi em có tối đa <strong>3 lần</strong> làm để cải thiện điểm; kết quả tự động gửi về <strong>Google Sheets của Thầy</strong>.</li>
-        <li><strong>Chống gian lận:</strong> Trộn ngẫu nhiên câu hỏi &amp; đáp án mỗi lượt; khóa sao chép đề; ghi thời gian làm thực tế; đếm số lần rời màn hình/tab (quá 5 lần tự thu bài và báo cờ về Google Sheets).</li>
+        <li><strong>Cấu trúc &amp; Thang điểm 10,0:</strong> Phần I gồm 20 câu Trắc nghiệm nhiều lựa chọn (5,0 điểm) và Phần II gồm 6 câu Đúng – Sai / 24 ý (5,0 điểm).</li>
+        <li><strong>Tối đa 3 lượt làm bài:</strong> Em có thể làm lại để cải thiện điểm (tối đa <strong>3 lần</strong>). Điểm và lịch sử làm bài được tự động gửi về Google Sheets của Thầy.</li>
+        <li><strong>Chống gian lận 5 lớp:</strong> Câu hỏi và đáp án được <strong>trộn ngẫu nhiên</strong> mỗi lượt; khóa sao chép đề; ghi thời gian làm bài thực tế; <strong>tự động đếm số lần rời khỏi màn hình/tab</strong> (rời quá 5 lần hệ thống sẽ tự thu bài và gắn cờ báo về Thầy).</li>
       </ul>
     </div>
 
     <div class="btn-row">
-      <button id="btnStart" class="btn btn-primary" onclick="startExam()">🍁 Bắt đầu làm bài ngay</button>
-      <button type="button" class="btn btn-outline" onclick="playClip('welcome', 'Chào mừng các em đến với phiếu học tập tương tác ôn tập cuối học kì một môn Công nghệ tám.')">🔊 Nghe hướng dẫn (Giọng nữ)</button>
-      <button id="btnViewHistory" class="btn btn-outline hidden" onclick="showLastResult()">Xem kết quả lần gần nhất</button>
+      <button id="btnStart" class="btn btn-primary" onclick="startExam()">Bắt đầu làm bài ngay</button>
+      <button id="btnViewHistory" class="btn btn-outline hidden" onclick="showLastResult()">Xem lại kết quả lần gần nhất</button>
     </div>
   </section>
 
   <!-- MÀN HÌNH 2: LÀM BÀI -->
   <section id="sec-exam" class="hidden">
     <div class="sticky-bar">
-      <div class="sb-item">
-        <span id="sbName">—</span>
-        <span class="sb-chip" id="sbAttempt">Lần 1/3</span>
-      </div>
+      <div class="sb-item"><span id="sbName">—</span> · <span class="sb-chip" id="sbAttempt">Lần 1/3</span></div>
       <div class="sb-item">
         <span class="sb-chip" id="sbProgress">Đã làm: 0/44</span>
         <span class="sb-chip" id="sbTimer">⏱ 00:00</span>
         <span class="sb-chip" id="sbCheat">🛡 Rời tab: 0/5</span>
-        <button type="button" class="sb-btn" id="sbMuteBtn" onclick="toggleSetting('audioEnabled')">🔊 Loa: Bật</button>
-        <button type="button" class="sb-btn" id="sbReadBtn" onclick="toggleSetting('readQuestionsEnabled')">📖 Đọc câu: Bật</button>
       </div>
     </div>
 
@@ -588,8 +413,8 @@
     <div id="tfContainer"></div>
 
     <div class="card" style="text-align:center">
-      <p style="margin:0 0 14px;color:var(--muted)">Kiểm tra kỹ các câu đã chọn trước khi nộp. Hệ thống sẽ chấm điểm, khen ngợi/khích lệ, báo chi tiết câu đúng sai và gửi điểm về Google Sheets.</p>
-      <button class="btn btn-ok" style="min-width:260px;font-size:17px" onclick="submitExam(false)">✅ Nộp bài &amp; Xem điểm ngay</button>
+      <p style="margin:0 0 12px;color:var(--muted)">Kiểm tra kỹ các câu đã chọn trước khi nộp. Sau khi nộp, hệ thống sẽ chấm điểm, khen ngợi, báo rõ câu đúng/sai và lưu điểm về Google Sheets.</p>
+      <button class="btn btn-ok" style="min-width:240px;font-size:16px" onclick="submitExam(false)">Nộp bài &amp; Xem điểm ngay</button>
     </div>
   </section>
 
@@ -597,7 +422,7 @@
   <section id="sec-result" class="hidden">
     <div id="praiseBox" class="praise-box card">
       <div id="rankBadge" class="rank-badge">Xuất sắc</div>
-      <div style="font-size:16px;font-weight:700;color:var(--muted)" id="resHeader">Kết quả bài làm lần 1/3</div>
+      <div style="font-size:15px;font-weight:700;color:var(--muted)" id="resHeader">Kết quả bài làm lần 1/3</div>
       <div class="score-big" id="resScore">0,00 / 10</div>
       <div class="praise-msg" id="resPraise"></div>
 
@@ -612,39 +437,42 @@
       <div id="syncStatus" class="sync-bar">Đang đồng bộ điểm về Google Sheets của Thầy...</div>
 
       <div class="btn-row" style="justify-content:center">
-        <button id="btnRetry" class="btn btn-primary" onclick="retryExam()">🔄 Làm lại bài</button>
-        <button class="btn btn-ok" onclick="shareOrDownloadCard()">🖼 Tải ảnh phiếu điểm / Gửi Zalo Thầy</button>
-        <button class="btn btn-outline" onclick="manualResync()">☁ Gửi lại điểm lên Google Sheets</button>
-        <button class="btn btn-outline" onclick="backToStart()">👤 Đổi học sinh</button>
+        <button id="btnRetry" class="btn btn-primary" onclick="retryExam()">Làm lại bài</button>
+        <button class="btn btn-ok" onclick="shareOrDownloadCard()">Tải ảnh phiếu điểm / Gửi Zalo Thầy</button>
+        <button class="btn btn-outline" onclick="manualResync()">Gửi lại điểm lên Google Sheets</button>
+        <button class="btn btn-outline" onclick="backToStart()">Đổi học sinh</button>
       </div>
     </div>
 
+    <!-- Phiếu điểm dạng ẢNH (Canvas thuần) -->
     <div class="card">
       <h2>Phiếu điểm dạng ảnh (gửi Zalo cho Thầy nếu cần)</h2>
       <canvas id="certCanvas" width="900" height="540"></canvas>
     </div>
 
+    <!-- Chi tiết đúng / sai từng câu -->
     <div class="card">
       <h2>Chi tiết bài làm: Câu đúng &amp; Câu sai</h2>
       <div class="filter-row">
         <button class="chip-btn active" onclick="setReviewFilter('all', this)">Tất cả câu</button>
         <button class="chip-btn" onclick="setReviewFilter('wrong', this)">Chỉ xem câu sai</button>
         <button class="chip-btn" onclick="setReviewFilter('right', this)">Chỉ xem câu đúng</button>
-        <button class="chip-btn" id="btnToggleExpRes" onclick="toggleSetting('showExplanation')">💡 Giải thích: Đang bật</button>
       </div>
       <div id="reviewContainer"></div>
     </div>
 
+    <!-- Phần III: Tự luận vận dụng (mở khóa sau khi nộp bài) -->
     <div class="card">
       <h2>Phần III. Tự luận vận dụng (04 câu tự ôn tập &amp; đối chiếu)</h2>
-      <p style="margin-top:0;color:var(--muted);font-size:15px">Phần tự luận không tính vào điểm trắc nghiệm máy chấm. Em hãy tự giải vào vở rồi bấm "Xem gợi ý chuẩn" để đối chiếu.</p>
+      <p style="margin-top:0;color:var(--muted);font-size:14px">Phần tự luận không tính vào điểm trắc nghiệm máy chấm. Em hãy tự giải vào vở rồi bấm "Xem gợi ý chuẩn" để đối chiếu.</p>
       <div id="essayContainer"></div>
     </div>
   </section>
 
-  <footer>🍁 © 2026 Thầy Nông Văn Hùng &amp; Cộng đồng AI Giáo dục Đồng Nai</footer>
+  <footer>© 2026 Thầy Nông Văn Hùng &amp; Cộng đồng AI Giáo dục Đồng Nai</footer>
 </div>
 
+<script src="student_roster.js"></script>
 <script>
 const CLOUD_SCORE_API = 'https://diem-xuong-3d-cn8.nonghungcn.workers.dev';
 const GSHEET_ID = '1F8FVKT0SmiOlhuCo8QCEkdchZquBri7T9lR3p95a26Q';
@@ -653,24 +481,10 @@ const ZALO_PHONE = '0973088035';
 const MAX_ATTEMPTS = 3;
 const MAX_TAB_LEAVES = 5;
 const STORAGE_KEY = 'CN8_DC_HK1_HISTORY_V1';
-const SETTINGS_KEY = 'CN8_DC_HK1_SETTINGS_V1';
 
 const RAW_MCQ = [{"id": "c1", "num": 1, "topic": "Bài 4 · Bản vẽ lắp", "q": "Bản vẽ lắp là bản vẽ kĩ thuật thể hiện:", "opts": ["Sản phẩm gồm nhiều chi tiết lắp với nhau.", "Một chi tiết máy riêng lẻ để chế tạo.", "Hình dáng và các phòng của ngôi nhà.", "Sơ đồ lắp đặt mạch điện gia đình."], "ans": 0, "exp": "Bản vẽ lắp thể hiện một sản phẩm gồm nhiều chi tiết lắp ráp tạo thành."}, {"id": "c2", "num": 2, "topic": "Bài 4 · Bản vẽ lắp", "q": "Theo trình tự đọc bản vẽ lắp, hai bước đầu tiên (Bước 1 và Bước 2) khi đọc bản vẽ lắp lần lượt là:", "opts": ["Hình biểu diễn → Kích thước.", "Khung tên → Kích thước.", "Bảng kê → Khung tên.", "Khung tên → Bảng kê."], "ans": 3, "exp": "Trình tự 6 bước: 1. Khung tên → 2. Bảng kê → 3. Hình biểu diễn → 4. Kích thước → 5. Phân tích các chi tiết → 6. Tổng hợp."}, {"id": "c3", "num": 3, "topic": "Bài 4 · Bản vẽ lắp", "q": "Nội dung nào sau đây có trên bản vẽ lắp nhưng KHÔNG có trên bản vẽ chi tiết?", "opts": ["Bảng kê.", "Kích thước.", "Hình biểu diễn.", "Khung tên."], "ans": 0, "exp": "Bản vẽ lắp có thêm bảng kê các chi tiết (còn bản vẽ chi tiết có mục yêu cầu kĩ thuật, không có bảng kê)."}, {"id": "c4", "num": 4, "topic": "Bài 4 · Bản vẽ lắp", "q": "Một trục thép có chiều dài thực tế là 100 mm. Khi vẽ thu nhỏ theo tỉ lệ 1 : 2 trên bản vẽ lắp, đoạn thẳng biểu diễn chiều dài trục trên giấy vẽ dài bao nhiêu?", "opts": ["20 mm.", "100 mm.", "50 mm.", "200 mm."], "ans": 2, "exp": "Tỉ lệ thu nhỏ 1 : 2 nghĩa là độ dài hình vẽ trên giấy bằng một nửa kích thước thực: 100 : 2 = 50 mm."}, {"id": "c5", "num": 5, "topic": "Bài 5 · Bản vẽ nhà", "q": "Ba hình biểu diễn chính thường có trên bản vẽ nhà gồm:", "opts": ["Mặt bằng, mặt đứng, mặt cắt.", "Sơ đồ khối, sơ đồ lắp, mặt cắt.", "Hình cắt riêng, hình trích, tỉ lệ.", "Hình trục đo, bảng kê, khung tên."], "ans": 0, "exp": "Bản vẽ nhà gồm 3 hình biểu diễn chính: mặt bằng, mặt đứng và mặt cắt."}, {"id": "c6", "num": 6, "topic": "Bài 5 · Bản vẽ nhà", "q": "Kí hiệu quy ước ở hình dưới đây biểu diễn bộ phận nào của ngôi nhà?", "img": "assets/image1.png", "opts": ["Cầu thang mặt bằng.", "Cửa sổ kép.", "Cửa đi đơn một cánh.", "Cửa đi đơn hai cánh."], "ans": 3, "exp": "Kí hiệu có 2 cánh mở đối xứng là cửa đi đơn hai cánh."}, {"id": "c7", "num": 7, "topic": "Bài 5 · Bản vẽ nhà", "q": "Trong 4 bước đọc bản vẽ nhà, ngay sau Bước 1 (Khung tên) là bước nào?", "opts": ["Bảng kê.", "Hình biểu diễn.", "Kích thước.", "Các bộ phận."], "ans": 1, "exp": "Trình tự 4 bước đọc bản vẽ nhà: 1. Khung tên → 2. Hình biểu diễn → 3. Kích thước → 4. Các bộ phận."}, {"id": "c8", "num": 8, "topic": "Bài 5 · Bản vẽ nhà", "q": "Muốn biết ngôi nhà có mấy phòng và cách bố trí các cửa đi, cửa sổ, đồ đạc trong nhà, ta cần xem hình biểu diễn nào?", "opts": ["Khung tên.", "Mặt bằng.", "Bảng kê.", "Mặt đứng."], "ans": 1, "exp": "Mặt bằng diễn tả vị trí, kích thước các tường, vách, cửa đi, cửa sổ, thiết bị và đồ đạc của các phòng."}, {"id": "c9", "num": 9, "topic": "Bài 5 · Bản vẽ nhà", "q": "Quan sát 4 hình kí hiệu dưới đây. Cặp hình biểu diễn đúng \"Cửa sổ đơn\" và \"Cầu thang trên mặt bằng\" lần lượt là:", "img": "assets/image2.png", "opts": ["Hình 2 và Hình 4.", "Hình 1 và Hình 4.", "Hình 2 và Hình 3.", "Hình 1 và Hình 3."], "ans": 2, "exp": "Hình 1: Cửa đi đơn một cánh; Hình 2: Cửa sổ đơn; Hình 3: Cầu thang trên mặt bằng; Hình 4: Cầu thang trên mặt cắt."}, {"id": "c10", "num": 10, "topic": "Bài 6 · Vật liệu cơ khí", "q": "Bốn tính chất cơ bản của vật liệu cơ khí bao gồm các tính chất:", "opts": ["Đàn hồi, dẫn điện, tái chế, cách âm.", "Nóng chảy, dẫn nhiệt, từ tính, độ bền.", "Thẩm mĩ, quang học, sinh học, kinh tế.", "Cơ học, vật lí, hoá học, công nghệ."], "ans": 3, "exp": "Vật liệu cơ khí có 4 tính chất cơ bản: cơ học, vật lí, hoá học và công nghệ."}, {"id": "c11", "num": 11, "topic": "Bài 6 · Vật liệu cơ khí", "q": "Thép là hợp kim của sắt và carbon có tỉ lệ carbon là:", "opts": ["Bằng 0%.", "Nhỏ hơn hoặc bằng 2,14%.", "Lớn hơn 2,14%.", "Từ 4,5% đến 6,67%."], "ans": 1, "exp": "Kim loại đen gồm gang (tỉ lệ carbon > 2,14%) và thép (tỉ lệ carbon ≤ 2,14%)."}, {"id": "c12", "num": 12, "topic": "Bài 6 · Vật liệu cơ khí", "q": "Đồng được dùng phổ biến để làm lõi dây dẫn điện trong nhà vì đồng có đặc điểm:", "opts": ["Là kim loại đen chịu va đập mạnh.", "Không dẫn nhiệt, đàn hồi như cao su.", "Dẫn điện tốt, dẻo, ít bị oxi hoá.", "Cứng, giòn, không thể kéo sợi."], "ans": 2, "exp": "Đồng dẫn điện tốt, mềm, dễ kéo dài và ít bị oxi hoá trong môi trường."}, {"id": "c13", "num": 13, "topic": "Bài 6 · Vật liệu cơ khí", "q": "Để cầm nắm không bị bỏng tay khi đun nấu ở nhiệt độ cao, phần quai nồi và núm nắp vung thường được làm bằng:", "opts": ["Chất dẻo nhiệt rắn.", "Thép carbon.", "Hợp kim đồng.", "Nhựa túi ni lông."], "ans": 0, "exp": "Chất dẻo nhiệt rắn chịu được nhiệt độ cao, độ bền cao và không dẫn nhiệt nên chống bỏng an toàn."}, {"id": "c14", "num": 14, "topic": "Bài 7 · Truyền chuyển động", "q": "Bộ truyền động đai truyền chuyển động quay từ bánh dẫn sang bánh bị dẫn nhờ:", "opts": ["Lực hút từ tính.", "Sự ăn khớp các răng.", "Lực ma sát.", "Khớp tịnh tiến."], "ans": 2, "exp": "Truyền động đai thuộc truyền động ma sát, hoạt động nhờ lực ma sát giữa dây đai và hai bánh đai."}, {"id": "c15", "num": 15, "topic": "Bài 7 · Truyền chuyển động", "q": "Công thức tính tỉ số truyền i của bộ truyền động ăn khớp (bánh răng, xích) là:", "opts": ["i = n₁ / n₂ = Z₁ / Z₂.", "i = n₂ / n₁ = Z₂ / Z₁.", "i = n₁ / n₂ = Z₂ / Z₁.", "i = n₁ × Z₂ / n₂."], "ans": 2, "exp": "Theo công thức tính tỉ số truyền: i = n₁ / n₂ = Z₂ / Z₁."}, {"id": "c16", "num": 16, "topic": "Bài 7 · Truyền chuyển động", "q": "Quan sát sơ đồ truyền động dây đai mắc chéo dưới đây. Khi bánh dẫn (1) quay cùng chiều kim đồng hồ thì bánh bị dẫn (2) sẽ:", "img": "assets/image3.png", "opts": ["Đứng yên không quay.", "Quay cùng chiều kim đồng hồ.", "Trượt thẳng qua lại trên trục.", "Quay ngược chiều kim đồng hồ."], "ans": 3, "exp": "Khi mắc dây đai chéo, bánh bị dẫn quay ngược chiều với bánh dẫn."}, {"id": "c17", "num": 17, "topic": "Bài 7 · Truyền chuyển động", "q": "Cho cặp bánh răng ăn khớp như hình vẽ: bánh dẫn (1) có Z₁ = 20 răng quay với tốc độ n₁ = 120 vòng/phút; bánh bị dẫn (2) có Z₂ = 40 răng. Tốc độ quay n₂ của bánh bị dẫn (2) là:", "img": "assets/image4.png", "opts": ["60 vòng/phút.", "40 vòng/phút.", "240 vòng/phút.", "120 vòng/phút."], "ans": 0, "exp": "Tỉ số truyền i = Z₂ / Z₁ = 40 / 20 = 2 ⇒ n₂ = n₁ / i = 120 / 2 = 60 vòng/phút."}, {"id": "c18", "num": 18, "topic": "Bài 7 · Biến đổi chuyển động", "q": "Quan sát mô hình cơ cấu tay quay con trượt dưới đây. Tên gọi đúng của các bộ phận theo thứ tự (1) – (2) – (3) – (4) lần lượt là:", "img": "assets/image5.png", "opts": ["Bánh dẫn – Dây đai – Con trượt – Giá đỡ.", "Tay quay – Thanh truyền – Con trượt – Giá đỡ.", "Thanh truyền – Tay quay – Giá đỡ – Con trượt.", "Tay quay – Thanh lắc – Con trượt – Giá đỡ."], "ans": 1, "exp": "Theo sơ đồ cơ cấu: (1) Tay quay, (2) Thanh truyền, (3) Con trượt, (4) Giá đỡ."}, {"id": "c19", "num": 19, "topic": "Bài 7 · Biến đổi chuyển động", "q": "Quan sát mô hình cơ cấu ABCD như hình dưới đây. Khi tay quay AB quay tròn đều quanh chốt cố định A thì thanh CD sẽ chuyển động như thế nào quanh chốt cố định D?", "img": "assets/image6.png", "opts": ["Trượt thẳng đứng lên xuống.", "Lắc qua lại một góc xác định.", "Quay tròn 360° liên tục.", "Đứng yên cùng giá đỡ AD."], "ans": 1, "exp": "Khi tay quay AB quay đều quanh trục A, thông qua thanh truyền BC làm thanh CD lắc qua lắc lại quanh trục D một góc xác định."}, {"id": "c20", "num": 20, "topic": "Bài 7 · Biến đổi chuyển động", "q": "Trong động cơ xe máy, pít tông trượt thẳng lên xuống bên trong xi lanh làm quay trục khuỷu. Bộ phận \"pít tông\" đóng vai trò tương ứng với chi tiết nào của cơ cấu tay quay con trượt?", "opts": ["Thanh truyền.", "Tay quay.", "Giá đỡ.", "Con trượt."], "ans": 3, "exp": "Pít tông trượt thẳng lên xuống trong lòng xi lanh nên đóng vai trò là con trượt."}];
 const RAW_TF = [{"id": "tf1", "num": 1, "topic": "Bài 4 · Bản vẽ lắp", "stem": "Trên bản vẽ lắp \"Bộ bản lề\" (tỉ lệ 1 : 1), bảng kê ghi: (1) Bản lề — Số lượng: 2; (2) Vòng đệm — Số lượng: 1; (3) Chốt — Số lượng: 1. Hình biểu diễn ghi kích thước chung là 100, 20, 78 và kích thước lỗ lắp chốt là Ø10.", "items": [{"id": "tf1a", "text": "Bản vẽ lắp Bộ bản lề có đủ 4 nội dung: hình biểu diễn, kích thước, bảng kê và khung tên.", "ans": true, "exp": "Đúng — đây là 4 nội dung cơ bản của bản vẽ lắp."}, {"id": "tf1b", "text": "Theo trình tự đọc bản vẽ lắp, khi đọc bản vẽ lắp ta phải đọc \"Bảng kê\" trước rồi mới đọc \"Khung tên\".", "ans": false, "exp": "Sai — Bước 1 là đọc Khung tên, Bước 2 mới là đọc Bảng kê."}, {"id": "tf1c", "text": "Kích thước Ø10 tại vị trí ghép chung giữa chốt (3) với bản lề (1) được gọi là kích thước lắp ráp.", "ans": true, "exp": "Đúng — Ø10 thể hiện kích thước ghép nối giữa các chi tiết."}, {"id": "tf1d", "text": "Để lắp hoàn chỉnh 01 Bộ bản lề theo bản vẽ trên, người thợ chỉ cần chuẩn bị tổng cộng 03 chi tiết rời.", "ans": false, "exp": "Sai — Bản lề SL 2, Vòng đệm 1, Chốt 1 ⇒ Tổng là 2 + 1 + 1 = 4 chi tiết rời."}]}, {"id": "tf2", "num": 2, "topic": "Bài 5 · Bản vẽ nhà", "stem": "Cho mặt bằng của một ngôi nhà một tầng vẽ theo tỉ lệ 1 : 100 (đơn vị kích thước: mm) như hình dưới đây:", "img": "assets/image7.png", "items": [{"id": "tf2a", "text": "Kí hiệu cửa ở lối đi chính từ hiên nhà vào phòng khách là kí hiệu cửa đi đơn một cánh.", "ans": false, "exp": "Sai — cửa từ hiên vào phòng khách có 2 cánh mở đối xứng (cửa đi đơn hai cánh)."}, {"id": "tf2b", "text": "Hình mặt bằng cho biết vị trí, kích thước các tường, cửa đi, cửa sổ và cách bố trí các phòng.", "ans": true, "exp": "Đúng — đây là công dụng chính của hình mặt bằng."}, {"id": "tf2c", "text": "Ngôi nhà có tổng cộng 3 cửa đi (1 cửa đi hai cánh, 2 cửa đi một cánh) và 3 cửa sổ (2 cửa sổ kép, 1 cửa sổ đơn).", "ans": true, "exp": "Đúng theo kí hiệu trên mặt bằng ngôi nhà."}, {"id": "tf2d", "text": "Diện tích thực tế của phòng ngủ trên bản vẽ (kích thước 4 000 × 3 600 mm) là 14,4 m².", "ans": true, "exp": "Đúng — 4 000 mm = 4 m; 3 600 mm = 3,6 m ⇒ Diện tích = 4 × 3,6 = 14,4 m²."}]}, {"id": "tf3", "num": 3, "topic": "Bài 6 · Vật liệu cơ khí", "stem": "Trong gia đình có nhiều đồ dùng quen thuộc: lưỡi kéo cắt giấy làm bằng thép không gỉ (inox), lõi dây điện làm bằng đồng, vỏ ổ cắm điện làm bằng nhựa cứng chịu nhiệt, còn lốp xe đạp làm bằng cao su.", "items": [{"id": "tf3a", "text": "Đồng dùng làm lõi dây dẫn điện thuộc nhóm vật liệu kim loại màu.", "ans": true, "exp": "Đúng — đồng là kim loại màu, dẫn điện tốt."}, {"id": "tf3b", "text": "Thép dùng làm lưỡi kéo thuộc nhóm kim loại đen, có tỉ lệ carbon nhỏ hơn hoặc bằng 2,14%.", "ans": true, "exp": "Đúng — thép có tỉ lệ carbon ≤ 2,14%."}, {"id": "tf3c", "text": "Lốp xe đạp được làm bằng cao su vì cao su dẫn điện rất tốt và không bị biến dạng đàn hồi.", "ans": false, "exp": "Sai — cao su cách điện, có tính đàn hồi cao và giảm chấn tốt."}, {"id": "tf3d", "text": "Vỏ ổ cắm điện được làm từ chất dẻo nhiệt để dễ nóng chảy tái chế khi dòng điện toả nhiệt cao.", "ans": false, "exp": "Sai — vỏ ổ cắm cần chịu nhiệt cao, cách điện an toàn nên làm từ chất dẻo nhiệt rắn."}]}, {"id": "tf4", "num": 4, "topic": "Bài 7 · Truyền chuyển động", "stem": "Quan sát sơ đồ bộ truyền xích xe đạp dưới đây: đĩa xích (1) có Z₁ = 45 răng đang quay với tốc độ n₁ = 60 vòng/phút, truyền chuyển động qua dây xích (3) tới đĩa líp (2) có Z₂ = 15 răng.", "img": "assets/image8.png", "items": [{"id": "tf4a", "text": "Bộ truyền xích xe đạp thuộc loại truyền động ma sát, gồm bánh dẫn, bánh bị dẫn và dây đai.", "ans": false, "exp": "Sai — truyền động xích thuộc truyền động ăn khớp, gồm đĩa dẫn, đĩa bị dẫn và xích."}, {"id": "tf4b", "text": "Khi đạp xe làm đĩa xích (1) quay theo chiều kim đồng hồ thì đĩa líp (2) cũng quay theo chiều kim đồng hồ.", "ans": true, "exp": "Đúng — trong truyền động xích, đĩa bị dẫn luôn quay cùng chiều đĩa dẫn."}, {"id": "tf4c", "text": "Vì đĩa xích có nhiều răng hơn nên đĩa xích (1) quay nhanh gấp 3 lần đĩa líp (2).", "ans": false, "exp": "Sai — i = Z₂ / Z₁ = 15 / 45 = 1/3; đĩa líp ít răng hơn 3 lần nên đĩa líp quay nhanh gấp 3 lần đĩa xích."}, {"id": "tf4d", "text": "Khi đĩa xích quay n₁ = 60 vòng/phút thì đĩa líp (và bánh sau xe đạp) quay n₂ = 180 vòng/phút.", "ans": true, "exp": "Đúng — n₂ = n₁ × (Z₁ / Z₂) = 60 × (45 / 15) = 180 vòng/phút."}]}, {"id": "tf5", "num": 5, "topic": "Bài 7 · Biến đổi chuyển động", "stem": "Trong máy móc và đời sống, hai cơ cấu biến đổi chuyển động phổ biến là cơ cấu tay quay con trượt và cơ cấu tay quay thanh lắc (ví dụ cơ cấu bàn đạp làm quay vô lăng dẫn của máy khâu đạp chân).", "items": [{"id": "tf5a", "text": "Cơ cấu tay quay thanh lắc chỉ biến chuyển động quay thành chuyển động lắc, không thể biến đổi ngược lại.", "ans": false, "exp": "Sai — cơ cấu tay quay thanh lắc biến đổi qua lại giữa chuyển động quay và chuyển động lắc."}, {"id": "tf5b", "text": "Cả hai cơ cấu trên đều gồm 4 bộ phận chính, trong đó đều có tay quay, thanh truyền và giá đỡ.", "ans": true, "exp": "Đúng — cả hai cơ cấu đều có tay quay, thanh truyền, giá đỡ và khâu thứ 4 (con trượt hoặc thanh lắc)."}, {"id": "tf5c", "text": "Cơ cấu tay quay thanh lắc chỉ dùng các khớp quay, còn cơ cấu tay quay con trượt có dùng khớp tịnh tiến giữa con trượt và giá đỡ.", "ans": true, "exp": "Đúng theo cấu tạo các khớp động của 2 cơ cấu."}, {"id": "tf5d", "text": "Ở bàn đạp máy khâu đạp chân, chuyển động lắc của bàn đạp được biến đổi thành chuyển động tịnh tiến của vô lăng dẫn.", "ans": false, "exp": "Sai — vô lăng dẫn đóng vai trò tay quay nên chuyển động quay tròn, không phải tịnh tiến."}]}, {"id": "tf6", "num": 6, "topic": "Bài 7 · Truyền chuyển động", "stem": "Một máy khâu công nghiệp dùng bộ truyền động dây đai mắc thẳng: bánh dẫn (1) có đường kính D₁ = 80 mm quay với tốc độ n₁ = 600 vòng/phút, truyền chuyển động tới bánh bị dẫn (2) có đường kính D₂ = 160 mm.", "items": [{"id": "tf6a", "text": "Bộ truyền động đai gồm ba bộ phận chính là bánh dẫn, bánh bị dẫn và dây đai.", "ans": true, "exp": "Đúng theo cấu tạo bộ truyền động đai."}, {"id": "tf6b", "text": "Bộ truyền động đai truyền chuyển động quay nhờ sự ăn khớp trực tiếp của các răng.", "ans": false, "exp": "Sai — truyền động đai thuộc truyền động ma sát, hoạt động nhờ lực ma sát giữa dây đai và bánh đai."}, {"id": "tf6c", "text": "Vì dây đai mắc thẳng nên bánh bị dẫn (2) quay cùng chiều với bánh dẫn (1).", "ans": true, "exp": "Đúng — mắc dây đai thẳng giúp 2 bánh quay cùng chiều."}, {"id": "tf6d", "text": "Tỉ số truyền của bộ truyền là i = 2 nên bánh bị dẫn (2) quay với tốc độ n₂ = 300 vòng/phút.", "ans": true, "exp": "Đúng — i = D₂ / D₁ = 160 / 80 = 2 ⇒ n₂ = n₁ / i = 600 / 2 = 300 vòng/phút."}]}];
 const ESSAYS = [{"num": 1, "title": "Bài 4 · Đọc bản vẽ lắp \"BỘ GIÁ ĐỠ CON LĂN\"", "q": "Quan sát bản vẽ lắp \"BỘ GIÁ ĐỠ CON LĂN\" (đơn vị kích thước: mm). Em hãy đọc bản vẽ theo trình tự 6 bước.", "img": "assets/image9.png", "guide": ["1. Khung tên: Tên sản phẩm: Bộ giá đỡ con lăn · Tỉ lệ: 1 : 2.", "2. Bảng kê: Giá đỡ (1) SL 1 (Thép); Con lăn (2) SL 1 (Thép); Trục (3) SL 1 (Thép).", "3. Hình biểu diễn: Hình chiếu đứng, hình chiếu bằng; Hình biểu diễn 3D minh họa.", "4. Kích thước: Chung 160 × 60 × 80 mm; Lắp ráp Ø20; Khoảng cách 50 mm (đáy đến tâm trục) và 120 mm (tâm 2 lỗ đế Ø12).", "5. Phân tích chi tiết: Giá đỡ (1) ở dưới và hai bên; Con lăn (2) (Ø50) đặt giữa hai thành giá đỡ; Trục (3) xuyên qua lỗ Ø20.", "6. Tổng hợp: Tháo (3) → (2) → (1) · Lắp (1) → (2) → (3)."]}, {"num": 2, "title": "Bài 5 · Đọc bản vẽ \"NHÀ CẤP 4 HAI GIAN\"", "q": "Quan sát bản vẽ \"NHÀ CẤP 4 HAI GIAN\" (đơn vị kích thước: mm). Em hãy đọc bản vẽ theo trình tự 4 bước.", "img": "assets/image10.png", "guide": ["1. Khung tên: Nhà cấp 4 hai gian · Tỉ lệ: 1 : 100.", "2. Hình biểu diễn: Mặt đứng, Mặt bằng, Mặt cắt 1-1.", "3. Kích thước: Chung 8 400 × 6 000 × 5 400 mm; Phòng sinh hoạt chung 4 800 × 4 500; Phòng ngủ 3 600 × 4 500; Hiên 8 400 × 1 500; Mái cao 1 500, tường 3 450, nền 450 mm.", "4. Các bộ phận: 2 phòng; 1 cửa đi 2 cánh, 1 cửa đi 1 cánh, 3 cửa sổ đơn; 1 hiên nhà phía trước có bậc tam cấp."]}, {"num": 3, "title": "Bài 6 · Vật liệu cơ khí trong gia đình", "q": "Chọn 01 sản phẩm quen thuộc (xe đạp hoặc nồi nấu ăn): kể tên 04 bộ phận chính (gồm kim loại và phi kim loại), nêu tên vật liệu và giải thích vì sao chọn.", "img": "", "guide": ["Phương án 1 (Xe đạp): (1) Khung/xích/líp: Thép (kim loại đen) — cứng bền, chịu lực; (2) Vành xe: Hợp kim nhôm (kim loại màu) — nhẹ, ít gỉ; (3) Lốp/săm: Cao su — đàn hồi, giảm xóc; (4) Bàn đạp nhựa/vỏ yên: Chất dẻo nhiệt — nhẹ, không gỉ.", "Phương án 2 (Nồi gia đình): (1) Vỏ/đáy: Thép không gỉ Inox — bền, không gỉ; (2) Lòng nồi: Hợp kim nhôm — nhẹ, dẫn nhiệt nhanh; (3) Quai & núm vung: Chất dẻo nhiệt rắn — chịu nhiệt, cách nhiệt chống bỏng; (4) Gioăng nắp: Cao su chịu nhiệt — đàn hồi, làm kín."]}, {"num": 4, "title": "Bài 7 · Tính toán bộ truyền động đai mắc thẳng", "q": "Bánh dẫn (1) có D₁ = 120 mm, n₁ = 900 vòng/phút; bánh bị dẫn (2) có D₂ = 360 mm (dây đai mắc thẳng). Tính tỉ số truyền i, tốc độ n₂ và so sánh tốc độ, chiều quay hai bánh.", "img": "assets/image11.png", "guide": ["a) Tỉ số truyền: i = D₂ / D₁ = 360 / 120 = 3.", "b) Tốc độ bánh bị dẫn (2): n₂ = n₁ / i = 900 / 3 = 300 (vòng/phút).", "c) So sánh: Bánh dẫn (1) quay nhanh hơn bánh bị dẫn (2) gấp 3 lần (900 > 300). Vì dây đai mắc thẳng nên hai bánh quay cùng chiều."]}];
-
-let settings = {
-  audioEnabled: true,
-  readQuestionsEnabled: true,
-  showExplanation: true
-};
-try {
-  const savedSet = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-  settings = { ...settings, ...savedSet };
-} catch {}
-
-let currentAudio = null;
-let currentBtnId = null;
 
 let examState = {
   active: false,
@@ -720,108 +534,10 @@ function getStudentHistory(cls, name) {
   return s[studentKey(cls, name)] || [];
 }
 
-/* ==================== HỆ THỐNG CÀI ĐẶT & AUDIO GIỌNG NỮ GEMINI TTS ==================== */
-function syncSettingsUI() {
-  document.getElementById('togAudio').classList.toggle('on', settings.audioEnabled);
-  document.getElementById('togReadQ').classList.toggle('on', settings.readQuestionsEnabled);
-  document.getElementById('togExplain').classList.toggle('on', settings.showExplanation);
-
-  const mb = document.getElementById('sbMuteBtn');
-  if (mb) mb.textContent = settings.audioEnabled ? '🔊 Loa: Bật' : '🔇 Loa: Tắt';
-  const rb = document.getElementById('sbReadBtn');
-  if (rb) rb.textContent = settings.readQuestionsEnabled ? '📖 Đọc câu: Bật' : '📖 Đọc câu: Tắt';
-  const eb = document.getElementById('btnToggleExpRes');
-  if (eb) eb.textContent = settings.showExplanation ? '💡 Giải thích: Đang bật' : '💡 Giải thích: Đang tắt';
-
-  document.querySelectorAll('.btn-audio-q').forEach(btn => {
-    btn.classList.toggle('hidden', !settings.readQuestionsEnabled);
-  });
-
-  if (examState.lastResult && !document.getElementById('sec-result').classList.contains('hidden')) {
-    renderReviewList(examState.lastResult);
-  }
-}
-
-function toggleSetting(key) {
-  settings[key] = !settings[key];
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
-  if (key === 'audioEnabled' && !settings.audioEnabled) stopAudio();
-  if (key === 'readQuestionsEnabled' && !settings.readQuestionsEnabled) stopAudio();
-  syncSettingsUI();
-}
-
-function stopAudio() {
-  if (currentAudio) {
-    try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
-    currentAudio = null;
-  }
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch {}
-  }
-  if (currentBtnId) {
-    const oldBtn = document.getElementById(currentBtnId);
-    if (oldBtn) {
-      oldBtn.classList.remove('playing');
-      oldBtn.textContent = '🔊 Nghe lại câu hỏi & đáp án';
-    }
-    currentBtnId = null;
-  }
-}
-
-function playClip(clipId, fallbackText, btnId = null) {
-  if (!settings.audioEnabled) {
-    if (btnId) showWarnToast('Loa đang tắt. Em hãy bấm "🔇 Loa: Tắt" trên thanh công cụ để mở loa nhé!');
-    return;
-  }
-  if (btnId && currentBtnId === btnId) {
-    stopAudio();
-    return;
-  }
-  stopAudio();
-
-  const btn = btnId ? document.getElementById(btnId) : null;
-  if (btn) {
-    currentBtnId = btnId;
-    btn.classList.add('playing');
-    btn.textContent = '⏹ Đang đọc... (bấm để dừng)';
-  }
-
-  const audio = new Audio(`assets/audio/${clipId}.mp3`);
-  currentAudio = audio;
-  audio.onended = () => stopAudio();
-  audio.onerror = () => {
-    // Dự phòng giọng đọc trình duyệt tiếng Việt nếu thiếu file audio
-    currentAudio = null;
-    if ('speechSynthesis' in window && fallbackText) {
-      const u = new SpeechSynthesisUtterance(fallbackText);
-      u.lang = 'vi-VN';
-      u.rate = 0.98;
-      u.onend = () => stopAudio();
-      window.speechSynthesis.speak(u);
-    } else {
-      stopAudio();
-    }
-  };
-  audio.play().catch(() => audio.onerror());
-}
-
-function speakMCQ(qid) {
-  const q = examState.mcqOrder.find(x => x.id === qid);
-  if (!q) return;
-  const fallback = q.q + '. ' + q.shuffledOpts.map((o, i) => `${['A','B','C','D'][i]}: ${o.text}`).join('. ');
-  playClip(qid, fallback, `aud_${qid}`);
-}
-function speakTF(qid) {
-  const q = examState.tfOrder.find(x => x.id === qid);
-  if (!q) return;
-  const fallback = q.stem + '. ' + q.shuffledItems.map((it, i) => `Ý ${i+1}: ${it.text}`).join('. ');
-  playClip(qid, fallback, `aud_${qid}`);
-}
-
-/* ==================== 1. GHI DANH LỚP & HỌ TÊN (TOÀN KHỐI 8) ==================== */
+/* ==================== 1. KHỞI TẠO DANH SÁCH LỚP & HỌC SINH ==================== */
 function initRoster() {
   const selClass = document.getElementById('selClass');
-  const classes = ['8A1', '8A2', '8A3', '8A4', '8A5', '8A6', '8A7'];
+  const classes = (window.CN8_TAUGHT_CLASSES || ['8A1','8A5','8A6','8A7']).slice();
   selClass.innerHTML = '';
   classes.forEach(c => {
     const op = document.createElement('option');
@@ -829,33 +545,56 @@ function initRoster() {
     selClass.appendChild(op);
   });
   const opOther = document.createElement('option');
-  opOther.value = 'KHAC'; opOther.textContent = 'Lớp khác';
+  opOther.value = 'KHAC'; opOther.textContent = 'Lớp khác (tự nhập tên)';
   selClass.appendChild(opOther);
 
   const savedCls = localStorage.getItem('CN8_DC_LAST_CLASS');
   if (savedCls && [...selClass.options].some(o => o.value === savedCls)) selClass.value = savedCls;
-  const savedName = localStorage.getItem('CN8_DC_LAST_NAME') || '';
-  if (savedName) document.getElementById('inpManualName').value = savedName;
 
   selClass.addEventListener('change', onClassChange);
-  document.getElementById('inpManualName').addEventListener('input', () => {
-    localStorage.setItem('CN8_DC_LAST_NAME', document.getElementById('inpManualName').value.trim());
-    updateAttemptStatus();
-  });
+  document.getElementById('selStudent').addEventListener('change', updateAttemptStatus);
+  document.getElementById('inpManualName').addEventListener('input', updateAttemptStatus);
   onClassChange();
-  syncSettingsUI();
 }
 
 function onClassChange() {
   const cls = document.getElementById('selClass').value;
   localStorage.setItem('CN8_DC_LAST_CLASS', cls);
+  const boxSel = document.getElementById('boxSelectName');
+  const boxMan = document.getElementById('boxManualName');
+  const selSt = document.getElementById('selStudent');
+
+  if (cls === 'KHAC') {
+    boxSel.classList.add('hidden');
+    boxMan.classList.remove('hidden');
+  } else {
+    boxSel.classList.remove('hidden');
+    boxMan.classList.add('hidden');
+    const list = (window.CN8_STUDENT_ROSTER && window.CN8_STUDENT_ROSTER[cls]) || [];
+    selSt.innerHTML = '<option value="">-- Chọn Họ và tên của em --</option>';
+    list.forEach(st => {
+      const op = document.createElement('option');
+      op.value = `${st.stt}|${st.name}`;
+      op.textContent = `${String(st.stt).padStart(2,'0')}. ${st.name}`;
+      selSt.appendChild(op);
+    });
+    const savedSt = localStorage.getItem('CN8_DC_LAST_ST_' + cls);
+    if (savedSt && [...selSt.options].some(o => o.value === savedSt)) selSt.value = savedSt;
+  }
   updateAttemptStatus();
 }
 
 function getSelectedStudent() {
   const cls = document.getElementById('selClass').value;
-  const nm = document.getElementById('inpManualName').value.trim();
-  return { className: cls === 'KHAC' ? 'Khác' : cls, stt: 0, studentName: nm };
+  if (cls === 'KHAC') {
+    const nm = document.getElementById('inpManualName').value.trim();
+    return { className: 'Khác', stt: 0, studentName: nm };
+  }
+  const val = document.getElementById('selStudent').value;
+  if (!val) return { className: cls, stt: 0, studentName: '' };
+  localStorage.setItem('CN8_DC_LAST_ST_' + cls, val);
+  const [stt, ...rest] = val.split('|');
+  return { className: cls, stt: Number(stt) || 0, studentName: rest.join('|') };
 }
 
 function updateAttemptStatus() {
@@ -886,12 +625,12 @@ function updateAttemptStatus() {
     const bestTxt = best !== null ? ` · Điểm cao nhất: ${fmtVN(best)}/10` : '';
     pill.textContent = `${st.studentName} (${st.className}): Đã làm ${used}/${MAX_ATTEMPTS} lượt (Còn ${MAX_ATTEMPTS - used} lượt)${bestTxt}`;
     btnStart.disabled = false;
-    btnStart.textContent = used === 0 ? '🍁 Bắt đầu làm bài (Lần 1/3)' : `🍁 Làm lại bài (Lần ${used + 1}/${MAX_ATTEMPTS})`;
+    btnStart.textContent = used === 0 ? 'Bắt đầu làm bài (Lần 1/3)' : `Làm lại bài (Lần ${used + 1}/${MAX_ATTEMPTS})`;
     btnHist.classList.toggle('hidden', used === 0);
   }
 }
 
-/* ==================== 2. CHỐNG GIAN LẬN ==================== */
+/* ==================== 2. CHỐNG GIAN LẬN (5 LỚP) ==================== */
 function showWarnToast(msg) {
   const el = document.getElementById('warnToast');
   el.textContent = msg;
@@ -903,7 +642,7 @@ function showWarnToast(msg) {
 function recordTabLeave(reason) {
   if (!examState.active) return;
   const now = Date.now();
-  if (now - examState.lastBlurAt < 1800) return;
+  if (now - examState.lastBlurAt < 1800) return; // chống đếm kép blur + visibilitychange
   examState.lastBlurAt = now;
   examState.tabLeaves += 1;
   const chip = document.getElementById('sbCheat');
@@ -940,9 +679,8 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ==================== 3. BẮT ĐẦU & RENDER ĐỀ ==================== */
+/* ==================== 3. BẮT ĐẦU & RENDER ĐỀ ĐÃ TRỘN ==================== */
 function startExam() {
-  stopAudio();
   const st = getSelectedStudent();
   if (!st.studentName) return alert('Em hãy chọn Lớp và Họ tên trước khi bắt đầu!');
   const hist = getStudentHistory(st.className, st.studentName);
@@ -961,6 +699,7 @@ function startExam() {
   examState.mcqAnswers = {};
   examState.tfAnswers = {};
 
+  // Trộn ngẫu nhiên câu hỏi & đáp án cho mỗi lượt làm (Anti-Cheat lớp 1)
   examState.mcqOrder = shuffle(RAW_MCQ).map((q, idx) => {
     const indexedOpts = q.opts.map((text, oi) => ({ text, isCorrect: oi === q.ans }));
     return { ...q, dispNum: idx + 1, shuffledOpts: shuffle(indexedOpts) };
@@ -983,7 +722,6 @@ function startExam() {
   chip.classList.remove('danger');
 
   renderExamQuestions();
-  syncSettingsUI();
   updateProgress();
 
   clearInterval(examState.timerHandle);
@@ -1006,11 +744,8 @@ function renderExamQuestions() {
   mcqBox.innerHTML = examState.mcqOrder.map(q => `
     <div class="q-card" id="card_${q.id}">
       <div class="q-head">
-        <div>
-          <span class="q-num">Câu ${q.dispNum}</span>
-          <span class="q-tag">${q.topic}</span>
-        </div>
-        <button type="button" class="btn-audio btn-audio-q" id="aud_${q.id}" onclick="speakMCQ('${q.id}')">🔊 Nghe lại câu hỏi &amp; đáp án</button>
+        <span class="q-num">Câu ${q.dispNum}</span>
+        <span class="q-tag">${q.topic}</span>
       </div>
       <p class="q-text">${q.q}</p>
       ${q.img ? `<img class="q-img" src="${q.img}" alt="Hình câu ${q.dispNum}" onclick="openImg('${q.img}')">` : ''}
@@ -1030,11 +765,8 @@ function renderExamQuestions() {
   tfBox.innerHTML = examState.tfOrder.map(q => `
     <div class="q-card" id="card_${q.id}">
       <div class="q-head">
-        <div>
-          <span class="q-num">Câu ${q.dispNum} (Đúng – Sai)</span>
-          <span class="q-tag">${q.topic}</span>
-        </div>
-        <button type="button" class="btn-audio btn-audio-q" id="aud_${q.id}" onclick="speakTF('${q.id}')">🔊 Nghe lại câu hỏi &amp; đáp án</button>
+        <span class="q-num">Câu ${q.dispNum} (Đúng – Sai)</span>
+        <span class="q-tag">${q.topic}</span>
       </div>
       <p class="q-text">${q.stem}</p>
       ${q.img ? `<img class="q-img" src="${q.img}" alt="Hình Đúng-Sai ${q.dispNum}" onclick="openImg('${q.img}')">` : ''}
@@ -1051,148 +783,21 @@ function renderExamQuestions() {
   `).join('');
 }
 
-function showPraiseToast(msg) {
-  const el = document.getElementById('praiseToast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(el._t);
-  el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
-}
-
-const INSTANT_PRAISES = [
-  '🎉 Tuyệt vời lắm! Em đã trả lời đúng rồi!',
-  '🌟 Xuất sắc! Em đã trả lời đúng — kiến thức rất chắc!',
-  '🍁 Chuẩn không cần chỉnh! Em trả lời đúng quá đỉnh!',
-  '🏆 Rất thông minh! Em đã trả lời đúng, giữ vững phong độ nhé!'
-];
-const INSTANT_ENCOURAGES = [
-  '💪 Không sao đâu em nhé! Cố gắng ở câu tiếp theo nào!',
-  '🍂 Không sao cả em ơi, mỗi lần sai là một lần nhớ lâu hơn!',
-  '😊 Đừng lo nhé em! Hãy tập trung chinh phục câu kế tiếp!',
-  '✨ Không sao đâu, em cứ bình tĩnh làm tiếp các câu sau nhé!'
-];
-let lastPraiseIdx = -1;
-let lastEncIdx = -1;
-function nextPraise() {
-  let idx = Math.floor(Math.random() * INSTANT_PRAISES.length);
-  if (idx === lastPraiseIdx) idx = (idx + 1) % INSTANT_PRAISES.length;
-  lastPraiseIdx = idx;
-  return INSTANT_PRAISES[idx];
-}
-function nextEncourage() {
-  let idx = Math.floor(Math.random() * INSTANT_ENCOURAGES.length);
-  if (idx === lastEncIdx) idx = (idx + 1) % INSTANT_ENCOURAGES.length;
-  lastEncIdx = idx;
-  return INSTANT_ENCOURAGES[idx];
-}
-
-function playSuccessDing() {
-  if (!settings.audioEnabled) return;
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(660, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
-    g.gain.setValueAtTime(0.14, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.34);
-  } catch {}
-}
-
 function pickMCQ(qid, optIdx) {
-  if (examState.mcqAnswers[qid] !== undefined) return; // khóa câu sau khi đã chọn
   examState.mcqAnswers[qid] = optIdx;
-  const q = examState.mcqOrder.find(x => x.id === qid);
-  const correctIdx = q ? q.shuffledOpts.findIndex(o => o.isCorrect) : -1;
-  const isOk = optIdx === correctIdx;
-
   for (let i = 0; i < 4; i++) {
     const b = document.getElementById(`opt_${qid}_${i}`);
-    if (!b) continue;
-    b.disabled = true;
-    b.classList.toggle('selected', i === optIdx);
-    if (i === optIdx) b.classList.add(isOk ? 'ans-right' : 'ans-wrong');
-  }
-
-  const card = document.getElementById(`card_${qid}`);
-  if (card) {
-    const oldFb = card.querySelector('.inline-fb');
-    if (oldFb) oldFb.remove();
-    const fb = document.createElement('div');
-    fb.className = 'inline-fb ' + (isOk ? 'ok' : 'bad');
-    if (isOk) {
-      const msg = nextPraise();
-      fb.textContent = msg + (settings.showExplanation && q ? ` — ${q.exp}` : '');
-      card.appendChild(fb);
-      showPraiseToast(msg);
-      playSuccessDing();
-      // Đúng 1 giây sau tự động ẩn mượt câu trả lời đúng đi
-      setTimeout(() => {
-        if (!examState.active) return;
-        card.classList.add('vanish');
-        setTimeout(() => { card.classList.add('hidden'); }, 400);
-      }, 1000);
-    } else {
-      const msg = nextEncourage();
-      fb.textContent = msg;
-      card.appendChild(fb);
-      showPraiseToast(msg);
-      // Đúng 1 giây sau tự động ẩn mượt câu trả lời sai đi (vẫn lưu để xem chi tiết khi nộp bài)
-      setTimeout(() => {
-        if (!examState.active) return;
-        card.classList.add('vanish');
-        setTimeout(() => { card.classList.add('hidden'); }, 400);
-      }, 1000);
-    }
+    if (b) b.classList.toggle('selected', i === optIdx);
   }
   updateProgress();
 }
 
 function pickTF(itemId, val) {
-  if (examState.tfAnswers[itemId] !== undefined) return; // khóa ý sau khi đã chọn
   examState.tfAnswers[itemId] = val;
   const bt = document.getElementById(`tf_${itemId}_T`);
   const bf = document.getElementById(`tf_${itemId}_F`);
-  if (bt) { bt.classList.toggle('sel-true', val === true); bt.disabled = true; }
-  if (bf) { bf.classList.toggle('sel-false', val === false); bf.disabled = true; }
-
-  // Kiểm tra đúng/sai cho ý vừa chọn và cả câu Đúng-Sai
-  const parentQ = examState.tfOrder.find(q => q.shuffledItems.some(it => it.id === itemId));
-  if (parentQ) {
-    const it = parentQ.shuffledItems.find(x => x.id === itemId);
-    const isOk = it && (val === it.ans);
-    if (isOk) {
-      playSuccessDing();
-      showPraiseToast(nextPraise());
-    } else {
-      showPraiseToast(nextEncourage());
-    }
-    const rowEl = bt ? bt.closest('.tf-row') : null;
-    if (rowEl) {
-      rowEl.style.background = isOk ? '#dcfce7' : '#fee2e2';
-      rowEl.style.borderColor = isOk ? '#86efac' : '#fca5a5';
-    }
-
-    // Khi đã chọn đủ 4/4 ý của câu Đúng-Sai -> khen/động viên và sau 1 giây ẩn luôn câu đó
-    const allAnswered = parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] !== undefined);
-    if (allAnswered) {
-      const allRight = parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] === x.ans);
-      showPraiseToast(allRight ? `🏆 Xuất sắc! Em làm đúng trọn vẹn 4/4 ý Câu ${parentQ.dispNum}!` : nextEncourage());
-      const card = document.getElementById(`card_${parentQ.id}`);
-      if (card) {
-        setTimeout(() => {
-          if (!examState.active) return;
-          card.classList.add('vanish');
-          setTimeout(() => { card.classList.add('hidden'); }, 400);
-        }, 1000);
-      }
-    }
-  }
+  if (bt) bt.classList.toggle('sel-true', val === true);
+  if (bf) bf.classList.toggle('sel-false', val === false);
   updateProgress();
 }
 
@@ -1205,30 +810,29 @@ function updateProgress() {
 /* ==================== 4. CHẤM ĐIỂM, KHEN NGỢI & LƯU GOOGLE SHEETS ==================== */
 function getRankAndPraise(score, name, attemptNum) {
   if (score >= 9.0) return {
-    rank: 'Xuất sắc', cls: '', clip: 'ok1',
-    msg: `Tuyệt vời lắm ${name} ơi! Em đạt ${fmtVN(score)}/10 ở lần làm thứ ${attemptNum}. Kiến thức Công nghệ 8 của em cực kì chắc chắn — tiếp tục giữ phong độ này nhé!`
+    rank: 'Xuất sắc', cls: '',
+    msg: `Tuyệt vời lắm ${name} ơi! Em đạt ${fmtVN(score)}/10 ở lần làm thứ ${attemptNum}. Kiến thức Bản vẽ kĩ thuật, Vật liệu và Cơ cấu của em cực kì chắc chắn — tiếp tục giữ phong độ này cho bài kiểm tra cuối kì nhé!`
   };
   if (score >= 8.0) return {
-    rank: 'Giỏi / Tốt', cls: '', clip: 'ok2',
+    rank: 'Giỏi / Tốt', cls: '',
     msg: `Rất đáng khen ${name} nhé! Em đạt ${fmtVN(score)}/10. Em nắm bài rất tốt rồi, chỉ cần xem lại vài câu sai bên dưới là sẵn sàng chinh phục điểm 10!`
   };
   if (score >= 6.5) return {
-    rank: 'Khá', cls: '', clip: 'ok2',
-    msg: `Làm tốt lắm ${name}! Em đạt ${fmtVN(score)}/10. Hãy xem các câu chưa đúng bên dưới rồi thử làm lại thêm lượt để nâng điểm cao hơn nữa nhé!`
+    rank: 'Khá', cls: 'mid',
+    msg: `Làm tốt lắm ${name}! Em đạt ${fmtVN(score)}/10. Em đã nắm được phần lớn kiến thức trọng tâm — hãy xem phần giải thích các câu sai bên dưới rồi thử làm lại để nâng điểm cao hơn nhé!`
   };
   if (score >= 5.0) return {
-    rank: 'Đạt yêu cầu', cls: '', clip: 'enc1',
-    msg: `Cố gắng tốt ${name} nhé! Em đạt ${fmtVN(score)}/10. Em hãy xem lại những câu chưa đúng bên dưới rồi làm lại để nắm chắc bài hơn nhé!`
+    rank: 'Đạt yêu cầu', cls: 'mid',
+    msg: `Cố gắng tốt ${name} nhé! Em đạt ${fmtVN(score)}/10. Em hãy đọc kĩ giải thích ở các câu chưa đúng bên dưới rồi làm lại thêm lượt nữa để chắc chắn hơn trước kì thi.`
   };
   return {
-    rank: 'Cần ôn tập thêm', cls: 'low', clip: 'enc2',
-    msg: `Đừng nản lòng ${name} nhé! Lần này em đạt ${fmtVN(score)}/10 — đây là cơ hội rất tốt để phát hiện phần mình chưa chắc. Xem lại các câu sai bên dưới rồi thử sức lại nào!`
+    rank: 'Cần ôn tập thêm', cls: 'low',
+    msg: `Đừng nản lòng ${name} nhé! Lần này em đạt ${fmtVN(score)}/10 — đây là cơ hội rất tốt để phát hiện phần mình chưa chắc. Em hãy xem kĩ từng giải thích bên dưới rồi làm lại bài để bứt phá nhé!`
   };
 }
 
 function submitExam(isAuto = false) {
   if (!examState.active) return;
-  stopAudio();
   const doneCount = Object.keys(examState.mcqAnswers).length + Object.keys(examState.tfAnswers).length;
   if (!isAuto && doneCount < 44) {
     if (!confirm(`Em mới làm ${doneCount}/44 ý (còn ${44 - doneCount} ý chưa chọn). Em có chắc chắn muốn nộp bài ngay không?`)) {
@@ -1288,12 +892,13 @@ function submitExam(isAuto = false) {
     cheatNote,
     mcqRight, tfRight,
     p1Score, p2Score, totalScore,
-    rank: rp.rank, praise: rp.msg, praiseCls: rp.cls, clip: rp.clip,
+    rank: rp.rank, praise: rp.msg, praiseCls: rp.cls,
     mcqReview, tfReview
   };
 
   examState.lastResult = resultObj;
 
+  // Lưu lịch sử lượt làm (giới hạn 3 lượt)
   const store = getStore();
   const key = studentKey(resultObj.className, resultObj.studentName);
   const arr = store[key] || [];
@@ -1302,7 +907,6 @@ function submitExam(isAuto = false) {
   saveStore(store);
 
   renderResultScreen(resultObj);
-  if (settings.audioEnabled) playClip(rp.clip, rp.msg);
   sendScoreToGoogleSheets(resultObj);
 }
 
@@ -1313,7 +917,7 @@ function renderResultScreen(res) {
 
   const pBox = document.getElementById('praiseBox');
   pBox.className = 'praise-box card ' + (res.praiseCls || '');
-  document.getElementById('rankBadge').textContent = '🍁 ' + res.rank;
+  document.getElementById('rankBadge').textContent = res.rank;
   document.getElementById('resHeader').textContent = `${res.studentName} (${res.className}) · Bài làm lần ${res.attemptNum}/${MAX_ATTEMPTS}`;
   document.getElementById('resScore').textContent = `${fmtVN(res.totalScore)} / 10`;
   document.getElementById('resPraise').textContent = res.praise;
@@ -1329,17 +933,14 @@ function renderResultScreen(res) {
   const btnRetry = document.getElementById('btnRetry');
   if (rem > 0) {
     btnRetry.disabled = false;
-    btnRetry.textContent = `🔄 Làm lại bài (Còn ${rem} lượt)`;
+    btnRetry.textContent = `Làm lại bài (Còn ${rem} lượt)`;
   } else {
     btnRetry.disabled = true;
     btnRetry.textContent = `Đã hết ${MAX_ATTEMPTS} lượt làm bài`;
   }
 
   examState.reviewFilter = 'all';
-  document.querySelectorAll('.chip-btn').forEach((b, i) => {
-    if (b.id !== 'btnToggleExpRes') b.classList.toggle('active', i === 0);
-  });
-  syncSettingsUI();
+  document.querySelectorAll('.chip-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
   renderReviewList(res);
   renderEssays();
   drawCertCanvas(res);
@@ -1348,9 +949,7 @@ function renderResultScreen(res) {
 
 function setReviewFilter(mode, btn) {
   examState.reviewFilter = mode;
-  document.querySelectorAll('.chip-btn').forEach(b => {
-    if (b.id !== 'btnToggleExpRes') b.classList.remove('active');
-  });
+  document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   if (examState.lastResult) renderReviewList(examState.lastResult);
 }
@@ -1358,7 +957,6 @@ function setReviewFilter(mode, btn) {
 function renderReviewList(res) {
   const letters = ['A', 'B', 'C', 'D'];
   const f = examState.reviewFilter;
-  const showExp = settings.showExplanation;
   const parts = [];
 
   parts.push('<div class="sec-title">Phần I — Trắc nghiệm nhiều lựa chọn</div>');
@@ -1378,11 +976,11 @@ function renderReviewList(res) {
           <span class="q-tag">${item.topic}</span>
         </div>
         <p class="q-text">${item.q}</p>
-        <div style="font-size:15.5px">
+        <div style="font-size:14px">
           <div><strong>Em chọn:</strong> ${pickedTxt}</div>
           ${!item.isOk ? `<div><strong class="badge-ok">Đáp án đúng:</strong> ${rightTxt}</div>` : ''}
         </div>
-        ${showExp ? `<div class="exp-box"><strong>💡 Giải thích:</strong> ${item.exp}</div>` : ''}
+        <div class="exp-box"><strong>Giải thích:</strong> ${item.exp}</div>
       </div>
     `);
   });
@@ -1405,11 +1003,11 @@ function renderReviewList(res) {
           <div class="tf-row" style="background:${it.isOk ? '#f0fdf4' : '#fef2f2'};border-color:${it.isOk ? '#86efac' : '#fca5a5'}">
             <div class="tf-text">
               <strong>${it.letter})</strong> ${it.text}<br>
-              <small style="font-size:14.5px">
+              <small>
                 ${it.isOk ? '<span class="badge-ok">✅ Đúng</span>' : '<span class="badge-bad">❌ Sai</span>'}
                 · Em chọn: <strong>${it.picked === undefined ? 'Chưa chọn' : (it.picked ? 'Đúng' : 'Sai')}</strong>
-                · Đáp án: <strong>${it.ans ? 'Đúng' : 'Sai'}</strong>
-                ${showExp ? `<br><em>💡 ${it.exp}</em>` : ''}
+                · Đáp án: <strong>${it.ans ? 'Đúng' : 'Sai'}</strong><br>
+                <em>→ ${it.exp}</em>
               </small>
             </div>
           </div>
@@ -1428,7 +1026,7 @@ function renderEssays() {
       <div class="q-head"><span class="q-num">Câu ${e.num}</span><span class="q-tag">${e.title}</span></div>
       <p class="q-text">${e.q}</p>
       ${e.img ? `<img class="q-img" src="${e.img}" alt="Hình tự luận ${e.num}" onclick="openImg('${e.img}')">` : ''}
-      <button type="button" class="btn btn-outline" style="padding:8px 14px;font-size:14.5px" onclick="document.getElementById('eg_${e.num}').classList.toggle('hidden')">Xem / Ẩn gợi ý chuẩn SGK</button>
+      <button type="button" class="btn btn-outline" style="padding:7px 12px;font-size:13.5px" onclick="document.getElementById('eg_${e.num}').classList.toggle('hidden')">Xem / Ẩn gợi ý chuẩn SGK</button>
       <div id="eg_${e.num}" class="exp-box hidden">${e.guide.map(g => `<div>${g}</div>`).join('')}</div>
     </div>
   `).join('');
@@ -1483,57 +1081,58 @@ function manualResync() {
   if (examState.lastResult) sendScoreToGoogleSheets(examState.lastResult);
 }
 
-/* ==================== 6. VẼ PHIẾU ĐIỂM DẠNG ẢNH (MÙA THU) ==================== */
+/* ==================== 6. VẼ PHIẾU ĐIỂM DẠNG ẢNH (CANVAS THUẦN) ==================== */
 function drawCertCanvas(res) {
   const c = document.getElementById('certCanvas');
   const ctx = c.getContext('2d');
   const W = c.width, H = c.height;
 
-  ctx.fillStyle = '#fffdf9';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = '#9a3412';
-  ctx.fillRect(0, 0, W, 110);
+  ctx.fillStyle = '#0f2957';
+  ctx.fillRect(0, 0, W, 108);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 26px Segoe UI, sans-serif';
   ctx.fillText('PHIẾU ĐIỂM ÔN TẬP CUỐI HK1 — CÔNG NGHỆ 8', 36, 48);
   ctx.font = '16px Segoe UI, sans-serif';
-  ctx.fillStyle = '#ffedd5';
-  ctx.fillText(`Thời gian nộp: ${res.timestamp}   |   Lượt làm: ${res.attemptNum}/${MAX_ATTEMPTS}   |   Thời lượng: ${fmtTime(res.elapsedSec)}`, 36, 84);
+  ctx.fillStyle = '#dbeafe';
+  ctx.fillText(`Thời gian nộp: ${res.timestamp}   |   Lượt làm: ${res.attemptNum}/${MAX_ATTEMPTS}   |   Thời lượng: ${fmtTime(res.elapsedSec)}`, 36, 82);
 
-  ctx.fillStyle = '#431407';
-  ctx.font = 'bold 23px Segoe UI, sans-serif';
-  ctx.fillText(`Học sinh: ${res.studentName}`, 36, 154);
+  // Thông tin HS
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 22px Segoe UI, sans-serif';
+  ctx.fillText(`Học sinh: ${res.studentName}`, 36, 152);
   ctx.font = '18px Segoe UI, sans-serif';
-  ctx.fillText(`Lớp: ${res.className}${res.stt ? '  ·  STT: ' + res.stt : ''}`, 36, 186);
+  ctx.fillText(`Lớp: ${res.className}${res.stt ? '  ·  STT: ' + res.stt : ''}`, 36, 184);
 
+  // Hộp điểm lớn
   ctx.fillStyle = res.totalScore >= 8 ? '#dcfce7' : (res.totalScore >= 5 ? '#fef3c7' : '#fee2e2');
-  ctx.fillRect(620, 128, 244, 120);
-  ctx.strokeStyle = '#d97706';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(620, 128, 244, 120);
-  ctx.fillStyle = '#431407';
+  ctx.fillRect(620, 126, 244, 120);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.strokeRect(620, 126, 244, 120);
+  ctx.fillStyle = '#0f2957';
   ctx.font = 'bold 46px Segoe UI, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`${fmtVN(res.totalScore)}/10`, 742, 188);
+  ctx.fillText(`${fmtVN(res.totalScore)}/10`, 742, 186);
   ctx.font = 'bold 18px Segoe UI, sans-serif';
-  ctx.fillText(res.rank, 742, 226);
+  ctx.fillText(res.rank, 742, 224);
   ctx.textAlign = 'left';
 
+  // Bảng chi tiết
   const rows = [
     ['Phần I — Trắc nghiệm 20 câu (5,0đ)', `${res.mcqRight} / 20 câu đúng`, `${fmtVN(res.p1Score)} điểm`],
     ['Phần II — Đúng – Sai 6 câu / 24 ý (5,0đ)', `${res.tfRight} / 24 ý đúng`, `${fmtVN(res.p2Score)} điểm`],
-    ['Giám sát chống gian lận', res.cheatNote, res.tabLeaves === 0 ? 'Trung thực' : 'Cảnh báo'],
+    ['Giám sát chống gian lận', res.cheatNote, res.tabLeaves === 0 ? 'Đạt' : 'Cảnh báo'],
     ['TỔNG ĐIỂM LẦN NÀY', `Lượt ${res.attemptNum}/${MAX_ATTEMPTS}`, `${fmtVN(res.totalScore)} / 10,0`]
   ];
   let y = 278;
   rows.forEach((r, idx) => {
-    ctx.fillStyle = idx === 3 ? '#ffedd5' : (idx % 2 === 0 ? '#fffaf2' : '#ffffff');
+    ctx.fillStyle = idx === 3 ? '#eff6ff' : (idx % 2 === 0 ? '#f8fafc' : '#ffffff');
     ctx.fillRect(36, y, 828, 44);
-    ctx.strokeStyle = '#ead7c0';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#cbd5e1';
     ctx.strokeRect(36, y, 828, 44);
-    ctx.fillStyle = '#431407';
+    ctx.fillStyle = '#0f2957';
     ctx.font = idx === 3 ? 'bold 17px Segoe UI, sans-serif' : '16px Segoe UI, sans-serif';
     ctx.fillText(r[0], 50, y + 28);
     ctx.fillText(r[1], 440, y + 28);
@@ -1542,7 +1141,8 @@ function drawCertCanvas(res) {
     y += 44;
   });
 
-  ctx.fillStyle = '#78553a';
+  // Footer
+  ctx.fillStyle = '#475569';
   ctx.font = '14px Segoe UI, sans-serif';
   ctx.fillText(`Zalo Giáo viên: ${ZALO_PHONE}   |   © 2026 Thầy Nông Văn Hùng & Cộng đồng AI Giáo dục Đồng Nai`, 36, 514);
 }
@@ -1571,7 +1171,6 @@ function shareOrDownloadCard() {
 
 function retryExam() { startExam(); }
 function backToStart() {
-  stopAudio();
   document.getElementById('sec-result').classList.add('hidden');
   document.getElementById('sec-exam').classList.add('hidden');
   document.getElementById('sec-start').classList.remove('hidden');
@@ -1587,6 +1186,7 @@ function showLastResult() {
 
 initRoster();
 
+// Chế độ kiểm thử nhanh #demo10 (theo chuẩn skill phieu-hoc-tap-tuong-tac)
 if (location.hash === '#demo10') {
   examState.className = '8A5'; examState.stt = 1; examState.studentName = 'Học sinh Mẫu';
   examState.attemptNum = 1; examState.elapsedSec = 245; examState.tabLeaves = 0;
