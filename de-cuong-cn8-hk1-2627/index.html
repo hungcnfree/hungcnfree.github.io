@@ -1060,23 +1060,31 @@ function showPraiseToast(msg) {
 }
 
 const INSTANT_PRAISES = [
-  '🎉 Tuyệt vời lắm! Em trả lời chính xác rồi!',
-  '🌟 Xuất sắc! Kiến thức Công nghệ 8 của em rất chắc!',
-  '🍁 Chuẩn không cần chỉnh! Quá giỏi luôn em ơi!',
-  '🏆 Rất thông minh! Tiếp tục giữ vững phong độ nhé!'
+  '🎉 Tuyệt vời lắm! Em đã trả lời đúng rồi!',
+  '🌟 Xuất sắc! Em đã trả lời đúng — kiến thức rất chắc!',
+  '🍁 Chuẩn không cần chỉnh! Em trả lời đúng quá đỉnh!',
+  '🏆 Rất thông minh! Em đã trả lời đúng, giữ vững phong độ nhé!'
 ];
 const INSTANT_ENCOURAGES = [
-  '💪 Chưa đúng rồi, đừng nản nhé — đọc kỹ câu tiếp theo nào!',
-  '🍂 Tiếc quá, câu này chưa chính xác! Cố gắng ở câu sau nhé!'
+  '💪 Không sao đâu em nhé! Cố gắng ở câu tiếp theo nào!',
+  '🍂 Không sao cả em ơi, mỗi lần sai là một lần nhớ lâu hơn!',
+  '😊 Đừng lo nhé em! Hãy tập trung chinh phục câu kế tiếp!',
+  '✨ Không sao đâu, em cứ bình tĩnh làm tiếp các câu sau nhé!'
 ];
 let lastPraiseIdx = -1;
+let lastEncIdx = -1;
 function nextPraise() {
   let idx = Math.floor(Math.random() * INSTANT_PRAISES.length);
   if (idx === lastPraiseIdx) idx = (idx + 1) % INSTANT_PRAISES.length;
   lastPraiseIdx = idx;
   return INSTANT_PRAISES[idx];
 }
-function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function nextEncourage() {
+  let idx = Math.floor(Math.random() * INSTANT_ENCOURAGES.length);
+  if (idx === lastEncIdx) idx = (idx + 1) % INSTANT_ENCOURAGES.length;
+  lastEncIdx = idx;
+  return INSTANT_ENCOURAGES[idx];
+}
 
 function playSuccessDing() {
   if (!settings.audioEnabled) return;
@@ -1123,18 +1131,23 @@ function pickMCQ(qid, optIdx) {
       card.appendChild(fb);
       showPraiseToast(msg);
       playSuccessDing();
-      // Ẩn mượt câu trả lời đúng sau 1,1 giây để trải nghiệm gọn nhẹ, không bị chán
+      // Đúng 1 giây sau tự động ẩn mượt câu trả lời đúng đi
       setTimeout(() => {
         if (!examState.active) return;
         card.classList.add('vanish');
-        setTimeout(() => { card.classList.add('hidden'); }, 450);
-      }, 1100);
+        setTimeout(() => { card.classList.add('hidden'); }, 400);
+      }, 1000);
     } else {
-      const msg = randomFrom(INSTANT_ENCOURAGES);
-      const rightLetter = ['A','B','C','D'][correctIdx] || '';
-      const expTxt = (settings.showExplanation && q) ? ` Đáp án đúng là ${rightLetter}. ${q.exp}` : '';
-      fb.textContent = msg + expTxt;
+      const msg = nextEncourage();
+      fb.textContent = msg;
       card.appendChild(fb);
+      showPraiseToast(msg);
+      // Đúng 1 giây sau tự động ẩn mượt câu trả lời sai đi (vẫn lưu để xem chi tiết khi nộp bài)
+      setTimeout(() => {
+        if (!examState.active) return;
+        card.classList.add('vanish');
+        setTimeout(() => { card.classList.add('hidden'); }, 400);
+      }, 1000);
     }
   }
   updateProgress();
@@ -1155,32 +1168,28 @@ function pickTF(itemId, val) {
     const isOk = it && (val === it.ans);
     if (isOk) {
       playSuccessDing();
-      showPraiseToast('✅ Chính xác ý này rồi! Giỏi lắm em!');
+      showPraiseToast(nextPraise());
+    } else {
+      showPraiseToast(nextEncourage());
     }
     const rowEl = bt ? bt.closest('.tf-row') : null;
     if (rowEl) {
       rowEl.style.background = isOk ? '#dcfce7' : '#fee2e2';
       rowEl.style.borderColor = isOk ? '#86efac' : '#fca5a5';
-      if (!isOk && settings.showExplanation && it) {
-        const note = document.createElement('div');
-        note.style.cssText = 'width:100%;font-size:13.5px;color:#7f1d1d;margin-top:4px';
-        note.textContent = `💡 ${it.exp}`;
-        rowEl.appendChild(note);
-      }
     }
 
-    // Nếu cả 4/4 ý của câu Đúng-Sai đều trả lời đúng -> khen rực rỡ và ẩn luôn câu đó
+    // Khi đã chọn đủ 4/4 ý của câu Đúng-Sai -> khen/động viên và sau 1 giây ẩn luôn câu đó
     const allAnswered = parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] !== undefined);
-    const allRight = allAnswered && parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] === x.ans);
-    if (allRight) {
-      showPraiseToast(`🏆 Xuất sắc! Em làm đúng trọn vẹn 4/4 ý Câu ${parentQ.dispNum}!`);
+    if (allAnswered) {
+      const allRight = parentQ.shuffledItems.every(x => examState.tfAnswers[x.id] === x.ans);
+      showPraiseToast(allRight ? `🏆 Xuất sắc! Em làm đúng trọn vẹn 4/4 ý Câu ${parentQ.dispNum}!` : nextEncourage());
       const card = document.getElementById(`card_${parentQ.id}`);
       if (card) {
         setTimeout(() => {
           if (!examState.active) return;
           card.classList.add('vanish');
-          setTimeout(() => { card.classList.add('hidden'); }, 450);
-        }, 1200);
+          setTimeout(() => { card.classList.add('hidden'); }, 400);
+        }, 1000);
       }
     }
   }
