@@ -791,7 +791,7 @@ function speakTF(qid) {
 /* ==================== 1. DANH SÁCH LỚP & HỌC SINH ==================== */
 function initRoster() {
   const selClass = document.getElementById('selClass');
-  const classes = (window.CN8_TAUGHT_CLASSES || ['8A1','8A5','8A6','8A7']).slice();
+  const classes = ['8A1', '8A2', '8A3', '8A4', '8A5', '8A6', '8A7'];
   selClass.innerHTML = '';
   classes.forEach(c => {
     const op = document.createElement('option');
@@ -799,7 +799,7 @@ function initRoster() {
     selClass.appendChild(op);
   });
   const opOther = document.createElement('option');
-  opOther.value = 'KHAC'; opOther.textContent = 'Lớp khác (tự nhập tên)';
+  opOther.value = 'KHAC'; opOther.textContent = 'Lớp khác (tự nhập lớp & tên)';
   selClass.appendChild(opOther);
 
   const savedCls = localStorage.getItem('CN8_DC_LAST_CLASS');
@@ -818,14 +818,16 @@ function onClassChange() {
   const boxSel = document.getElementById('boxSelectName');
   const boxMan = document.getElementById('boxManualName');
   const selSt = document.getElementById('selStudent');
+  const list = (window.CN8_STUDENT_ROSTER && window.CN8_STUDENT_ROSTER[cls]) || [];
 
-  if (cls === 'KHAC') {
+  if (cls === 'KHAC' || list.length === 0) {
     boxSel.classList.add('hidden');
     boxMan.classList.remove('hidden');
+    const lbl = boxMan.querySelector('label');
+    if (lbl) lbl.textContent = cls === 'KHAC' ? 'Nhập Lớp và Họ tên (VD: 8A8 - Nguyễn Văn An)' : `Nhập Họ và tên học sinh lớp ${cls}`;
   } else {
     boxSel.classList.remove('hidden');
     boxMan.classList.add('hidden');
-    const list = (window.CN8_STUDENT_ROSTER && window.CN8_STUDENT_ROSTER[cls]) || [];
     selSt.innerHTML = '<option value="">-- Chọn Họ và tên của em --</option>';
     list.forEach(st => {
       const op = document.createElement('option');
@@ -833,6 +835,10 @@ function onClassChange() {
       op.textContent = `${String(st.stt).padStart(2,'0')}. ${st.name}`;
       selSt.appendChild(op);
     });
+    const opMan = document.createElement('option');
+    opMan.value = '__MANUAL__';
+    opMan.textContent = '+ Tự nhập Họ và tên (nếu không có trong danh sách)';
+    selSt.appendChild(opMan);
     const savedSt = localStorage.getItem('CN8_DC_LAST_ST_' + cls);
     if (savedSt && [...selSt.options].some(o => o.value === savedSt)) selSt.value = savedSt;
   }
@@ -841,14 +847,19 @@ function onClassChange() {
 
 function getSelectedStudent() {
   const cls = document.getElementById('selClass').value;
-  if (cls === 'KHAC') {
-    const nm = document.getElementById('inpManualName').value.trim();
-    return { className: 'Khác', stt: 0, studentName: nm };
+  const list = (window.CN8_STUDENT_ROSTER && window.CN8_STUDENT_ROSTER[cls]) || [];
+  const selVal = document.getElementById('selStudent').value;
+  const useManual = (cls === 'KHAC' || list.length === 0 || selVal === '__MANUAL__');
+  if (selVal === '__MANUAL__') {
+    document.getElementById('boxManualName').classList.remove('hidden');
   }
-  const val = document.getElementById('selStudent').value;
-  if (!val) return { className: cls, stt: 0, studentName: '' };
-  localStorage.setItem('CN8_DC_LAST_ST_' + cls, val);
-  const [stt, ...rest] = val.split('|');
+  if (useManual) {
+    const nm = document.getElementById('inpManualName').value.trim();
+    return { className: cls === 'KHAC' ? 'Khác' : cls, stt: 0, studentName: nm };
+  }
+  if (!selVal) return { className: cls, stt: 0, studentName: '' };
+  localStorage.setItem('CN8_DC_LAST_ST_' + cls, selVal);
+  const [stt, ...rest] = selVal.split('|');
   return { className: cls, stt: Number(stt) || 0, studentName: rest.join('|') };
 }
 
