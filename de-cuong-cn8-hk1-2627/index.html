@@ -659,7 +659,7 @@
 </div>
 
 <script>
-const CLOUD_SCORE_API = 'https://diem-xuong-3d-cn8.nonghungcn.workers.dev';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbznjx83E5_FD0dL2jX__ZFTz41_QjYAmOH89gDzq_S1n-cFM5qRE-GjeeC78yiBHE7x/exec';
 const GSHEET_ID = '1F8FVKT0SmiOlhuCo8QCEkdchZquBri7T9lR3p95a26Q';
 const TARGET_SHEET_TAB = 'Diem_De_Cuong_CN8_HK1';
 const ZALO_PHONE = '0973088035';
@@ -1469,16 +1469,16 @@ function sendScoreToGoogleSheets(res) {
     lesson: TARGET_SHEET_TAB
   };
 
-  fetch(`${CLOUD_SCORE_API}/api/score`, {
+  fetch(APPS_SCRIPT_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   })
     .then(r => r.json())
     .then(data => {
       if (data && data.ok) {
         bar.className = 'sync-bar ok';
-        bar.textContent = `✅ Đã gửi điểm ${fmtVN(res.totalScore)}/10 của ${res.studentName} (${res.className}) thành công về Google Sheets của Thầy!`;
+        bar.textContent = `✅ Đã gửi điểm ${fmtVN(res.totalScore)}/10 của ${res.studentName} (${res.className}) trực tiếp vào Bảng Điểm CN8 (Tab: ${data.tab || TARGET_SHEET_TAB})!`;
       } else {
         bar.className = 'sync-bar bad';
         bar.textContent = 'Chưa xác nhận được phản hồi từ Google Sheets. Em có thể bấm "Gửi lại điểm" hoặc tải ảnh phiếu điểm gửi Zalo Thầy nhé.';
